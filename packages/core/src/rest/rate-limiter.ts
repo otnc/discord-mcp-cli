@@ -1,0 +1,124 @@
+import { z } from 'zod'
+import { routeOf } from './route-of'
+
+const RateLimitBodySchema = z.object({
+  retry_after: z.number().nonnegative(),
+  global: z.boolean().optional(),
+})
+
+const FALLBACK_RETRY_AFTER_MS = 1000
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+const readRetryAfter = async (response: Response) => {
+  const body = RateLimitBodySchema.safeParse(await response.json().catch(() => undefined))
+  const headerSeconds = Number(response.headers.get('retry-after'))
+  const retryAfterMs = body.success
+    ? body.data.retry_after * 1000
+    : Number.isFinite(headerSeconds) && headerSeconds > 0
+      ? headerSeconds * 1000
+      : FALLBACK_RETRY_AFTER_MS
+  const global =
+    (body.success && body.data.global === true) ||
+    response.headers.get('x-ratelimit-global') === 'true'
+  return { retryAfterMs, global }
+}
+
+type Route = ReturnType<typeof routeOf>
+
+export type RateLimiterOptions = {
+  /** Requests allowed per second across all routes. Discord's global limit is 50. */
+  globalLimitPerSecond?: number
+  /** How many times a request answered with 429 is sent again before the 429 is returned. */
+  maxRetries?: number
+}
+
+/**
+ * Paces requests to Discord. Requests on the same route run one at a time in
+ * call order. Before each one, the limiter waits for the route's bucket (learned
+ * from `X-RateLimit-*` headers), for any global pause, and for the per-second
+ * global limit. A 429 is retried after its `retry_after`, pausing every route
+ * when Discord marks it global, and returned as is once retries run out.
+ *
+ * @example
+ * const limiter = createRateLimiter()
+ * const response = await limiter.schedule('GET', '/channels/1/messages', () => fetch(url, init))
+ */
+export const createRateLimiter = ({
+  globalLimitPerSecond = 50,
+  maxRetries = 3,
+}: RateLimiterOptions = {}) => {
+  const bucketHashes = new Map<string, string>()
+  const buckets = new Map<string, { remaining: number; resetAt: number }>()
+  const routeQueues = new Map<string, Promise<unknown>>()
+  const recentSendTimes: number[] = []
+  let globalResumeAt = 0
+
+  const bucketKey = (route: Route) => `${bucketHashes.get(route.key) ?? route.key}:${route.major}`
+
+  const waitForCapacity = async (route: Route) => {
+    for (;;) {
+      const now = Date.now()
+      while (recentSendTimes.length > 0 && recentSendTimes[0] <= now - 1000) recentSendTimes.shift()
+      const bucket = buckets.get(bucketKey(route))
+      const waitUntil = Math.max(
+        globalResumeAt,
+        bucket && bucket.remaining <= 0 ? bucket.resetAt : 0,
+        recentSendTimes.length >= globalLimitPerSecond ? recentSendTimes[0] + 1000 : 0,
+      )
+      if (waitUntil <= now) {
+        recentSendTimes.push(now)
+        if (bucket) bucket.remaining -= 1
+        return
+      }
+      await sleep(waitUntil - now)
+    }
+  }
+
+  const learnBucket = (route: Route, headers: Headers) => {
+    const hash = headers.get('x-ratelimit-bucket')
+    const remaining = headers.get('x-ratelimit-remaining')
+    const resetAfter = headers.get('x-ratelimit-reset-after')
+    if (hash === null || remaining === null || resetAfter === null) return
+    bucketHashes.set(route.key, hash)
+    buckets.set(bucketKey(route), {
+      remaining: Number(remaining),
+      resetAt: Date.now() + Number(resetAfter) * 1000,
+    })
+  }
+
+  const send = async (
+    route: Route,
+    request: () => Promise<Response>,
+    retriesLeft: number,
+  ): Promise<Response> => {
+    await waitForCapacity(route)
+    const response = await request()
+    learnBucket(route, response.headers)
+    if (response.status !== 429 || retriesLeft === 0) return response
+
+    const { retryAfterMs, global } = await readRetryAfter(response)
+    const resumeAt = Date.now() + retryAfterMs
+    if (global) globalResumeAt = Math.max(globalResumeAt, resumeAt)
+    else buckets.set(bucketKey(route), { remaining: 0, resetAt: resumeAt })
+    return send(route, request, retriesLeft - 1)
+  }
+
+  const schedule = (method: string, path: string, request: () => Promise<Response>) => {
+    const route = routeOf(method, path)
+    const previous = routeQueues.get(route.key) ?? Promise.resolve()
+    const result = previous.then(() => send(route, request, maxRetries))
+    // The queue only orders requests; each caller handles its own failure through `result`.
+    const settled = result.then(
+      () => undefined,
+      () => undefined,
+    )
+    routeQueues.set(route.key, settled)
+    void settled.then(() => {
+      if (routeQueues.get(route.key) === settled) routeQueues.delete(route.key)
+    })
+    return result
+  }
+
+  return { schedule }
+}

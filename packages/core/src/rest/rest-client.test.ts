@@ -1,0 +1,153 @@
+import { describe, expect, it, vi } from 'vitest'
+import { CircuitOpenError, DiscordApiError, DiscordRestError } from './errors'
+import { createRestClient } from './rest-client'
+
+const json = (body: unknown, init: ResponseInit = {}) =>
+  new Response(JSON.stringify(body), {
+    ...init,
+    headers: { 'content-type': 'application/json', ...init.headers },
+  })
+
+/** A fetch stand-in that answers with the queued responses and keeps what it was sent. */
+const createFetch = (...responses: Response[]) =>
+  vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => responses.shift() ?? json({}))
+
+const sentRequest = (fetch: ReturnType<typeof createFetch>, call = 0) => {
+  const [url, init] = fetch.mock.calls[call]
+  return { url: String(url), init: init ?? {}, headers: new Headers(init?.headers) }
+}
+
+const client = (fetch: ReturnType<typeof createFetch>, options = {}) =>
+  createRestClient({
+    baseUrl: 'https://discord.com/api/v10',
+    headers: { Authorization: 'Bot t' },
+    fetch,
+    ...options,
+  })
+
+describe('createRestClient', () => {
+  it('sends the base headers and resolves to the JSON body', async () => {
+    const fetch = createFetch(json({ id: '1' }))
+    await expect(client(fetch).request('GET', '/users/@me')).resolves.toEqual({ id: '1' })
+    const { url, init, headers } = sentRequest(fetch)
+    expect(url).toBe('https://discord.com/api/v10/users/@me')
+    expect(init.method).toBe('GET')
+    expect(headers.get('authorization')).toBe('Bot t')
+    expect(init.body).toBeUndefined()
+  })
+
+  it('appends query values, repeating arrays and skipping undefined', async () => {
+    const fetch = createFetch()
+    await client(fetch).request('GET', '/guilds/1/members', {
+      query: { limit: 100, after: undefined, with_counts: true, ids: ['2', '3'] },
+    })
+    expect(sentRequest(fetch).url).toBe(
+      'https://discord.com/api/v10/guilds/1/members?limit=100&with_counts=true&ids=2&ids=3',
+    )
+  })
+
+  it('sends a JSON body with its content type', async () => {
+    const fetch = createFetch()
+    await client(fetch).request('POST', '/channels/1/messages', { body: { content: 'hi' } })
+    const { init, headers } = sentRequest(fetch)
+    expect(init.body).toBe('{"content":"hi"}')
+    expect(headers.get('content-type')).toBe('application/json')
+  })
+
+  it('URL-encodes the audit log reason', async () => {
+    const fetch = createFetch()
+    await client(fetch).request('DELETE', '/channels/1', { reason: 'スパム対策 & cleanup' })
+    expect(sentRequest(fetch).headers.get('x-audit-log-reason')).toBe(
+      encodeURIComponent('スパム対策 & cleanup'),
+    )
+  })
+
+  it('sends files as multipart with the body in payload_json', async () => {
+    const fetch = createFetch()
+    await client(fetch).request('POST', '/channels/1/messages', {
+      body: { content: 'see attached' },
+      files: [
+        { name: 'a.txt', data: new Blob(['A']) },
+        { name: 'b.png', data: new Blob(['B'], { type: 'image/png' }) },
+      ],
+    })
+    const { init, headers } = sentRequest(fetch)
+    const form = init.body as FormData
+    expect(form.get('payload_json')).toBe('{"content":"see attached"}')
+    expect((form.get('files[0]') as File).name).toBe('a.txt')
+    expect(await (form.get('files[1]') as File).text()).toBe('B')
+    expect(headers.get('content-type')).toBeNull()
+  })
+
+  it.each([
+    ['204', new Response(null, { status: 204 }), undefined],
+    ['a text body', new Response('ok', { headers: { 'content-type': 'text/plain' } }), 'ok'],
+  ])('resolves %s', async (_, response, expected) => {
+    await expect(client(createFetch(response)).request('POST', '/x')).resolves.toBe(expected)
+  })
+
+  it('rejects an error status with the Discord error code and details', async () => {
+    const errors = { content: { _errors: [{ code: 'BASE_TYPE_REQUIRED' }] } }
+    const fetch = createFetch(
+      json({ code: 50006, message: 'Cannot send an empty message', errors }, { status: 400 }),
+    )
+    const error = await client(fetch)
+      .request('POST', '/channels/1/messages', { body: {} })
+      .catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(DiscordApiError)
+    expect(error).toMatchObject({
+      status: 400,
+      code: 50006,
+      errors,
+      route: 'POST /channels/1/messages',
+      message:
+        'POST /channels/1/messages failed with 400 (code 50006): Cannot send an empty message',
+    })
+  })
+
+  it('falls back to the status text for a non-JSON error', async () => {
+    const fetch = createFetch(new Response('<html>', { status: 502, statusText: 'Bad Gateway' }))
+    await expect(client(fetch).request('GET', '/gateway')).rejects.toThrow(
+      'GET /gateway failed with 502: Bad Gateway',
+    )
+  })
+
+  it('keeps a webhook token out of the error message', async () => {
+    const fetch = createFetch(json({ code: 10015, message: 'Unknown Webhook' }, { status: 404 }))
+    await expect(client(fetch).request('POST', '/webhooks/1/sup3r-secret')).rejects.toThrow(
+      'POST /webhooks/1/:token failed with 404',
+    )
+  })
+
+  it.each([
+    ['an absolute URL', 'https://evil.test/x'],
+    ['a protocol-relative URL', '//evil.test/x'],
+    ['a path without a leading slash', 'users/@me'],
+    ['a .. segment', '/channels/../users/@me'],
+    ['an encoded .. segment', '/channels/%2E%2e/users/@me'],
+  ])('refuses %s without sending it', async (_, path) => {
+    const fetch = createFetch()
+    await expect(client(fetch).request('GET', path)).rejects.toThrow(DiscordRestError)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('stops sending after a 401', async () => {
+    const fetch = createFetch(json({ code: 0, message: '401: Unauthorized' }, { status: 401 }))
+    const rest = client(fetch)
+    await expect(rest.request('GET', '/users/@me')).rejects.toBeInstanceOf(DiscordApiError)
+    await expect(rest.request('GET', '/users/@me')).rejects.toBeInstanceOf(CircuitOpenError)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('counts 429s retried by the rate limiter toward the circuit breaker', async () => {
+    const limited = () =>
+      json(
+        { message: 'You are being rate limited.', retry_after: 0, global: false },
+        { status: 429 },
+      )
+    const fetch = createFetch(limited(), limited(), limited())
+    const rest = client(fetch, { invalidRequestLimit: 2, maxRetries: 5 })
+    await expect(rest.request('GET', '/users/@me')).rejects.toBeInstanceOf(CircuitOpenError)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+})

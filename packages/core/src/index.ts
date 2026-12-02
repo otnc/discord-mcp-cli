@@ -14,6 +14,20 @@ export { parseConfig } from './config/parse-config'
 export { parseWebhookUrl } from './config/parse-webhook-url'
 export type { ResolvedProfile } from './config/resolve-profile'
 export { resolveProfile } from './config/resolve-profile'
+export type { CircuitBreakerOptions } from './rest/circuit-breaker'
+export type { ProfileRestClientOptions } from './rest/create-profile-rest-client'
+export { createProfileRestClient } from './rest/create-profile-rest-client'
+export { CircuitOpenError, DiscordApiError, DiscordRestError } from './rest/errors'
+export type { RateLimiterOptions } from './rest/rate-limiter'
+export type {
+  FileAttachment,
+  QueryValue,
+  RequestOptions,
+  RestClient,
+  RestClientOptions,
+} from './rest/rest-client'
+export { createRestClient } from './rest/rest-client'
+export { routeOf } from './rest/route-of'
 export { restBaseUrl } from './rest-base-url'
 export type { Secret } from './secret'
 export { createSecret } from './secret'

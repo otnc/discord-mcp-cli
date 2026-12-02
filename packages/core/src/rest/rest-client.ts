@@ -1,0 +1,143 @@
+import { z } from 'zod'
+import { type CircuitBreakerOptions, createCircuitBreaker } from './circuit-breaker'
+import { DiscordApiError, DiscordRestError } from './errors'
+import { createRateLimiter, type RateLimiterOptions } from './rate-limiter'
+import { routeOf } from './route-of'
+
+const ErrorBodySchema = z.object({
+  code: z.number().optional(),
+  message: z.string(),
+  errors: z.unknown().optional(),
+})
+
+export type QueryValue = string | number | boolean | readonly (string | number | boolean)[]
+
+export type FileAttachment = {
+  name: string
+  data: Blob
+}
+
+export type RequestOptions = {
+  query?: Record<string, QueryValue | undefined>
+  /** JSON body. With `files`, it is sent as the `payload_json` part. */
+  body?: unknown
+  /** Sent as `files[0]`, `files[1]`, ... in a multipart body. */
+  files?: readonly FileAttachment[]
+  /** Recorded in the guild audit log, through the `X-Audit-Log-Reason` header. */
+  reason?: string
+  signal?: AbortSignal
+}
+
+export type RestClientOptions = RateLimiterOptions &
+  CircuitBreakerOptions & {
+    /** Prefix for every request path, such as `https://discord.com/api/v10`. */
+    baseUrl: string
+    /** Sent with every request, such as `Authorization`. */
+    headers: Record<string, string>
+    fetch?: typeof globalThis.fetch
+  }
+
+// The URL parser resolves `%2e%2e` like `..`, so encoded dot segments are refused too.
+const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i
+
+const assertRelativePath = (path: string) => {
+  const pathPart = path.split('?')[0]
+  if (
+    !/^(\/[^/?#]+)*\/?$/.test(pathPart) ||
+    pathPart.split('/').some((segment) => DOT_SEGMENT.test(segment))
+  ) {
+    throw new DiscordRestError(`Request path must be relative to the API base, like /users/@me`)
+  }
+}
+
+const appendQuery = (url: URL, query: RequestOptions['query']) => {
+  for (const [name, value] of Object.entries(query ?? {})) {
+    if (value === undefined) continue
+    for (const item of [value].flat()) url.searchParams.append(name, String(item))
+  }
+}
+
+const encodeBody = ({ body, files }: RequestOptions) => {
+  if (files && files.length > 0) {
+    const form = new FormData()
+    if (body !== undefined) form.append('payload_json', JSON.stringify(body))
+    files.forEach((file, index) => {
+      form.append(`files[${index}]`, file.data, file.name)
+    })
+    return { body: form, contentType: undefined }
+  }
+  if (body === undefined) return { body: undefined, contentType: undefined }
+  return { body: JSON.stringify(body), contentType: 'application/json' }
+}
+
+const readBody = async (response: Response) => {
+  if (response.status === 204) return undefined
+  const isJson = response.headers.get('content-type')?.startsWith('application/json')
+  return isJson ? ((await response.json()) as unknown) : await response.text()
+}
+
+/**
+ * Sends requests to the Discord REST API with rate limiting, 429 retries and
+ * a circuit breaker for repeated authentication failures. Paths are relative
+ * to `baseUrl`; absolute URLs and `..` segments are refused.
+ *
+ * Resolves to the parsed JSON body (or text, or `undefined` for 204). Rejects
+ * with `DiscordApiError` for an error status, `CircuitOpenError` once the
+ * breaker opens, and `DiscordRestError` for a malformed path. Error messages
+ * name the masked route, never the full path, so webhook tokens stay out.
+ *
+ * @example
+ * const rest = createRestClient({
+ *   baseUrl: 'https://discord.com/api/v10',
+ *   headers: { Authorization: `Bot ${token}` },
+ * })
+ * await rest.request('POST', '/channels/1/messages', { body: { content: 'hi' } })
+ */
+export const createRestClient = ({
+  baseUrl,
+  headers,
+  fetch = globalThis.fetch,
+  ...options
+}: RestClientOptions) => {
+  const limiter = createRateLimiter(options)
+  const breaker = createCircuitBreaker(options)
+
+  const request = async (method: string, path: string, requestOptions: RequestOptions = {}) => {
+    assertRelativePath(path)
+    const url = new URL(`${baseUrl}${path}`)
+    appendQuery(url, requestOptions.query)
+    const { body, contentType } = encodeBody(requestOptions)
+    const requestHeaders = new Headers(headers)
+    if (contentType) requestHeaders.set('Content-Type', contentType)
+    if (requestOptions.reason !== undefined) {
+      requestHeaders.set('X-Audit-Log-Reason', encodeURIComponent(requestOptions.reason))
+    }
+
+    const response = await limiter.schedule(method, path, async () => {
+      breaker.assertClosed()
+      const sent = await fetch(url, {
+        method,
+        headers: requestHeaders,
+        body,
+        signal: requestOptions.signal,
+      })
+      breaker.record(sent.status, sent.headers.get('x-ratelimit-scope'))
+      return sent
+    })
+
+    const responseBody = await readBody(response)
+    if (response.ok) return responseBody
+    const error = ErrorBodySchema.safeParse(responseBody)
+    throw new DiscordApiError(
+      routeOf(method, path).key,
+      response.status,
+      error.success ? error.data.code : undefined,
+      error.success ? error.data.errors : undefined,
+      error.success ? error.data.message : response.statusText,
+    )
+  }
+
+  return { request }
+}
+
+export type RestClient = ReturnType<typeof createRestClient>
