@@ -27,6 +27,8 @@ For clients configured with JSON:
 }
 ```
 
+`discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` from [`@djsk/discord-cli`](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli) prints these snippets with your settings filled in.
+
 The server reads the same config file and profiles as [`@djsk/discord-cli`](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli#profiles). Every tool also takes an optional `profile` argument to run with another profile from the config.
 
 ## Settings

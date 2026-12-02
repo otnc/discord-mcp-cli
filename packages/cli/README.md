@@ -3,7 +3,7 @@
 > Discord operations from the command line, with bot, user and webhook auth.
 
 > [!WARNING]
-> This package is under early development. Only the `rest` and `doctor` commands exist so far.
+> This package is under early development. Only the `rest`, `doctor` and `mcp print-config` commands exist so far.
 
 ## Usage
 
@@ -15,7 +15,12 @@ discord-cli rest GET /channels/123/messages --query 'limit=10'
 
 # Check the config file, the selected profile and the connection
 discord-cli doctor
+
+# Print the config that adds the discord-mcp server to an MCP client
+discord-cli mcp print-config --client claude-code --profile bot-main --toolsets default,moderation
 ```
+
+`mcp print-config` supports `claude-code`, `claude-desktop`, `cursor`, `vscode` and `codex`. It turns the options into the server's environment settings and never prints a token.
 
 `DELETE` asks for confirmation, or needs `--yes` when not run interactively. `--read-only` refuses every method except `GET`.
 
