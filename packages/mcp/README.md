@@ -64,6 +64,8 @@ The server exposes the tools that work with the type of its default profile.
 | `discord_execute_webhook` | webhook | write |
 | `discord_rest` | bot, user, webhook | destructive, opt-in |
 
+`discord_send_message` and `discord_execute_webhook` accept up to 20000 characters and send content over 2000 characters as several messages, split at line breaks with code blocks kept intact.
+
 > [!CAUTION]
 > Automating a user account breaks Discord's Terms of Service and can get the account banned. User profiles (`"type": "user"`) stay disabled until you set `"acceptUserTokenRisk": true` in the config or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. You use them at your own risk.
 

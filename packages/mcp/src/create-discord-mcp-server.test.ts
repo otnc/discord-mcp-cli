@@ -44,7 +44,7 @@ describe('createDiscordMcpServer', () => {
       arguments: { channel_id: CHANNEL, content: 'hi', profile: 'other-bot' },
     })
     expect(result.isError).toBeFalsy()
-    expect(JSON.parse(text(result))).toEqual({ id: '1', content: 'hi' })
+    expect(JSON.parse(text(result))).toEqual([{ id: '1', content: 'hi' }])
     expect(get).toHaveBeenCalledWith('other-bot')
     expect(request).toHaveBeenCalledWith('POST', `/channels/${CHANNEL}/messages`, expect.anything())
   })

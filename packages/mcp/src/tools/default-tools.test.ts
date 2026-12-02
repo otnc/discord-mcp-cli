@@ -2,13 +2,16 @@ import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it, vi } from 'vitest'
 import { defaultTools } from './default-tools'
 
-const runTool = async (name: string, input: Record<string, unknown>) => {
+const runToolCalls = async (name: string, input: Record<string, unknown>) => {
   const tool = defaultTools.find((candidate) => candidate.name === name)
   if (!tool) throw new Error(`No tool ${name}`)
   const request = vi.fn(async () => undefined)
   await tool.run({ request } as unknown as RestClient, input as never)
-  return request.mock.calls[0] as unknown[]
+  return request.mock.calls as unknown[][]
 }
+
+const runTool = async (name: string, input: Record<string, unknown>) =>
+  (await runToolCalls(name, input))[0]
 
 const CHANNEL = '123456789012345678'
 const MESSAGE = '223456789012345678'
@@ -40,6 +43,23 @@ describe('defaultTools', () => {
     ])
   })
 
+  it('splits long content into messages, replying with the first and embedding with the last', async () => {
+    const calls = await runToolCalls('discord_send_message', {
+      channel_id: CHANNEL,
+      content: `${'a'.repeat(2000)}
+${'b'.repeat(10)}`,
+      embeds: [{ title: 'end' }],
+      reply_to: MESSAGE,
+    })
+    expect(calls.map(([, , options]) => (options as { body: unknown }).body)).toEqual([
+      {
+        content: 'a'.repeat(2000),
+        message_reference: { message_id: MESSAGE, fail_if_not_exists: false },
+      },
+      { content: 'b'.repeat(10), embeds: [{ title: 'end' }] },
+    ])
+  })
+
   it('URL-encodes the reaction emoji', async () => {
     const [, path] = await runTool('discord_add_reaction', {
       channel_id: CHANNEL,
@@ -62,6 +82,17 @@ describe('defaultTools', () => {
       'POST',
       '',
       { query: { wait: true, thread_id: CHANNEL }, body: { content: 'deployed' } },
+    ])
+  })
+
+  it('keeps the webhook name on every part of a split message', async () => {
+    const calls = await runToolCalls('discord_execute_webhook', {
+      content: `${'a'.repeat(2000)} b`,
+      username: 'deploy bot',
+    })
+    expect(calls.map(([, , options]) => (options as { body: unknown }).body)).toEqual([
+      { content: 'a'.repeat(2000), username: 'deploy bot' },
+      { content: 'b', username: 'deploy bot' },
     ])
   })
 

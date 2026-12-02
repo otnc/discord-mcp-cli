@@ -1,3 +1,4 @@
+import { sendInParts } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
 import { defineTool } from './define-tool'
 
@@ -9,6 +10,9 @@ const snowflake = (what: string) =>
 
 const BOT_OR_USER = ['bot', 'user'] as const
 
+/** Longer content is sent as several messages; this caps one call at 10 of them. */
+const MAX_SPLIT_CONTENT = 20_000
+
 const messageContent = {
   content: z.string().max(2000).optional().describe('Message text, up to 2000 characters'),
   embeds: z
@@ -17,6 +21,14 @@ const messageContent = {
     .optional()
     .describe('Embed objects as defined by the Discord API'),
 }
+
+const splitContent = z
+  .string()
+  .max(MAX_SPLIT_CONTENT)
+  .optional()
+  .describe(
+    `Message text, up to ${MAX_SPLIT_CONTENT} characters; over 2000 it is sent as several messages`,
+  )
 
 export const defaultTools = [
   defineTool({
@@ -112,26 +124,26 @@ export const defaultTools = [
     name: 'discord_send_message',
     toolset: 'default',
     title: 'Send a message',
-    description: 'Send a message to a channel, thread or DM channel. Give content, embeds or both.',
+    description:
+      'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds or both. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first and embeds go with the last.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     input: {
       channel_id: snowflake('Channel'),
       ...messageContent,
+      content: splitContent,
       reply_to: snowflake('Message')
         .optional()
         .describe('Reply to this message in the same channel'),
     },
     run: (rest, { channel_id, content, embeds, reply_to }) =>
-      rest.request('POST', `/channels/${channel_id}/messages`, {
-        body: {
-          content,
-          embeds,
-          message_reference:
-            reply_to === undefined
-              ? undefined
-              : { message_id: reply_to, fail_if_not_exists: false },
-        },
+      sendInParts((body) => rest.request('POST', `/channels/${channel_id}/messages`, { body }), {
+        content,
+        first:
+          reply_to === undefined
+            ? {}
+            : { message_reference: { message_id: reply_to, fail_if_not_exists: false } },
+        last: { embeds },
       }),
   }),
   defineTool({
@@ -189,18 +201,24 @@ export const defaultTools = [
     name: 'discord_execute_webhook',
     toolset: 'default',
     title: 'Send a message through the webhook',
-    description: 'Send a message through the webhook of the profile and return it.',
+    description:
+      'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds go with the last.',
     profileTypes: ['webhook'],
     access: 'write',
     input: {
       ...messageContent,
+      content: splitContent,
       username: z.string().min(1).max(80).optional().describe('Override the webhook name'),
       avatar_url: z.url().optional().describe('Override the webhook avatar'),
       thread_id: snowflake('Thread')
         .optional()
         .describe('Send to this thread of the webhook channel'),
     },
-    run: (rest, { thread_id, ...body }) =>
-      rest.request('POST', '', { query: { wait: true, thread_id }, body }),
+    run: (rest, { thread_id, content, embeds, ...every }) =>
+      sendInParts((body) => rest.request('POST', '', { query: { wait: true, thread_id }, body }), {
+        content,
+        every,
+        last: { embeds },
+      }),
   }),
 ]
