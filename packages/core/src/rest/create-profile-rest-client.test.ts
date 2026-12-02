@@ -3,31 +3,76 @@ import { ProfileSchema } from '../config/config-schema'
 import { resolveProfile } from '../config/resolve-profile'
 import { createProfileRestClient } from './create-profile-rest-client'
 
-const send = async (profileInput: unknown, path: string) => {
-  const fetch = vi.fn(
-    async (_url: string | URL | Request, _init?: RequestInit) =>
-      new Response(null, { status: 204 }),
-  )
+/** Answers the client lookups and records every Discord API request. */
+const createFetch = (lookupsSucceed: boolean) =>
+  vi.fn(async (url: string | URL | Request, _init?: RequestInit) => {
+    const href = String(url)
+    if (href === 'https://discord.com/login') {
+      return lookupsSucceed
+        ? new Response('<script>window.GLOBAL_ENV = {"BUILD_NUMBER":"684718"}</script>')
+        : new Response('', { status: 503 })
+    }
+    if (href.startsWith('https://versionhistory.googleapis.com/')) {
+      return lookupsSucceed
+        ? Response.json({ versions: [{ version: '160.0.1.2' }] })
+        : new Response('', { status: 503 })
+    }
+    return new Response(null, { status: 204 })
+  })
+
+const send = async (profileInput: unknown, path: string, lookupsSucceed = true) => {
+  const fetch = createFetch(lookupsSucceed)
   const profile = resolveProfile(ProfileSchema.parse(profileInput), {})
-  await createProfileRestClient(profile, { clientVersion: '1.2.3', fetch }).request('POST', path)
-  const [url, init] = fetch.mock.calls[0]
-  return { url: String(url), headers: new Headers(init?.headers) }
+  const { rest, warnings } = await createProfileRestClient(profile, {
+    clientVersion: '1.2.3',
+    fetch,
+  })
+  await rest.request('POST', path)
+  const [url, init] = fetch.mock.calls.at(-1) ?? []
+  return { url: String(url), headers: new Headers(init?.headers), warnings }
 }
 
 describe('createProfileRestClient', () => {
   it('authenticates a bot with the Bot prefix and a DiscordBot user agent', async () => {
-    const { url, headers } = await send({ type: 'bot', token: 'bot-token' }, '/users/@me')
+    const { url, headers, warnings } = await send({ type: 'bot', token: 'bot-token' }, '/users/@me')
     expect(url).toBe('https://discord.com/api/v10/users/@me')
     expect(headers.get('authorization')).toBe('Bot bot-token')
     expect(headers.get('user-agent')).toBe(
       'DiscordBot (https://github.com/otnc/discord-mcp-cli, 1.2.3)',
     )
+    expect(warnings).toEqual([])
   })
 
-  it('authenticates a user with the bare token against its API version', async () => {
-    const { url, headers } = await send({ type: 'user', token: 'user-token' }, '/users/@me')
+  it('authenticates a user with the bare token and the web client headers', async () => {
+    const { url, headers, warnings } = await send(
+      { type: 'user', token: 'user-token' },
+      '/users/@me',
+    )
     expect(url).toBe('https://discord.com/api/v9/users/@me')
     expect(headers.get('authorization')).toBe('user-token')
+    expect(headers.get('user-agent')).toContain('Chrome/160.0.0.0')
+    const superProperties = JSON.parse(
+      Buffer.from(headers.get('x-super-properties') ?? '', 'base64').toString(),
+    )
+    expect(superProperties).toMatchObject({
+      client_build_number: 684718,
+      browser_version: '160.0.0.0',
+    })
+    expect(warnings).toEqual([])
+  })
+
+  it('still creates a user client when the lookups fail, and reports why', async () => {
+    const { headers, warnings } = await send(
+      { type: 'user', token: 'user-token' },
+      '/users/@me',
+      false,
+    )
+    expect(headers.get('authorization')).toBe('user-token')
+    expect(headers.get('user-agent')).toContain('Chrome/159.0.0.0')
+    expect(warnings).toEqual([
+      expect.stringMatching(/^Sending requests without a client build number: .*503/),
+      expect.stringMatching(/^Using Chrome 159 in the user agent: .*503/),
+    ])
   })
 
   it('uses the configured API version', async () => {

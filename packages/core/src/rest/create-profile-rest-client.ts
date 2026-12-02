@@ -1,5 +1,6 @@
 import type { ResolvedProfile } from '../config/resolve-profile'
 import { restBaseUrl } from '../rest-base-url'
+import { resolveUserClientHeaders } from '../user-client/resolve-user-client-headers'
 import { createRestClient, type RestClientOptions } from './rest-client'
 
 export type ProfileRestClientOptions = Omit<RestClientOptions, 'baseUrl' | 'headers'> & {
@@ -11,37 +12,51 @@ export type ProfileRestClientOptions = Omit<RestClientOptions, 'baseUrl' | 'head
  * Creates a REST client authenticated as the given profile.
  *
  * - bot: `Authorization: Bot <token>` against `/api/v{apiVersion}`
- * - user: `Authorization: <token>` against `/api/v{apiVersion}`
+ * - user: `Authorization: <token>` against `/api/v{apiVersion}`, plus the web
+ *   client headers, after looking up the current client build number and
+ *   Chrome version (see `resolveUserClientHeaders`)
  * - webhook: no `Authorization`; paths are relative to the unversioned
  *   `/api/webhooks/{id}/{token}`, so `''` executes the webhook
  *
+ * `warnings` lists lookups that failed for a user profile; the client still
+ * works, with fallback values.
+ *
  * @example
- * const rest = createProfileRestClient(resolveProfile(profile, process.env), { clientVersion: '1.0.0' })
+ * const { rest, warnings } = await createProfileRestClient(profile, { clientVersion: '1.0.0' })
  * await rest.request('GET', '/users/@me')
  */
-export const createProfileRestClient = (
+export const createProfileRestClient = async (
   profile: ResolvedProfile,
   { clientVersion, ...options }: ProfileRestClientOptions,
 ) => {
   const botUserAgent = `DiscordBot (https://github.com/otnc/discord-mcp-cli, ${clientVersion})`
   switch (profile.type) {
-    case 'bot':
-      return createRestClient({
+    case 'bot': {
+      const rest = createRestClient({
         ...options,
         baseUrl: restBaseUrl(profile.apiVersion),
         headers: { Authorization: `Bot ${profile.token.reveal()}`, 'User-Agent': botUserAgent },
       })
-    case 'user':
-      return createRestClient({
+      return { rest, warnings: [] }
+    }
+    case 'user': {
+      const { headers, warnings } = await resolveUserClientHeaders(
+        options.fetch ?? globalThis.fetch,
+      )
+      const rest = createRestClient({
         ...options,
         baseUrl: restBaseUrl(profile.apiVersion),
-        headers: { Authorization: profile.token.reveal() },
+        headers: { ...headers, Authorization: profile.token.reveal() },
       })
-    case 'webhook':
-      return createRestClient({
+      return { rest, warnings }
+    }
+    case 'webhook': {
+      const rest = createRestClient({
         ...options,
         baseUrl: `https://discord.com/api/webhooks/${profile.id}/${profile.token.reveal()}`,
         headers: { 'User-Agent': botUserAgent },
       })
+      return { rest, warnings: [] }
+    }
   }
 }
