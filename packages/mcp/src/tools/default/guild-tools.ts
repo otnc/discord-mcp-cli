@@ -1,0 +1,89 @@
+import { z } from 'zod'
+import { defineTool } from '../define-tool'
+import { BOT_OR_USER, snowflake } from '../fields'
+
+export const guildTools = [
+  defineTool({
+    name: 'discord_get_guild',
+    toolset: 'default',
+    title: 'Get a guild',
+    description: 'Get a guild, with approximate member and presence counts.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) =>
+      rest.request('GET', `/guilds/${guild_id}`, { query: { with_counts: true } }),
+  }),
+  defineTool({
+    name: 'discord_list_channels',
+    toolset: 'default',
+    title: 'List channels',
+    description: 'List the channels of a guild. Threads are not included.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/channels`),
+  }),
+  defineTool({
+    name: 'discord_list_roles',
+    toolset: 'default',
+    title: 'List roles',
+    description: 'List the roles of a guild with their permissions and positions.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/roles`),
+  }),
+  defineTool({
+    name: 'discord_get_member',
+    toolset: 'default',
+    title: 'Get a member',
+    description: 'Get a guild member: nickname, roles and join date.',
+    profileTypes: ['bot'],
+    access: 'read',
+    input: { guild_id: snowflake('Guild'), user_id: snowflake('User') },
+    run: (rest, { guild_id, user_id }) =>
+      rest.request('GET', `/guilds/${guild_id}/members/${user_id}`),
+  }),
+  defineTool({
+    name: 'discord_list_members',
+    toolset: 'default',
+    title: 'List members',
+    description:
+      'List guild members in user ID order, up to 1000 per call. Needs the Server Members intent.',
+    profileTypes: ['bot'],
+    access: 'read',
+    input: {
+      guild_id: snowflake('Guild'),
+      limit: z.int().min(1).max(1000).optional().describe('Number of members (default 1)'),
+      after: snowflake('User').optional().describe('Return members after this user ID'),
+    },
+    run: (rest, { guild_id, ...query }) =>
+      rest.request('GET', `/guilds/${guild_id}/members`, { query }),
+  }),
+  defineTool({
+    name: 'discord_search_members',
+    toolset: 'default',
+    title: 'Search members',
+    description: 'Find guild members whose username or nickname starts with the query.',
+    profileTypes: ['bot'],
+    access: 'read',
+    input: {
+      guild_id: snowflake('Guild'),
+      query: z.string().min(1).max(100),
+      limit: z.int().min(1).max(1000).optional().describe('Number of members (default 1)'),
+    },
+    run: (rest, { guild_id, ...query }) =>
+      rest.request('GET', `/guilds/${guild_id}/members/search`, { query }),
+  }),
+  defineTool({
+    name: 'discord_list_active_threads',
+    toolset: 'default',
+    title: 'List active threads',
+    description: 'List the active (not archived) threads of a guild that the bot can see.',
+    profileTypes: ['bot'],
+    access: 'read',
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/threads/active`),
+  }),
+]

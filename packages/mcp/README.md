@@ -51,17 +51,36 @@ The server exposes the tools that work with the type of its default profile.
 | Tool | Profiles | Kind |
 | --- | --- | --- |
 | `discord_get_current_user` | bot, user | read |
+| `discord_get_user` | bot, user | read |
 | `discord_list_guilds` | bot, user | read |
+| `discord_open_dm` | bot, user | write |
 | `discord_get_guild` | bot, user | read |
 | `discord_list_channels` | bot, user | read |
+| `discord_list_roles` | bot, user | read |
+| `discord_get_member` | bot | read |
+| `discord_list_members` | bot | read |
+| `discord_search_members` | bot | read |
+| `discord_list_active_threads` | bot | read |
 | `discord_get_channel` | bot, user | read |
+| `discord_create_thread` | bot, user | write |
+| `discord_list_archived_threads` | bot, user | read |
+| `discord_join_thread` | bot, user | write |
+| `discord_get_pins` | bot, user | read |
+| `discord_pin_message` | bot, user | write |
+| `discord_unpin_message` | bot, user | write |
 | `discord_get_messages` | bot, user | read |
 | `discord_get_message` | bot, user | read |
 | `discord_send_message` | bot, user | write |
 | `discord_edit_message` | bot, user | write |
 | `discord_delete_message` | bot, user | destructive |
 | `discord_add_reaction` | bot, user | write |
+| `discord_remove_reaction` | bot, user | write |
+| `discord_get_reactions` | bot, user | read |
+| `discord_get_webhook` | webhook | read |
 | `discord_execute_webhook` | webhook | write |
+| `discord_get_webhook_message` | webhook | read |
+| `discord_edit_webhook_message` | webhook | write |
+| `discord_delete_webhook_message` | webhook | destructive |
 | `discord_rest` | bot, user, webhook | destructive, opt-in |
 
 `discord_send_message` and `discord_execute_webhook` accept up to 20000 characters and send content over 2000 characters as several messages, split at line breaks with code blocks kept intact.

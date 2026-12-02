@@ -1,0 +1,52 @@
+import { z } from 'zod'
+import { defineTool } from '../define-tool'
+import { BOT_OR_USER, snowflake } from '../fields'
+
+export const accountTools = [
+  defineTool({
+    name: 'discord_get_current_user',
+    toolset: 'default',
+    title: 'Get the current user',
+    description: 'Get the bot or user account that the profile is signed in as.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: {},
+    run: (rest) => rest.request('GET', '/users/@me'),
+  }),
+  defineTool({
+    name: 'discord_get_user',
+    toolset: 'default',
+    title: 'Get a user',
+    description: 'Get the public profile of any user by ID.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: { user_id: snowflake('User') },
+    run: (rest, { user_id }) => rest.request('GET', `/users/${user_id}`),
+  }),
+  defineTool({
+    name: 'discord_list_guilds',
+    toolset: 'default',
+    title: 'List guilds',
+    description: 'List the guilds (servers) the account is a member of, up to 200 per call.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: {
+      after: snowflake('Guild').optional().describe('Return guilds after this guild ID'),
+      limit: z.int().min(1).max(200).optional(),
+    },
+    run: (rest, { after, limit }) =>
+      rest.request('GET', '/users/@me/guilds', { query: { after, limit, with_counts: true } }),
+  }),
+  defineTool({
+    name: 'discord_open_dm',
+    toolset: 'default',
+    title: 'Open a DM channel',
+    description:
+      'Get or create the DM channel with a user, to send messages to it with discord_send_message. A bot can only DM users who share a guild with it.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: { user_id: snowflake('User') },
+    run: (rest, { user_id }) =>
+      rest.request('POST', '/users/@me/channels', { body: { recipient_id: user_id } }),
+  }),
+]

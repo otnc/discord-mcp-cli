@@ -1,0 +1,44 @@
+import { z } from 'zod'
+
+export const snowflake = (what: string) =>
+  z
+    .string()
+    .regex(/^\d{17,20}$/)
+    .describe(`${what} ID (snowflake)`)
+
+export const BOT_OR_USER = ['bot', 'user'] as const
+
+export const auditLogReason = z
+  .string()
+  .max(512)
+  .optional()
+  .describe('Reason for the guild audit log')
+
+export const reactionEmoji = z
+  .string()
+  .min(1)
+  .describe('A Unicode emoji such as 👍, or a custom emoji as name:id')
+
+/** Path of a message's reactions with one emoji, which must be URL-encoded. */
+export const reactionPath = (channelId: string, messageId: string, emoji: string) =>
+  `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}`
+
+/** Longer content is sent as several messages; this caps one call at 10 of them. */
+const MAX_SPLIT_CONTENT = 20_000
+
+export const messageContent = {
+  content: z.string().max(2000).optional().describe('Message text, up to 2000 characters'),
+  embeds: z
+    .array(z.record(z.string(), z.unknown()))
+    .max(10)
+    .optional()
+    .describe('Embed objects as defined by the Discord API'),
+}
+
+export const splitContent = z
+  .string()
+  .max(MAX_SPLIT_CONTENT)
+  .optional()
+  .describe(
+    `Message text, up to ${MAX_SPLIT_CONTENT} characters; over 2000 it is sent as several messages`,
+  )

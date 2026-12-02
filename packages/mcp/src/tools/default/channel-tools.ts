@@ -1,0 +1,142 @@
+import { z } from 'zod'
+import { defineTool } from '../define-tool'
+import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+
+const PUBLIC_THREAD = 11
+const PRIVATE_THREAD = 12
+
+export const channelTools = [
+  defineTool({
+    name: 'discord_get_channel',
+    toolset: 'default',
+    title: 'Get a channel',
+    description: 'Get a channel or thread by ID.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: { channel_id: snowflake('Channel') },
+    run: (rest, { channel_id }) => rest.request('GET', `/channels/${channel_id}`),
+  }),
+  defineTool({
+    name: 'discord_create_thread',
+    toolset: 'default',
+    title: 'Create a thread',
+    description:
+      'Start a thread: from a message when message_id is given, as a forum or media post when content is given, otherwise as an empty public or private thread in a text channel.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: {
+      channel_id: snowflake('Channel'),
+      name: z.string().min(1).max(100),
+      message_id: snowflake('Message').optional().describe('Start the thread from this message'),
+      content: z
+        .string()
+        .min(1)
+        .max(2000)
+        .optional()
+        .describe('First message of a forum or media post'),
+      private: z.boolean().optional().describe('Create a private thread (text channels only)'),
+      auto_archive_duration: z
+        .union([z.literal(60), z.literal(1440), z.literal(4320), z.literal(10080)])
+        .optional()
+        .describe('Minutes of inactivity before the thread is archived'),
+    },
+    run: (rest, { channel_id, name, message_id, content, auto_archive_duration, ...options }) => {
+      if (message_id !== undefined) {
+        return rest.request('POST', `/channels/${channel_id}/messages/${message_id}/threads`, {
+          body: { name, auto_archive_duration },
+        })
+      }
+      // Without a message, Discord makes a private thread unless the type says otherwise.
+      const kind =
+        content === undefined
+          ? { type: options.private ? PRIVATE_THREAD : PUBLIC_THREAD }
+          : { message: { content } }
+      return rest.request('POST', `/channels/${channel_id}/threads`, {
+        body: { name, auto_archive_duration, ...kind },
+      })
+    },
+  }),
+  defineTool({
+    name: 'discord_list_archived_threads',
+    toolset: 'default',
+    title: 'List archived threads',
+    description:
+      'List archived threads of a channel, newest archived first. Private ones need the Manage Threads permission.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: {
+      channel_id: snowflake('Channel'),
+      private: z.boolean().optional().describe('List private instead of public threads'),
+      before: z.iso
+        .datetime({ offset: true })
+        .optional()
+        .describe('Threads archived before this ISO 8601 time'),
+      limit: z.int().min(1).max(100).optional(),
+    },
+    run: (rest, { channel_id, private: isPrivate, ...query }) =>
+      rest.request(
+        'GET',
+        `/channels/${channel_id}/threads/archived/${isPrivate ? 'private' : 'public'}`,
+        { query },
+      ),
+  }),
+  defineTool({
+    name: 'discord_join_thread',
+    toolset: 'default',
+    title: 'Join a thread',
+    description: 'Add the account to a thread, so it receives the thread messages.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: { thread_id: snowflake('Thread') },
+    run: (rest, { thread_id }) => rest.request('PUT', `/channels/${thread_id}/thread-members/@me`),
+  }),
+  defineTool({
+    name: 'discord_get_pins',
+    toolset: 'default',
+    title: 'Get pinned messages',
+    description:
+      'Get the pinned messages of a channel, most recently pinned first, with has_more for paging.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: {
+      channel_id: snowflake('Channel'),
+      before: z.iso
+        .datetime({ offset: true })
+        .optional()
+        .describe('Pins made before this ISO 8601 time: the pinned_at of the last pin seen'),
+      limit: z.int().min(1).max(50).optional(),
+    },
+    run: (rest, { channel_id, ...query }) =>
+      rest.request('GET', `/channels/${channel_id}/messages/pins`, { query }),
+  }),
+  defineTool({
+    name: 'discord_pin_message',
+    toolset: 'default',
+    title: 'Pin a message',
+    description: 'Pin a message in its channel. Needs the Pin Messages permission.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: {
+      channel_id: snowflake('Channel'),
+      message_id: snowflake('Message'),
+      reason: auditLogReason,
+    },
+    run: (rest, { channel_id, message_id, reason }) =>
+      rest.request('PUT', `/channels/${channel_id}/messages/pins/${message_id}`, { reason }),
+  }),
+  defineTool({
+    name: 'discord_unpin_message',
+    toolset: 'default',
+    title: 'Unpin a message',
+    description: 'Unpin a message. Needs the Pin Messages permission.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: {
+      channel_id: snowflake('Channel'),
+      message_id: snowflake('Message'),
+      reason: auditLogReason,
+    },
+    run: (rest, { channel_id, message_id, reason }) =>
+      rest.request('DELETE', `/channels/${channel_id}/messages/pins/${message_id}`, { reason }),
+  }),
+]

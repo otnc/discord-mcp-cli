@@ -1,0 +1,76 @@
+import { sendInParts } from '@djsk/discord-mcp-cli-core'
+import { z } from 'zod'
+import { defineTool } from '../define-tool'
+import { messageContent, snowflake, splitContent } from '../fields'
+
+const threadId = snowflake('Thread').optional().describe('The thread the message is in')
+
+export const webhookTools = [
+  defineTool({
+    name: 'discord_get_webhook',
+    toolset: 'default',
+    title: 'Get the webhook',
+    description: 'Get the webhook of the profile: its name, channel and guild.',
+    profileTypes: ['webhook'],
+    access: 'read',
+    input: {},
+    run: (rest) => rest.request('GET', ''),
+  }),
+  defineTool({
+    name: 'discord_execute_webhook',
+    toolset: 'default',
+    title: 'Send a message through the webhook',
+    description:
+      'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds go with the last.',
+    profileTypes: ['webhook'],
+    access: 'write',
+    input: {
+      ...messageContent,
+      content: splitContent,
+      username: z.string().min(1).max(80).optional().describe('Override the webhook name'),
+      avatar_url: z.url().optional().describe('Override the webhook avatar'),
+      thread_id: snowflake('Thread')
+        .optional()
+        .describe('Send to this thread of the webhook channel'),
+    },
+    run: (rest, { thread_id, content, embeds, ...every }) =>
+      sendInParts((body) => rest.request('POST', '', { query: { wait: true, thread_id }, body }), {
+        content,
+        every,
+        last: { embeds },
+      }),
+  }),
+  defineTool({
+    name: 'discord_get_webhook_message',
+    toolset: 'default',
+    title: 'Get a webhook message',
+    description: 'Get a message that the webhook sent.',
+    profileTypes: ['webhook'],
+    access: 'read',
+    input: { message_id: snowflake('Message'), thread_id: threadId },
+    run: (rest, { message_id, thread_id }) =>
+      rest.request('GET', `/messages/${message_id}`, { query: { thread_id } }),
+  }),
+  defineTool({
+    name: 'discord_edit_webhook_message',
+    toolset: 'default',
+    title: 'Edit a webhook message',
+    description: 'Edit a message that the webhook sent. Fields left out stay as they are.',
+    profileTypes: ['webhook'],
+    access: 'write',
+    input: { message_id: snowflake('Message'), thread_id: threadId, ...messageContent },
+    run: (rest, { message_id, thread_id, ...body }) =>
+      rest.request('PATCH', `/messages/${message_id}`, { query: { thread_id }, body }),
+  }),
+  defineTool({
+    name: 'discord_delete_webhook_message',
+    toolset: 'default',
+    title: 'Delete a webhook message',
+    description: 'Delete a message that the webhook sent.',
+    profileTypes: ['webhook'],
+    access: 'destructive',
+    input: { message_id: snowflake('Message'), thread_id: threadId },
+    run: (rest, { message_id, thread_id }) =>
+      rest.request('DELETE', `/messages/${message_id}`, { query: { thread_id } }),
+  }),
+]

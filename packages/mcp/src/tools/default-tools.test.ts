@@ -105,4 +105,92 @@ ${'b'.repeat(10)}`,
     expect(method).toBe('DELETE')
     expect(options).toEqual({ reason: 'spam' })
   })
+
+  it('starts a thread from a message', async () => {
+    expect(
+      await runTool('discord_create_thread', {
+        channel_id: CHANNEL,
+        name: 'topic',
+        message_id: MESSAGE,
+      }),
+    ).toEqual([
+      'POST',
+      `/channels/${CHANNEL}/messages/${MESSAGE}/threads`,
+      { body: { name: 'topic' } },
+    ])
+  })
+
+  it('starts a public thread without a message unless private is asked for', async () => {
+    const [, path, publicOptions] = await runTool('discord_create_thread', {
+      channel_id: CHANNEL,
+      name: 'a',
+    })
+    expect(path).toBe(`/channels/${CHANNEL}/threads`)
+    expect(publicOptions).toEqual({ body: { name: 'a', type: 11 } })
+    const [, , privateOptions] = await runTool('discord_create_thread', {
+      channel_id: CHANNEL,
+      name: 'a',
+      private: true,
+    })
+    expect(privateOptions).toEqual({ body: { name: 'a', type: 12 } })
+  })
+
+  it('starts a forum post with its first message and no thread type', async () => {
+    const [, , options] = await runTool('discord_create_thread', {
+      channel_id: CHANNEL,
+      name: 'post',
+      content: 'hello',
+      auto_archive_duration: 1440,
+    })
+    expect(options).toEqual({
+      body: { name: 'post', auto_archive_duration: 1440, message: { content: 'hello' } },
+    })
+  })
+
+  it('lists private archived threads from their own route', async () => {
+    const [, path] = await runTool('discord_list_archived_threads', {
+      channel_id: CHANNEL,
+      private: true,
+    })
+    expect(path).toBe(`/channels/${CHANNEL}/threads/archived/private`)
+  })
+
+  it('uses the current pin routes', async () => {
+    expect(await runTool('discord_get_pins', { channel_id: CHANNEL, limit: 10 })).toEqual([
+      'GET',
+      `/channels/${CHANNEL}/messages/pins`,
+      { query: { limit: 10 } },
+    ])
+    const [method, path] = await runTool('discord_unpin_message', {
+      channel_id: CHANNEL,
+      message_id: MESSAGE,
+    })
+    expect([method, path]).toEqual(['DELETE', `/channels/${CHANNEL}/messages/pins/${MESSAGE}`])
+  })
+
+  it('opens a DM with the recipient in the body', async () => {
+    expect(await runTool('discord_open_dm', { user_id: MESSAGE })).toEqual([
+      'POST',
+      '/users/@me/channels',
+      { body: { recipient_id: MESSAGE } },
+    ])
+  })
+
+  it('removes only the own reaction, with the emoji encoded', async () => {
+    const [method, path] = await runTool('discord_remove_reaction', {
+      channel_id: CHANNEL,
+      message_id: MESSAGE,
+      emoji: 'blob:123456789012345678',
+    })
+    expect(method).toBe('DELETE')
+    expect(path).toBe(
+      `/channels/${CHANNEL}/messages/${MESSAGE}/reactions/blob%3A123456789012345678/@me`,
+    )
+  })
+
+  it('addresses a webhook message relative to the webhook, in its thread', async () => {
+    expect(
+      await runTool('discord_delete_webhook_message', { message_id: MESSAGE, thread_id: CHANNEL }),
+    ).toEqual(['DELETE', `/messages/${MESSAGE}`, { query: { thread_id: CHANNEL } }])
+  })
 })
