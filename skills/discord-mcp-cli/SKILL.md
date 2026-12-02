@@ -1,0 +1,78 @@
+---
+name: discord-mcp-cli
+description: Operate Discord through the discord-mcp MCP server or the discord-cli command, with bot, user or webhook profiles. Use when reading or sending Discord messages, managing threads, pins, members, roles, channels, invites, events or webhooks, moderating a guild, or setting up either tool.
+---
+
+# discord-mcp-cli
+
+Two tools share one core and one config file:
+
+- `discord-mcp`, an MCP server. Its tools are named `discord_*`.
+- `discord-cli`, a command line tool. Its main command is `discord-cli rest METHOD PATH`.
+
+This skill covers how to choose between them and use them safely. Run `discord-cli --help` or list the MCP tools for the exact arguments. Do not rely on memory of either.
+
+## Choose the tool
+
+- Use the MCP tools for interactive work: reading a conversation, replying, or looking up members.
+- Use `discord-cli rest` in scripts and for one-off requests no MCP tool covers. It prints the response as JSON.
+- Use `discord_rest` only when it is exposed (`DISCORD_MCP_ENABLE_REST=1`) and no curated tool fits.
+
+## Profiles
+
+A profile is a bot token, a user token or a webhook URL, named in the config file. Every MCP tool takes an optional `profile` argument. For the CLI, use `--profile` or `-p`.
+
+| Profile | Can do | Cannot do |
+| --- | --- | --- |
+| bot | Act in guilds it was added to, and DM users who share a guild | See message content in others' messages without the Message Content intent; list members without the Server Members intent |
+| user | Everything the account can see | Use member listing tools; many actions trigger CAPTCHAs |
+| webhook | Send to its channel, and get, edit or delete its own messages | Read history, react, or do anything else |
+
+The server only exposes tools that work with its default profile type. If a tool is missing, the profile type is the first thing to check.
+
+## Safety rules
+
+- Do not ask for or print tokens. They live in the config file or environment, never in tool arguments.
+- User profiles automate a personal account, which breaks Discord's Terms of Service and can get it banned. They stay disabled until the user opts in with `acceptUserTokenRisk` or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. Never enable this for the user.
+- A `CaptchaRequiredError` means Discord wants a human. Tell the user to do that action once in the official client. Do not try to solve or bypass the CAPTCHA.
+- Tools marked destructive delete or ban, such as `discord_delete_message`, `discord_ban_member` and `discord_delete_channel`. Confirm the target with the user first, and pass `reason` so it shows in the guild audit log.
+- An error saying a guild or channel is outside the allowlist comes from the server's `DISCORD_MCP_ALLOWED_GUILDS` or `DISCORD_MCP_ALLOWED_CHANNELS`. It is the operator's decision, so do not work around it with `discord_rest`.
+- `DISCORD_MCP_READ_ONLY=1` hides every tool that changes something. If write tools are missing, read-only mode may be on.
+- `discord-cli rest DELETE` asks for confirmation. Pass `--yes` only when the user asked for the deletion.
+
+## Recipes
+
+Read a conversation:
+
+1. `discord_list_guilds`, then `discord_list_channels` with the guild, to find the channel ID.
+2. `discord_get_messages` with `channel_id`. It returns up to 500 messages, newest first. Use `before` or `after` with a message ID to page further.
+
+Reply to a message:
+
+1. Call `discord_send_message` with `channel_id`, `content` and `reply_to` set to the message ID. Content over 2000 characters is split into several messages automatically.
+
+Start a discussion in a thread:
+
+1. Call `discord_create_thread` with `channel_id`, `name` and `message_id`, to start the thread from that message.
+2. Call `discord_send_message` with the thread ID as `channel_id`.
+
+DM a user (bot or user profile):
+
+1. `discord_open_dm` with `user_id` returns a DM channel.
+2. `discord_send_message` to that channel's `id`.
+
+Time out a member (`moderation` toolset):
+
+1. Call `discord_timeout_member` with `guild_id`, `user_id`, `minutes` and `reason`. Passing `minutes: 0` lifts the timeout.
+
+Call a route no tool covers, from the command line:
+
+```sh
+discord-cli rest GET /guilds/123456789012345678/audit-logs --query 'limit=10' --profile bot-main
+```
+
+## Setup
+
+- `discord-cli doctor` checks the config file, the selected profile and the connection.
+- `discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` prints the snippet that adds the MCP server to a client. Pass `--toolsets`, `--read-only` and the allowlist options as needed.
+- Toolsets beyond `default` are opt-in: `moderation`, `channels-admin`, `roles`, `webhooks-admin`, `invites` and `events`. They are enabled with `DISCORD_TOOLSETS`.

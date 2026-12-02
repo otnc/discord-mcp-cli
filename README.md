@@ -17,6 +17,14 @@
 
 Both share a private core that talks to the Discord REST API directly, without a Discord library. The core is bundled into each package and is not published.
 
+## Agent skill
+
+[`skills/discord-mcp-cli`](./skills/discord-mcp-cli/SKILL.md) teaches coding agents how to use both tools safely: which profile can do what, the safety rules, and common recipes. Install it with the [Skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add otnc/discord-mcp-cli
+```
+
 ## User tokens
 
 Automating a user account (a "selfbot") is against Discord's Terms of Service and can get the account banned. User profiles stay disabled until you opt in explicitly, and you use them at your own risk.
