@@ -6,23 +6,33 @@ import {
   loadConfig,
   selectProfile,
 } from '@djsk/discord-mcp-cli-core'
+import { serve } from '@hono/node-server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
+import { createHttpApp } from './create-http-app'
 import { createProfileClients } from './create-profile-clients'
 import { createTargetGuard } from './create-target-guard'
+import { parseLaunchOptions } from './parse-launch-options'
 import { parseSettings } from './settings'
 import { allTools } from './tools/all-tools'
 import { restTool } from './tools/rest-tool'
 import { selectTools } from './tools/select-tools'
 
-// stdout carries the MCP protocol, so everything for people goes to stderr.
+// stdout carries the MCP protocol over stdio, so everything for people goes to stderr.
 const log = (message: string) => {
   process.stderr.write(`discord-mcp: ${message}\n`)
 }
 
 try {
+  const launch = parseLaunchOptions(process.argv.slice(2))
   const settings = parseSettings(process.env)
+  const bearerToken = settings.DISCORD_MCP_HTTP_TOKEN
+  if (launch.http && bearerToken === undefined) {
+    throw new Error(
+      'Set DISCORD_MCP_HTTP_TOKEN to a random token of at least 32 characters to serve HTTP.',
+    )
+  }
   const config = await loadConfig(
     defaultConfigPath({ env: process.env, platform: process.platform, homeDir: homedir() }),
   )
@@ -70,9 +80,22 @@ try {
         .record(entry)
         .catch((error: Error) => log(`Could not write the audit log: ${error.message}`)),
   }
-  serveStdio(() =>
-    createDiscordMcpServer({ version: packageJson.version, tools, clients, guard, audit }),
-  )
+  const createServer = () =>
+    createDiscordMcpServer({ version: packageJson.version, tools, clients, guard, audit })
+
+  if (launch.http && bearerToken !== undefined) {
+    if (!launch.loopback) {
+      log(`Serving on ${launch.host}, which other machines can reach. Put TLS in front of it.`)
+    }
+    const app = createHttpApp({ createServer, bearerToken, host: launch.host })
+    serve({ fetch: app.fetch, hostname: launch.host, port: launch.port }, ({ port }) =>
+      log(
+        `Serving MCP at http://${launch.host.includes(':') ? `[${launch.host}]` : launch.host}:${port}/mcp`,
+      ),
+    )
+  } else {
+    serveStdio(createServer)
+  }
 } catch (error) {
   log(error instanceof Error ? error.message : String(error))
   process.exitCode = 1

@@ -3,7 +3,7 @@
 > MCP server for Discord operations, with bot, user and webhook auth.
 
 > [!WARNING]
-> This package is under early development. Only the stdio transport and a small default toolset exist so far.
+> This package is under early development.
 
 ## Usage
 
@@ -31,6 +31,16 @@ For clients configured with JSON:
 
 The server reads the same config file and profiles as [`@djsk/discord-cli`](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli#profiles). Every tool also takes an optional `profile` argument to run with another profile from the config.
 
+### Streamable HTTP
+
+To share one server between clients or run it on another machine, start it with `--http`:
+
+```sh
+DISCORD_MCP_HTTP_TOKEN="$(openssl rand -hex 32)" DISCORD_PROFILE=bot-main npx -y @djsk/discord-mcp --http --port 3000
+```
+
+The endpoint is `http://127.0.0.1:3000/mcp`, stateless, and clients must send `Authorization: Bearer <DISCORD_MCP_HTTP_TOKEN>`. `/health` answers without a token. The server binds to `127.0.0.1` and checks the `Host` and `Origin` headers against DNS rebinding. `--host 0.0.0.0` makes it reachable from other machines; put a TLS proxy in front of it, since the token would otherwise travel in plain text.
+
 ## Settings
 
 Set these in the `env` of the MCP client config.
@@ -45,6 +55,7 @@ Set these in the `env` of the MCP client config.
 | `DISCORD_MCP_ALLOWED_GUILDS` | Comma-separated guild IDs that tools may act on. |
 | `DISCORD_MCP_ALLOWED_CHANNELS` | Comma-separated channel IDs that tools may act on. A channel also allows its threads, and a category allows its channels. |
 | `DISCORD_MCP_AUDIT_LOG` | Path of a JSON Lines file that records every call of a write or destructive tool. |
+| `DISCORD_MCP_HTTP_TOKEN` | Bearer token for `--http`, at least 32 characters. Required in HTTP mode. |
 | `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK` | `1` allows user profiles, like `acceptUserTokenRisk` in the config. |
 
 Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops the server, so a typo does not silently turn a safety switch off.

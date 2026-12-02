@@ -58,6 +58,11 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
   /** JSON Lines file that records every write or destructive tool call. */
   DISCORD_MCP_AUDIT_LOG: z.string().min(1).optional(),
+  /** Bearer token that HTTP clients must send; required with `--http`. */
+  DISCORD_MCP_HTTP_TOKEN: z
+    .string()
+    .min(32, 'Use a random token of at least 32 characters')
+    .optional(),
   /** Allows user profiles, on top of `acceptUserTokenRisk` in the config. */
   DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: flagSchema,
 })
