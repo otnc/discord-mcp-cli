@@ -1,0 +1,46 @@
+import { z } from 'zod'
+
+export const TOOLSETS = ['default'] as const
+export type Toolset = (typeof TOOLSETS)[number]
+
+const flagSchema = z
+  .enum(['', '0', '1', 'false', 'true'])
+  .default('')
+  .transform((value) => value === '1' || value === 'true')
+
+const toolsetsSchema = z
+  .string()
+  .default('default')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.enum([...TOOLSETS, 'all'])))
+  .transform((names): readonly Toolset[] =>
+    names.includes('all') ? TOOLSETS : names.filter((name) => name !== 'all'),
+  )
+
+/** Server settings read from the environment that the MCP client starts the server with. */
+export const SettingsSchema = z.object({
+  /** Config profile used when a tool call names none. */
+  DISCORD_PROFILE: z.string().min(1).optional(),
+  /** Comma-separated toolsets to expose, or `all`. */
+  DISCORD_TOOLSETS: toolsetsSchema,
+  /** Exposes only tools that do not change anything, whatever the toolsets say. */
+  DISCORD_MCP_READ_ONLY: flagSchema,
+  /** Exposes `discord_rest`, which can send any request. */
+  DISCORD_MCP_ENABLE_REST: flagSchema,
+  /** Allows user profiles, on top of `acceptUserTokenRisk` in the config. */
+  DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: flagSchema,
+})
+
+export type Settings = z.infer<typeof SettingsSchema>
+
+/** Reads the settings, reporting every invalid variable in one readable message. */
+export const parseSettings = (env: Record<string, string | undefined>) => {
+  const result = SettingsSchema.safeParse(env)
+  if (!result.success) throw new Error(`Invalid settings:\n${z.prettifyError(result.error)}`)
+  return result.data
+}

@@ -29,5 +29,7 @@ jobs:
       - run: pnpm run build
       - name: Smoke test the built CLI
         run: node packages/cli/dist/index.mjs --help
+      - name: Smoke test the built MCP server
+        run: pnpm --filter @djsk/discord-mcp run smoke
       - if: matrix.node-version == 24
         run: pnpm run test:scripts

@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { parseSettings, SettingsSchema } from './settings'
+
+describe('SettingsSchema', () => {
+  it('defaults to the default toolset with every switch off', () => {
+    expect(SettingsSchema.parse({})).toEqual({
+      DISCORD_TOOLSETS: ['default'],
+      DISCORD_MCP_READ_ONLY: false,
+      DISCORD_MCP_ENABLE_REST: false,
+      DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: false,
+    })
+  })
+
+  it.each([
+    ['1', true],
+    ['true', true],
+    ['0', false],
+    ['false', false],
+    ['', false],
+  ])('reads the flag value %j as %s', (value, expected) => {
+    expect(SettingsSchema.parse({ DISCORD_MCP_READ_ONLY: value }).DISCORD_MCP_READ_ONLY).toBe(
+      expected,
+    )
+  })
+
+  it('rejects a flag value it does not know, instead of guessing', () => {
+    expect(() => SettingsSchema.parse({ DISCORD_MCP_ENABLE_REST: 'yes' })).toThrow()
+  })
+
+  it.each([
+    [' default , ', ['default']],
+    ['all', ['default']],
+  ])('reads DISCORD_TOOLSETS=%j', (value, expected) => {
+    expect(SettingsSchema.parse({ DISCORD_TOOLSETS: value }).DISCORD_TOOLSETS).toEqual(expected)
+  })
+
+  it('rejects an unknown toolset', () => {
+    expect(() => SettingsSchema.parse({ DISCORD_TOOLSETS: 'default,moderaton' })).toThrow()
+  })
+
+  it('ignores unrelated environment variables', () => {
+    expect(SettingsSchema.parse({ PATH: '/usr/bin', DISCORD_PROFILE: 'bot-main' })).toMatchObject({
+      DISCORD_PROFILE: 'bot-main',
+    })
+  })
+
+  it('names the variable and the allowed values when a setting is invalid', () => {
+    expect(() => parseSettings({ DISCORD_MCP_READ_ONLY: 'yes' })).toThrow(
+      /^Invalid settings:\n.*"0"\|"1".*\n {2}→ at DISCORD_MCP_READ_ONLY$/s,
+    )
+  })
+})

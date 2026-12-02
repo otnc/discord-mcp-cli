@@ -31,14 +31,21 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsdown"
+    "build": "tsdown",
+    "smoke": "node scripts/smoke.mjs"
   },
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
+  "dependencies": {
+    "@modelcontextprotocol/server": "catalog:",
+    "jsonc-parser": "catalog:",
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@djsk/discord-mcp-cli-core": "workspace:*",
+    "@modelcontextprotocol/client": "catalog:",
     "tsdown": "catalog:"
   }
 }
