@@ -4,29 +4,45 @@ import { createUserClientHeaders } from './create-user-client-headers'
 const decodeSuperProperties = (headers: Record<string, string>) =>
   JSON.parse(Buffer.from(headers['X-Super-Properties'], 'base64').toString('utf8'))
 
+const launchIds = {
+  clientLaunchId: '9a65c85b-401d-4cf0-9c17-9676a68a482c',
+  launchSignature: '477bea01-90cb-422d-9a38-aaa66ed3e25e',
+  clientHeartbeatSessionId: '2fc3cabd-3ca0-4716-b399-496780c302d1',
+}
+const base = { chromeMajorVersion: 159, launchIds, timeZone: 'Asia/Tokyo' }
+
 describe('createUserClientHeaders', () => {
-  it('describes Chrome on Windows in the user agent and super properties alike', () => {
-    const headers = createUserClientHeaders({ chromeMajorVersion: 159, clientBuildNumber: 684718 })
+  it('describes a directly opened web client in Chrome on Windows', () => {
+    const headers = createUserClientHeaders({ ...base, clientBuildNumber: 684718 })
     expect(headers['User-Agent']).toBe(
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
     )
     expect(decodeSuperProperties(headers)).toEqual({
       os: 'Windows',
       browser: 'Chrome',
+      device: '',
+      system_locale: 'en-US',
+      has_client_mods: false,
       browser_user_agent: headers['User-Agent'],
       browser_version: '159.0.0.0',
+      os_version: '10',
+      referrer: '',
+      referring_domain: '',
+      referrer_current: '',
+      referring_domain_current: '',
       release_channel: 'stable',
-      system_locale: 'en-US',
       client_build_number: 684718,
+      client_event_source: null,
+      client_launch_id: launchIds.clientLaunchId,
+      launch_signature: launchIds.launchSignature,
+      client_heartbeat_session_id: launchIds.clientHeartbeatSessionId,
     })
     expect(headers['X-Discord-Locale']).toBe('en-US')
+    expect(headers['X-Discord-Timezone']).toBe('Asia/Tokyo')
   })
 
   it('leaves the build number out when it is unknown', () => {
-    const headers = createUserClientHeaders({
-      chromeMajorVersion: 159,
-      clientBuildNumber: undefined,
-    })
+    const headers = createUserClientHeaders({ ...base, clientBuildNumber: undefined })
     expect(decodeSuperProperties(headers)).not.toHaveProperty('client_build_number')
   })
 })

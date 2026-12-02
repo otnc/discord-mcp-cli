@@ -33,7 +33,10 @@ export { routeOf } from './rest/route-of'
 export { restBaseUrl } from './rest-base-url'
 export type { Secret } from './secret'
 export { createSecret } from './secret'
-export type { UserClientHeadersOptions } from './user-client/create-user-client-headers'
+export type {
+  ClientLaunchIds,
+  UserClientHeadersOptions,
+} from './user-client/create-user-client-headers'
 export { createUserClientHeaders } from './user-client/create-user-client-headers'
 export { fetchChromeMajorVersion } from './user-client/fetch-chrome-major-version'
 export { fetchClientBuildNumber } from './user-client/fetch-client-build-number'

@@ -1,22 +1,40 @@
+/** Per-launch IDs the web client puts in its super properties; random UUIDs. */
+export type ClientLaunchIds = {
+  clientLaunchId: string
+  launchSignature: string
+  clientHeartbeatSessionId: string
+}
+
 export type UserClientHeadersOptions = {
   chromeMajorVersion: number
   /** Omitted from `X-Super-Properties` when undefined. */
   clientBuildNumber: number | undefined
+  launchIds: ClientLaunchIds
+  /** IANA time zone sent as `X-Discord-Timezone`, such as `Asia/Tokyo`. */
+  timeZone: string
 }
 
 /**
  * Builds the headers that identify a user session as the Discord web client
  * in Chrome on Windows: a Chrome `User-Agent`, the base64 JSON
- * `X-Super-Properties`, and `X-Discord-Locale`. The super properties carry
- * the fields every official client sends.
+ * `X-Super-Properties`, `X-Discord-Locale` and `X-Discord-Timezone`. The super
+ * properties carry the fields the web client sends when opened directly,
+ * which is why the referrer fields are empty.
  *
  * @example
- * createUserClientHeaders({ chromeMajorVersion: 159, clientBuildNumber: 684718 })
+ * createUserClientHeaders({
+ *   chromeMajorVersion: 159,
+ *   clientBuildNumber: 684718,
+ *   launchIds: { clientLaunchId: randomUUID(), launchSignature: randomUUID(), clientHeartbeatSessionId: randomUUID() },
+ *   timeZone: 'Asia/Tokyo',
+ * })
  * // => { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; ...) Chrome/159.0.0.0 ...', ... }
  */
 export const createUserClientHeaders = ({
   chromeMajorVersion,
   clientBuildNumber,
+  launchIds,
+  timeZone,
 }: UserClientHeadersOptions) => {
   const browserVersion = `${chromeMajorVersion}.0.0.0`
   // Chrome reports only the major version since its user agent reduction.
@@ -24,15 +42,27 @@ export const createUserClientHeaders = ({
   const superProperties = {
     os: 'Windows',
     browser: 'Chrome',
+    device: '',
+    system_locale: 'en-US',
+    has_client_mods: false,
     browser_user_agent: userAgent,
     browser_version: browserVersion,
+    os_version: '10',
+    referrer: '',
+    referring_domain: '',
+    referrer_current: '',
+    referring_domain_current: '',
     release_channel: 'stable',
-    system_locale: 'en-US',
     ...(clientBuildNumber === undefined ? {} : { client_build_number: clientBuildNumber }),
+    client_event_source: null,
+    client_launch_id: launchIds.clientLaunchId,
+    launch_signature: launchIds.launchSignature,
+    client_heartbeat_session_id: launchIds.clientHeartbeatSessionId,
   }
   return {
     'User-Agent': userAgent,
     'X-Super-Properties': Buffer.from(JSON.stringify(superProperties)).toString('base64'),
     'X-Discord-Locale': 'en-US',
+    'X-Discord-Timezone': timeZone,
   }
 }

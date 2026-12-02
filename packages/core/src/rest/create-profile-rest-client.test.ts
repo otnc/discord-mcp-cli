@@ -58,6 +58,15 @@ describe('createProfileRestClient', () => {
       client_build_number: 684718,
       browser_version: '160.0.0.0',
     })
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    const launchIds = [
+      superProperties.client_launch_id,
+      superProperties.launch_signature,
+      superProperties.client_heartbeat_session_id,
+    ]
+    for (const id of launchIds) expect(id).toMatch(uuid)
+    expect(new Set(launchIds).size).toBe(3)
+    expect(headers.get('x-discord-timezone')).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone)
     expect(warnings).toEqual([])
   })
 

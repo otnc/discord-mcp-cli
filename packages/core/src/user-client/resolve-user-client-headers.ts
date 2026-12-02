@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { createUserClientHeaders } from './create-user-client-headers'
 import { fetchChromeMajorVersion } from './fetch-chrome-major-version'
 import { fetchClientBuildNumber } from './fetch-client-build-number'
@@ -32,6 +33,12 @@ export const resolveUserClientHeaders = async (fetch: typeof globalThis.fetch) =
     clientBuildNumber: buildNumber.status === 'fulfilled' ? buildNumber.value : undefined,
     chromeMajorVersion:
       chromeVersion.status === 'fulfilled' ? chromeVersion.value : FALLBACK_CHROME_MAJOR_VERSION,
+    launchIds: {
+      clientLaunchId: randomUUID(),
+      launchSignature: randomUUID(),
+      clientHeartbeatSessionId: randomUUID(),
+    },
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   })
   return { headers, warnings }
 }
