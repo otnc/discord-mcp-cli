@@ -1,6 +1,14 @@
 import { z } from 'zod'
 
-export const TOOLSETS = ['default'] as const
+export const TOOLSETS = [
+  'default',
+  'moderation',
+  'channels-admin',
+  'roles',
+  'webhooks-admin',
+  'invites',
+  'events',
+] as const
 export type Toolset = (typeof TOOLSETS)[number]
 
 const flagSchema = z

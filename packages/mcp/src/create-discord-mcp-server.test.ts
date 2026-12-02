@@ -3,18 +3,23 @@ import { Client } from '@modelcontextprotocol/client'
 import { InMemoryTransport } from '@modelcontextprotocol/server'
 import { describe, expect, it, vi } from 'vitest'
 import { createDiscordMcpServer } from './create-discord-mcp-server'
+import { allTools } from './tools/all-tools'
 import { defaultTools } from './tools/default-tools'
+import type { DiscordTool } from './tools/define-tool'
 
 const CHANNEL = '123456789012345678'
 
-const connect = async (profileType: 'bot' | 'user' | 'webhook' = 'bot') => {
+const connect = async (
+  profileType: 'bot' | 'user' | 'webhook' = 'bot',
+  tools: readonly DiscordTool[] = defaultTools,
+) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
     name: profile ?? 'main',
     profileType,
     rest: { request } as unknown as RestClient,
   }))
-  const server = createDiscordMcpServer({ version: '0.0.0', tools: defaultTools, clients: { get } })
+  const server = createDiscordMcpServer({ version: '0.0.0', tools, clients: { get } })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   const client = new Client({ name: 'test', version: '0.0.0' })
@@ -35,6 +40,13 @@ describe('createDiscordMcpServer', () => {
     expect(tools.find((tool) => tool.name === 'discord_get_messages')?.annotations).toMatchObject({
       readOnlyHint: true,
     })
+  })
+
+  it('describes the input of every curated tool as an object schema', async () => {
+    const { client } = await connect('bot', allTools)
+    const { tools } = await client.listTools()
+    expect(tools).toHaveLength(allTools.length)
+    for (const tool of tools) expect(tool.inputSchema.type).toBe('object')
   })
 
   it('runs a tool with the requested profile and returns the response as JSON', async () => {

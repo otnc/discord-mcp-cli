@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSettings, SettingsSchema } from './settings'
+import { parseSettings, SettingsSchema, TOOLSETS } from './settings'
 
 describe('SettingsSchema', () => {
   it('defaults to the default toolset with every switch off', () => {
@@ -29,7 +29,7 @@ describe('SettingsSchema', () => {
 
   it.each([
     [' default , ', ['default']],
-    ['all', ['default']],
+    ['all', [...TOOLSETS]],
   ])('reads DISCORD_TOOLSETS=%j', (value, expected) => {
     expect(SettingsSchema.parse({ DISCORD_TOOLSETS: value }).DISCORD_TOOLSETS).toEqual(expected)
   })

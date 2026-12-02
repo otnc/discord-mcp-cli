@@ -1,0 +1,114 @@
+import { z } from 'zod'
+import { defineTool } from '../define-tool'
+import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+
+/** Discord caps a timeout at 28 days. */
+const MAX_TIMEOUT_MINUTES = 28 * 24 * 60
+const MAX_BAN_MESSAGE_DELETE_SECONDS = 7 * 24 * 60 * 60
+
+export const moderationTools = [
+  defineTool({
+    name: 'discord_timeout_member',
+    toolset: 'moderation',
+    title: 'Time out a member',
+    description:
+      'Stop a member from sending messages, reacting and joining voice for some minutes, up to 28 days. 0 lifts a timeout. Needs the Moderate Members permission.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: {
+      guild_id: snowflake('Guild'),
+      user_id: snowflake('User'),
+      minutes: z.int().min(0).max(MAX_TIMEOUT_MINUTES),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, user_id, minutes, reason }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/members/${user_id}`, {
+        body: {
+          communication_disabled_until:
+            minutes === 0 ? null : new Date(Date.now() + minutes * 60_000).toISOString(),
+        },
+        reason,
+      }),
+  }),
+  defineTool({
+    name: 'discord_kick_member',
+    toolset: 'moderation',
+    title: 'Kick a member',
+    description: 'Remove a member from a guild. They can rejoin with an invite.',
+    profileTypes: BOT_OR_USER,
+    access: 'destructive',
+    input: { guild_id: snowflake('Guild'), user_id: snowflake('User'), reason: auditLogReason },
+    run: (rest, { guild_id, user_id, reason }) =>
+      rest.request('DELETE', `/guilds/${guild_id}/members/${user_id}`, { reason }),
+  }),
+  defineTool({
+    name: 'discord_ban_member',
+    toolset: 'moderation',
+    title: 'Ban a user',
+    description:
+      'Ban a user from a guild, optionally deleting their recent messages. Works for users who are not members too.',
+    profileTypes: BOT_OR_USER,
+    access: 'destructive',
+    input: {
+      guild_id: snowflake('Guild'),
+      user_id: snowflake('User'),
+      delete_message_seconds: z
+        .int()
+        .min(0)
+        .max(MAX_BAN_MESSAGE_DELETE_SECONDS)
+        .optional()
+        .describe('Delete their messages from this many past seconds, up to 7 days'),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, user_id, delete_message_seconds, reason }) =>
+      rest.request('PUT', `/guilds/${guild_id}/bans/${user_id}`, {
+        body: { delete_message_seconds },
+        reason,
+      }),
+  }),
+  defineTool({
+    name: 'discord_unban_member',
+    toolset: 'moderation',
+    title: 'Unban a user',
+    description: 'Lift the ban of a user.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    input: { guild_id: snowflake('Guild'), user_id: snowflake('User'), reason: auditLogReason },
+    run: (rest, { guild_id, user_id, reason }) =>
+      rest.request('DELETE', `/guilds/${guild_id}/bans/${user_id}`, { reason }),
+  }),
+  defineTool({
+    name: 'discord_list_bans',
+    toolset: 'moderation',
+    title: 'List bans',
+    description: 'List the bans of a guild in user ID order, up to 1000 per call.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: {
+      guild_id: snowflake('Guild'),
+      limit: z.int().min(1).max(1000).optional().describe('Number of bans (default 1000)'),
+      after: snowflake('User').optional().describe('Return bans after this user ID'),
+    },
+    run: (rest, { guild_id, ...query }) =>
+      rest.request('GET', `/guilds/${guild_id}/bans`, { query }),
+  }),
+  defineTool({
+    name: 'discord_bulk_delete_messages',
+    toolset: 'moderation',
+    title: 'Delete messages in bulk',
+    description:
+      'Delete 2 to 100 messages of one channel at once. Messages older than 14 days cannot be bulk deleted. Needs the Manage Messages permission.',
+    profileTypes: ['bot'],
+    access: 'destructive',
+    input: {
+      channel_id: snowflake('Channel'),
+      message_ids: z.array(snowflake('Message')).min(2).max(100),
+      reason: auditLogReason,
+    },
+    run: (rest, { channel_id, message_ids, reason }) =>
+      rest.request('POST', `/channels/${channel_id}/messages/bulk-delete`, {
+        body: { messages: message_ids },
+        reason,
+      }),
+  }),
+]

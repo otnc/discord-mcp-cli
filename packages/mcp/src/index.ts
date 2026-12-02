@@ -6,7 +6,7 @@ import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
 import { createProfileClients } from './create-profile-clients'
 import { parseSettings } from './settings'
-import { defaultTools } from './tools/default-tools'
+import { allTools } from './tools/all-tools'
 import { restTool } from './tools/rest-tool'
 import { selectTools } from './tools/select-tools'
 
@@ -36,7 +36,7 @@ try {
     }
   })()
 
-  const tools = selectTools(defaultTools, restTool, {
+  const tools = selectTools(allTools, restTool, {
     toolsets: settings.DISCORD_TOOLSETS,
     readOnly: settings.DISCORD_MCP_READ_ONLY,
     enableRest: settings.DISCORD_MCP_ENABLE_REST,

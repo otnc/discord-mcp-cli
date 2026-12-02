@@ -46,7 +46,7 @@ Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops 
 
 ## Tools
 
-The server exposes the tools that work with the type of its default profile.
+The server exposes the tools of the enabled toolsets that work with the type of its default profile. Without `DISCORD_TOOLSETS`, that is the `default` toolset:
 
 | Tool | Profiles | Kind |
 | --- | --- | --- |
@@ -82,6 +82,42 @@ The server exposes the tools that work with the type of its default profile.
 | `discord_edit_webhook_message` | webhook | write |
 | `discord_delete_webhook_message` | webhook | destructive |
 | `discord_rest` | bot, user, webhook | destructive, opt-in |
+
+### Opt-in toolsets
+
+Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`, or `all` for every toolset.
+
+| Toolset | Tool | Profiles | Kind |
+| --- | --- | --- | --- |
+| `moderation` | `discord_timeout_member` | bot, user | write |
+| `moderation` | `discord_kick_member` | bot, user | destructive |
+| `moderation` | `discord_ban_member` | bot, user | destructive |
+| `moderation` | `discord_unban_member` | bot, user | write |
+| `moderation` | `discord_list_bans` | bot, user | read |
+| `moderation` | `discord_bulk_delete_messages` | bot | destructive |
+| `channels-admin` | `discord_create_channel` | bot, user | write |
+| `channels-admin` | `discord_edit_channel` | bot, user | write |
+| `channels-admin` | `discord_delete_channel` | bot, user | destructive |
+| `channels-admin` | `discord_set_channel_permissions` | bot, user | write |
+| `roles` | `discord_create_role` | bot, user | write |
+| `roles` | `discord_edit_role` | bot, user | write |
+| `roles` | `discord_delete_role` | bot, user | destructive |
+| `roles` | `discord_add_member_role` | bot, user | write |
+| `roles` | `discord_remove_member_role` | bot, user | write |
+| `webhooks-admin` | `discord_list_webhooks` | bot, user | read |
+| `webhooks-admin` | `discord_create_webhook` | bot, user | write |
+| `webhooks-admin` | `discord_delete_webhook` | bot, user | destructive |
+| `invites` | `discord_get_invite` | bot, user | read |
+| `invites` | `discord_list_invites` | bot, user | read |
+| `invites` | `discord_create_invite` | bot, user | write |
+| `invites` | `discord_delete_invite` | bot, user | destructive |
+| `events` | `discord_list_events` | bot, user | read |
+| `events` | `discord_create_event` | bot, user | write |
+| `events` | `discord_delete_event` | bot, user | destructive |
+
+Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
+
+### Long messages
 
 `discord_send_message` and `discord_execute_webhook` accept up to 20000 characters and send content over 2000 characters as several messages, split at line breaks with code blocks kept intact.
 

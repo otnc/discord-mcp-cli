@@ -1,0 +1,147 @@
+import type { RestClient } from '@djsk/discord-mcp-cli-core'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { TOOLSETS } from '../settings'
+import { allTools } from './all-tools'
+
+const GUILD = '123456789012345678'
+const USER = '223456789012345678'
+const CHANNEL = '323456789012345678'
+
+const runTool = async (name: string, input: Record<string, unknown>, response: unknown = []) => {
+  const tool = allTools.find((candidate) => candidate.name === name)
+  if (!tool) throw new Error(`No tool ${name}`)
+  const request = vi.fn(async (): Promise<unknown> => response)
+  const result = await tool.run({ request } as unknown as RestClient, input as never)
+  return { call: request.mock.calls[0] as unknown[] | undefined, result }
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('allTools', () => {
+  it('has unique names, and every toolset has tools', () => {
+    const names = allTools.map((tool) => tool.name)
+    expect(new Set(names).size).toBe(names.length)
+    for (const toolset of TOOLSETS) {
+      expect(allTools.some((tool) => tool.toolset === toolset)).toBe(true)
+    }
+  })
+
+  it('times a member out until the given minutes from now, and lifts it with 0', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-01-01T00:00:00Z') })
+    const { call } = await runTool('discord_timeout_member', {
+      guild_id: GUILD,
+      user_id: USER,
+      minutes: 90,
+      reason: 'spam',
+    })
+    expect(call).toEqual([
+      'PATCH',
+      `/guilds/${GUILD}/members/${USER}`,
+      { body: { communication_disabled_until: '2026-01-01T01:30:00.000Z' }, reason: 'spam' },
+    ])
+    const { call: lift } = await runTool('discord_timeout_member', {
+      guild_id: GUILD,
+      user_id: USER,
+      minutes: 0,
+    })
+    expect(lift?.[2]).toEqual({ body: { communication_disabled_until: null } })
+  })
+
+  it('bulk deletes by sending the IDs as messages', async () => {
+    const { call } = await runTool('discord_bulk_delete_messages', {
+      channel_id: CHANNEL,
+      message_ids: [GUILD, USER],
+    })
+    expect(call).toEqual([
+      'POST',
+      `/channels/${CHANNEL}/messages/bulk-delete`,
+      { body: { messages: [GUILD, USER] } },
+    ])
+  })
+
+  it('creates a text channel unless another type is named', async () => {
+    const { call: text } = await runTool('discord_create_channel', { guild_id: GUILD, name: 'a' })
+    expect(text?.[2]).toEqual({ body: { name: 'a', type: 0 } })
+    const { call: forum } = await runTool('discord_create_channel', {
+      guild_id: GUILD,
+      name: 'a',
+      type: 'forum',
+    })
+    expect(forum?.[2]).toEqual({ body: { name: 'a', type: 15 } })
+  })
+
+  it('maps the permission overwrite target to its type number', async () => {
+    const { call } = await runTool('discord_set_channel_permissions', {
+      channel_id: CHANNEL,
+      target_id: USER,
+      target_type: 'member',
+      deny: '2048',
+    })
+    expect(call).toEqual([
+      'PUT',
+      `/channels/${CHANNEL}/permissions/${USER}`,
+      { body: { type: 1, deny: '2048' } },
+    ])
+  })
+
+  it('leaves webhook tokens and URLs out of a listing', async () => {
+    const { result } = await runTool('discord_list_webhooks', { channel_id: CHANNEL }, [
+      {
+        id: '1',
+        name: 'deploy',
+        token: 'secret',
+        url: 'https://discord.com/api/webhooks/1/secret',
+      },
+    ])
+    expect(result).toEqual([{ id: '1', name: 'deploy' }])
+  })
+
+  it.each([
+    ['discord_list_webhooks', {}],
+    ['discord_list_webhooks', { channel_id: CHANNEL, guild_id: GUILD }],
+    ['discord_list_invites', {}],
+  ])('%s needs exactly one of channel_id and guild_id', async (name, input) => {
+    await expect(runTool(name, input)).rejects.toThrow('Give either channel_id or guild_id.')
+  })
+
+  it('schedules an external event with its location', async () => {
+    const { call } = await runTool('discord_create_event', {
+      guild_id: GUILD,
+      name: 'Meetup',
+      kind: 'external',
+      start_time: '2026-02-01T10:00:00Z',
+      end_time: '2026-02-01T12:00:00Z',
+      location: 'Tokyo',
+    })
+    expect(call).toEqual([
+      'POST',
+      `/guilds/${GUILD}/scheduled-events`,
+      {
+        body: {
+          name: 'Meetup',
+          entity_type: 3,
+          privacy_level: 2,
+          scheduled_start_time: '2026-02-01T10:00:00Z',
+          scheduled_end_time: '2026-02-01T12:00:00Z',
+          entity_metadata: { location: 'Tokyo' },
+        },
+      },
+    ])
+  })
+
+  it.each([
+    [{ kind: 'external', location: 'Tokyo' }, 'An external event needs location and end_time.'],
+    [{ kind: 'voice' }, 'A voice event needs channel_id.'],
+  ])('refuses an event without what its kind needs: %j', async (event, message) => {
+    await expect(
+      runTool('discord_create_event', {
+        guild_id: GUILD,
+        name: 'x',
+        start_time: '2026-02-01T10:00:00Z',
+        ...event,
+      }),
+    ).rejects.toThrow(message)
+  })
+})
