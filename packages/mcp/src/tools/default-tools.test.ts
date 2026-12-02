@@ -5,7 +5,7 @@ import { defaultTools } from './default-tools'
 const runToolCalls = async (name: string, input: Record<string, unknown>) => {
   const tool = defaultTools.find((candidate) => candidate.name === name)
   if (!tool) throw new Error(`No tool ${name}`)
-  const request = vi.fn(async () => undefined)
+  const request = vi.fn(async (): Promise<unknown> => [])
   await tool.run({ request } as unknown as RestClient, input as never)
   return request.mock.calls as unknown[][]
 }

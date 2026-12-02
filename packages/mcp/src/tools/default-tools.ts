@@ -1,4 +1,4 @@
-import { sendInParts } from '@djsk/discord-mcp-cli-core'
+import { fetchMessages, sendInParts } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
 import { defineTool } from './define-tool'
 
@@ -91,7 +91,7 @@ export const defaultTools = [
     toolset: 'default',
     title: 'Get messages',
     description:
-      'Get recent messages in a channel, newest first. Use at most one of before, after and around. Without the Message Content intent, a bot sees empty content in messages that do not mention it.',
+      'Get messages in a channel, newest first: the latest ones, or those before or after a message (up to 500, fetched in pages of 100), or up to 100 around a message. Use at most one of before, after and around. Without the Message Content intent, a bot sees empty content in messages that do not mention it.',
     profileTypes: BOT_OR_USER,
     access: 'read',
     input: {
@@ -99,15 +99,14 @@ export const defaultTools = [
       limit: z
         .int()
         .min(1)
-        .max(100)
+        .max(500)
         .optional()
-        .describe('Number of messages, 1 to 100 (default 50)'),
+        .describe('Number of messages, 1 to 500, or 1 to 100 with around (default 50)'),
       before: snowflake('Message').optional().describe('Get messages before this message ID'),
       after: snowflake('Message').optional().describe('Get messages after this message ID'),
       around: snowflake('Message').optional().describe('Get messages around this message ID'),
     },
-    run: (rest, { channel_id, ...query }) =>
-      rest.request('GET', `/channels/${channel_id}/messages`, { query }),
+    run: (rest, { channel_id, ...options }) => fetchMessages(rest, channel_id, options),
   }),
   defineTool({
     name: 'discord_get_message',
