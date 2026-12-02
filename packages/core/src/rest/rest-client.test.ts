@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CircuitOpenError, DiscordApiError, DiscordRestError } from './errors'
+import { CaptchaRequiredError, CircuitOpenError, DiscordApiError, DiscordRestError } from './errors'
 import { createRestClient } from './rest-client'
 
 const json = (body: unknown, init: ResponseInit = {}) =>
@@ -103,6 +103,32 @@ describe('createRestClient', () => {
       message:
         'POST /channels/1/messages failed with 400 (code 50006): Cannot send an empty message',
     })
+  })
+
+  it('reports a CAPTCHA challenge as its own error without retrying or passing on the challenge', async () => {
+    const fetch = createFetch(
+      json(
+        {
+          captcha_key: ['captcha-required'],
+          captcha_sitekey: 'site-key',
+          captcha_service: 'hcaptcha',
+          captcha_rqdata: 'rq-data',
+          captcha_rqtoken: 'rq-token',
+        },
+        { status: 400 },
+      ),
+    )
+    const error = await client(fetch)
+      .request('POST', '/users/@me/channels', { body: { recipients: ['1'] } })
+      .catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(CaptchaRequiredError)
+    expect(error).toBeInstanceOf(DiscordApiError)
+    expect(error).toMatchObject({ status: 400, code: undefined, service: 'hcaptcha' })
+    expect((error as Error).message).toBe(
+      'POST /users/@me/channels failed with 400: Discord asked for a CAPTCHA (hcaptcha). This tool does not solve CAPTCHAs; do this action once in the official Discord client, then try again.',
+    )
+    expect(JSON.stringify(error)).not.toMatch(/site-key|rq-data|rq-token/)
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 
   it('falls back to the status text for a non-JSON error', async () => {

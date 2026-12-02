@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type CircuitBreakerOptions, createCircuitBreaker } from './circuit-breaker'
-import { DiscordApiError, DiscordRestError } from './errors'
+import { CaptchaRequiredError, DiscordApiError, DiscordRestError } from './errors'
 import { createRateLimiter, type RateLimiterOptions } from './rate-limiter'
 import { routeOf } from './route-of'
 
@@ -8,6 +8,11 @@ const ErrorBodySchema = z.object({
   code: z.number().optional(),
   message: z.string(),
   errors: z.unknown().optional(),
+})
+
+const CaptchaBodySchema = z.object({
+  captcha_key: z.array(z.string()),
+  captcha_service: z.string().default('unknown'),
 })
 
 export type QueryValue = string | number | boolean | readonly (string | number | boolean)[]
@@ -82,7 +87,7 @@ const readBody = async (response: Response) => {
  * to `baseUrl`; absolute URLs and `..` segments are refused.
  *
  * Resolves to the parsed JSON body (or text, or `undefined` for 204). Rejects
- * with `DiscordApiError` for an error status, `CircuitOpenError` once the
+ * with `DiscordApiError` for an error status (`CaptchaRequiredError` for a CAPTCHA challenge), `CircuitOpenError` once the
  * breaker opens, and `DiscordRestError` for a malformed path. Error messages
  * name the masked route, never the full path, so webhook tokens stay out.
  *
@@ -127,9 +132,14 @@ export const createRestClient = ({
 
     const responseBody = await readBody(response)
     if (response.ok) return responseBody
+    const route = routeOf(method, path).key
+    const captcha = CaptchaBodySchema.safeParse(responseBody)
+    if (captcha.success) {
+      throw new CaptchaRequiredError(route, response.status, captcha.data.captcha_service)
+    }
     const error = ErrorBodySchema.safeParse(responseBody)
     throw new DiscordApiError(
-      routeOf(method, path).key,
+      route,
       response.status,
       error.success ? error.data.code : undefined,
       error.success ? error.data.errors : undefined,

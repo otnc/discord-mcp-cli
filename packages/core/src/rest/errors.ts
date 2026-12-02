@@ -25,6 +25,30 @@ export class DiscordApiError extends DiscordRestError {
 }
 
 /**
+ * Discord answered a request with a CAPTCHA challenge, which it does for
+ * actions it treats as risky, such as opening a DM or joining a guild. The
+ * challenge itself is dropped: this project does not solve CAPTCHAs, so the
+ * message tells the user to do the action in the official client instead.
+ */
+export class CaptchaRequiredError extends DiscordApiError {
+  override name = 'CaptchaRequiredError'
+
+  constructor(
+    route: string,
+    status: number,
+    readonly service: string,
+  ) {
+    super(
+      route,
+      status,
+      undefined,
+      undefined,
+      `Discord asked for a CAPTCHA (${service}). This tool does not solve CAPTCHAs; do this action once in the official Discord client, then try again.`,
+    )
+  }
+}
+
+/**
  * The client stopped sending requests after repeated 401, 403 or 429
  * responses, to stay clear of Discord's invalid request limit.
  */

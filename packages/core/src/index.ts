@@ -19,7 +19,12 @@ export { selectProfile } from './config/select-profile'
 export type { CircuitBreakerOptions } from './rest/circuit-breaker'
 export type { ProfileRestClientOptions } from './rest/create-profile-rest-client'
 export { createProfileRestClient } from './rest/create-profile-rest-client'
-export { CircuitOpenError, DiscordApiError, DiscordRestError } from './rest/errors'
+export {
+  CaptchaRequiredError,
+  CircuitOpenError,
+  DiscordApiError,
+  DiscordRestError,
+} from './rest/errors'
 export type { RateLimiterOptions } from './rest/rate-limiter'
 export type {
   FileAttachment,
