@@ -55,6 +55,8 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run build
+      - name: Smoke test the built CLI
+        run: node packages/cli/dist/index.mjs --help
       - if: steps.version.outputs.retry == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}

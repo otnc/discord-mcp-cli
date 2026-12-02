@@ -47,6 +47,11 @@ describe('parseConfig', () => {
     expect(parseConfig('{}').profiles).toEqual({})
   })
 
+  it('leaves the user token risk unaccepted unless the config accepts it', () => {
+    expect(parseConfig('{}').acceptUserTokenRisk).toBe(false)
+    expect(parseConfig('{ "acceptUserTokenRisk": true }').acceptUserTokenRisk).toBe(true)
+  })
+
   it.each([
     ['an unknown top-level key', '{ "profile": {} }'],
     ['an unknown profile key', '{ "profiles": { "b": { "type": "bot", "tokenEnv": "X" } } }'],

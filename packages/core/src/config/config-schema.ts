@@ -42,6 +42,11 @@ export const ConfigSchema = z
   .strictObject({
     $schema: z.string().optional(),
     defaultProfile: z.string().optional(),
+    /**
+     * Automating a user account breaks Discord's Terms of Service and can get
+     * it banned. User profiles stay unusable until this is set to true.
+     */
+    acceptUserTokenRisk: z.boolean().default(false),
     profiles: z.record(z.string().min(1), ProfileSchema).default({}),
   })
   .refine(

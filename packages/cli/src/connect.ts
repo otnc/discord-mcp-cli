@@ -1,0 +1,52 @@
+import { homedir } from 'node:os'
+import {
+  createProfileRestClient,
+  defaultConfigPath,
+  loadConfig,
+  resolveProfile,
+  selectProfile,
+} from '@djsk/discord-mcp-cli-core'
+import type { ParsedArgs } from 'citty'
+import packageJson from '../package.json' with { type: 'json' }
+import type { connectionArgs } from './connection-args'
+
+type ConnectionArgs = ParsedArgs<typeof connectionArgs>
+
+/**
+ * Loads the config file named by `--config`, or the default one. A missing
+ * default file means no config; a missing file named by `--config` is an error.
+ */
+export const loadCliConfig = async (args: ConnectionArgs) => {
+  const configPath =
+    args.config ??
+    defaultConfigPath({ env: process.env, platform: process.platform, homeDir: homedir() })
+  const config = await loadConfig(configPath)
+  if (args.config !== undefined && config === undefined) {
+    throw new Error(`Config file ${configPath} does not exist`)
+  }
+  return { configPath, config }
+}
+
+/**
+ * Selects the profile from the options, the environment and the config, and
+ * creates a REST client for it. Lookup warnings go to stderr.
+ */
+export const connect = async (
+  args: ConnectionArgs,
+  config: Awaited<ReturnType<typeof loadCliConfig>>['config'],
+) => {
+  const { name, profile } = selectProfile({
+    token: args.token,
+    tokenEnv: args['token-env'],
+    tokenType: args['token-type'],
+    profileName: args.profile,
+    acceptUserTokenRisk: args['accept-user-token-risk'],
+    config,
+    env: process.env,
+  })
+  const { rest, warnings } = await createProfileRestClient(resolveProfile(profile, process.env), {
+    clientVersion: packageJson.version,
+  })
+  for (const warning of warnings) process.stderr.write(`discord-cli: ${warning}\n`)
+  return { rest, profileName: name, profileType: profile.type }
+}

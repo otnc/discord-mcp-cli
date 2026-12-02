@@ -3,7 +3,48 @@
 > Discord operations from the command line, with bot, user and webhook auth.
 
 > [!WARNING]
-> This package is under early development and does not work yet.
+> This package is under early development. Only the `rest` and `doctor` commands exist so far.
+
+## Usage
+
+```sh
+# Send any REST request; the response is printed as JSON
+DISCORD_BOT_TOKEN=... discord-cli rest GET /users/@me
+discord-cli rest POST /channels/123/messages --body '{"content":"hello"}' --profile bot-main
+discord-cli rest GET /channels/123/messages --query 'limit=10'
+
+# Check the config file, the selected profile and the connection
+discord-cli doctor
+```
+
+`DELETE` asks for confirmation, or needs `--yes` when not run interactively. `--read-only` refuses every method except `GET`.
+
+## Profiles
+
+The profile is chosen in this order:
+
+1. `--token <token>`, a bot token unless `--token-type` is `user` (a user token) or `webhook` (a webhook URL). The token stays in shell history and is visible in process lists, so prefer the options below.
+2. `--token-env <NAME>`, an environment variable that holds the token.
+3. `--profile <name>`, a profile from the config file.
+4. The `DISCORD_BOT_TOKEN` environment variable.
+5. `defaultProfile` in the config file.
+
+The config file is `$DISCORD_MCP_CLI_CONFIG`, or `discord-mcp-cli/config.jsonc` under `$XDG_CONFIG_HOME` (`~/.config`) or `%APPDATA%` on Windows. Pass `--config` to use another file.
+
+```jsonc
+{
+  "defaultProfile": "bot-main",
+  "profiles": {
+    "bot-main": { "type": "bot", "token": { "env": "DISCORD_BOT_TOKEN" } },
+    "hook-notify": { "type": "webhook", "url": { "env": "DISCORD_WEBHOOK_URL" } }
+  }
+}
+```
+
+A token can also be written inline (`"token": "..."`). Outside Windows, the file must then be mode 600.
+
+> [!CAUTION]
+> Automating a user account breaks Discord's Terms of Service and can get the account banned. User profiles (`"type": "user"`) stay disabled until you set `"acceptUserTokenRisk": true` in the config or pass `--accept-user-token-risk`. You use them at your own risk.
 
 See the [discord-mcp-cli repository](https://github.com/otnc/discord-mcp-cli#readme) for details.
 

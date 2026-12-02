@@ -192,6 +192,9 @@ catalogs:
     '@vitest/coverage-v8':
       specifier: ^5.1.2
       version: 5.1.2
+    citty:
+      specifier: ^0.2.2
+      version: 0.2.2
     jsonc-parser:
       specifier: ^3.3.1
       version: 3.3.1
@@ -235,6 +238,16 @@ importers:
         version: 5.1.2(@types/node@22.20.7)(@vitest/coverage-v8@5.1.2)(vite@8.4.0(@types/node@22.20.7))
 
   packages/cli:
+    dependencies:
+      citty:
+        specifier: 'catalog:'
+        version: 0.2.2
+      jsonc-parser:
+        specifier: 'catalog:'
+        version: 3.3.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@djsk/discord-mcp-cli-core':
         specifier: workspace:*
@@ -680,6 +693,9 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
+
+  citty@0.2.2:
+    resolution: {integrity: sha512-+6vJA3L98yv+IdfKGZHBNiGW5KHn22e/JwID0Strsz8h4S/csAu/OuICwxrg44k5MRiZHWIo8XXuJgQTriRP4w==}
 
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
@@ -1320,6 +1336,8 @@ snapshots:
   cac@7.1.1: {}
 
   chai@6.3.0: {}
+
+  citty@0.2.2: {}
 
   defu@6.1.7: {}
 

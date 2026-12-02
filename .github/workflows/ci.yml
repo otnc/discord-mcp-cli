@@ -27,5 +27,7 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run build
+      - name: Smoke test the built CLI
+        run: node packages/cli/dist/index.mjs --help
       - if: matrix.node-version == 24
         run: pnpm run test:scripts

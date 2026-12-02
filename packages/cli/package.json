@@ -36,6 +36,11 @@
     "access": "public",
     "provenance": true
   },
+  "dependencies": {
+    "citty": "catalog:",
+    "jsonc-parser": "catalog:",
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@djsk/discord-mcp-cli-core": "workspace:*",
     "tsdown": "catalog:"
