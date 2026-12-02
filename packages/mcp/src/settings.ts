@@ -56,6 +56,8 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_ALLOWED_GUILDS: snowflakeListSchema,
   /** Channel, thread or category IDs tools may act on; unset allows every channel. */
   DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
+  /** JSON Lines file that records every write or destructive tool call. */
+  DISCORD_MCP_AUDIT_LOG: z.string().min(1).optional(),
   /** Allows user profiles, on top of `acceptUserTokenRisk` in the config. */
   DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: flagSchema,
 })

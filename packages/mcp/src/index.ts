@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 import { homedir } from 'node:os'
-import { defaultConfigPath, loadConfig, selectProfile } from '@djsk/discord-mcp-cli-core'
+import {
+  createAuditLog,
+  defaultConfigPath,
+  loadConfig,
+  selectProfile,
+} from '@djsk/discord-mcp-cli-core'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
@@ -12,7 +17,9 @@ import { restTool } from './tools/rest-tool'
 import { selectTools } from './tools/select-tools'
 
 // stdout carries the MCP protocol, so everything for people goes to stderr.
-const log = (message: string) => process.stderr.write(`discord-mcp: ${message}\n`)
+const log = (message: string) => {
+  process.stderr.write(`discord-mcp: ${message}\n`)
+}
 
 try {
   const settings = parseSettings(process.env)
@@ -54,7 +61,18 @@ try {
     guilds: settings.DISCORD_MCP_ALLOWED_GUILDS,
     channels: settings.DISCORD_MCP_ALLOWED_CHANNELS,
   })
-  serveStdio(() => createDiscordMcpServer({ version: packageJson.version, tools, clients, guard }))
+  const auditPath = settings.DISCORD_MCP_AUDIT_LOG
+  const auditLog = auditPath === undefined ? undefined : createAuditLog(auditPath)
+  // A failed audit write must not hide the result of a Discord call that already happened.
+  const audit = auditLog && {
+    record: (entry: Record<string, unknown>) =>
+      auditLog
+        .record(entry)
+        .catch((error: Error) => log(`Could not write the audit log: ${error.message}`)),
+  }
+  serveStdio(() =>
+    createDiscordMcpServer({ version: packageJson.version, tools, clients, guard, audit }),
+  )
 } catch (error) {
   log(error instanceof Error ? error.message : String(error))
   process.exitCode = 1

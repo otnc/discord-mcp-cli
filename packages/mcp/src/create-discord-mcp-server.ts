@@ -1,3 +1,4 @@
+import type { AuditLog } from '@djsk/discord-mcp-cli-core'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { createProfileClients } from './create-profile-clients'
@@ -9,6 +10,8 @@ export type DiscordMcpServerOptions = {
   tools: readonly DiscordTool[]
   clients: ReturnType<typeof createProfileClients>
   guard: ReturnType<typeof createTargetGuard>
+  /** Records every call of a write or destructive tool, refused ones included. */
+  audit?: AuditLog
 }
 
 const formatResult = (result: unknown) =>
@@ -25,6 +28,7 @@ export const createDiscordMcpServer = ({
   tools,
   clients,
   guard,
+  audit,
 }: DiscordMcpServerOptions) => {
   const server = new McpServer({ name: 'discord-mcp', version })
   for (const tool of tools) {
@@ -54,10 +58,29 @@ export const createDiscordMcpServer = ({
             `${tool.name} does not work with the ${client.profileType} profile ${client.name}. It needs a ${tool.profileTypes.join(' or ')} profile.`,
           )
         }
-        // A webhook profile can only reach its own channel, so the allowlist does not apply.
-        if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
-        const result = await tool.run(client.rest, input)
-        return { content: [{ type: 'text', text: formatResult(result) }] }
+        const run = async () => {
+          // A webhook profile can only reach its own channel, so the allowlist does not apply.
+          if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
+          return tool.run(client.rest, input)
+        }
+        if (!audit || tool.access === 'read') {
+          return { content: [{ type: 'text', text: formatResult(await run()) }] }
+        }
+        const entry = {
+          tool: tool.name,
+          profile: client.name,
+          profileType: client.profileType,
+          access: tool.access,
+          input,
+        }
+        try {
+          const result = await run()
+          await audit.record({ ...entry, outcome: 'ok' })
+          return { content: [{ type: 'text', text: formatResult(result) }] }
+        } catch (error) {
+          await audit.record({ ...entry, outcome: 'error', error: (error as Error).message })
+          throw error
+        }
       },
     )
   }

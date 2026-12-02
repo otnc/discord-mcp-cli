@@ -1,3 +1,5 @@
+export type { AuditLog, AuditLogOptions } from './audit/create-audit-log'
+export { createAuditLog } from './audit/create-audit-log'
 export type { Config, Profile, SecretSource } from './config/config-schema'
 export {
   BotProfileSchema,

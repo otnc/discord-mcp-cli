@@ -42,11 +42,14 @@ Set these in the `env` of the MCP client config.
 | `DISCORD_MCP_ENABLE_REST` | `1` exposes `discord_rest`, which sends any request. It stays hidden in read-only mode. |
 | `DISCORD_MCP_ALLOWED_GUILDS` | Comma-separated guild IDs that tools may act on. |
 | `DISCORD_MCP_ALLOWED_CHANNELS` | Comma-separated channel IDs that tools may act on. A channel also allows its threads, and a category allows its channels. |
+| `DISCORD_MCP_AUDIT_LOG` | Path of a JSON Lines file that records every call of a write or destructive tool. |
 | `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK` | `1` allows user profiles, like `acceptUserTokenRisk` in the config. |
 
 Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops the server, so a typo does not silently turn a safety switch off.
 
 With an allowlist set, a bot or user call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only `DISCORD_MCP_ALLOWED_GUILDS` set, DM channels are refused. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
+
+The audit log gets one line per write or destructive call, refused calls included: the time, tool, profile name and type, arguments, and whether it succeeded, with the error message if not. Arguments can include message content, so a new file is created readable by its owner only. Tokens are never written. If the file cannot be written, the server reports it on stderr and the call still returns its result.
 
 ## Tools
 

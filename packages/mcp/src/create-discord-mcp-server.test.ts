@@ -13,6 +13,7 @@ const connect = async (
   profileType: 'bot' | 'user' | 'webhook' = 'bot',
   tools: readonly DiscordTool[] = defaultTools,
   check: (...args: unknown[]) => Promise<void> = async () => undefined,
+  audit?: { record: (entry: Record<string, unknown>) => Promise<void> },
 ) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
@@ -25,6 +26,7 @@ const connect = async (
     tools,
     clients: { get },
     guard: { check: vi.fn(check) },
+    audit,
   })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
@@ -112,6 +114,44 @@ describe('createDiscordMcpServer', () => {
     const { client } = await connect('webhook', defaultTools, check)
     const result = await client.callTool({ name: 'discord_get_webhook', arguments: {} })
     expect(result.isError).toBeFalsy()
+  })
+
+  it('records write calls in the audit log, refused ones included, and skips reads', async () => {
+    const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+    let refuse = false
+    const check = async () => {
+      if (refuse) throw new Error('Channel 1 is outside the allowed guilds and channels.')
+    }
+    const { client } = await connect('bot', defaultTools, check, { record })
+    await client.callTool({ name: 'discord_get_channel', arguments: { channel_id: CHANNEL } })
+    await client.callTool({
+      name: 'discord_send_message',
+      arguments: { channel_id: CHANNEL, content: 'hi' },
+    })
+    refuse = true
+    await client.callTool({
+      name: 'discord_delete_message',
+      arguments: { channel_id: CHANNEL, message_id: CHANNEL },
+    })
+    expect(record.mock.calls.map(([entry]) => entry)).toEqual([
+      {
+        tool: 'discord_send_message',
+        profile: 'main',
+        profileType: 'bot',
+        access: 'write',
+        input: { channel_id: CHANNEL, content: 'hi' },
+        outcome: 'ok',
+      },
+      {
+        tool: 'discord_delete_message',
+        profile: 'main',
+        profileType: 'bot',
+        access: 'destructive',
+        input: { channel_id: CHANNEL, message_id: CHANNEL },
+        outcome: 'error',
+        error: 'Channel 1 is outside the allowed guilds and channels.',
+      },
+    ])
   })
 
   it('reports a Discord error as a tool error', async () => {
