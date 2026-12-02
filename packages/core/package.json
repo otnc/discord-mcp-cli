@@ -12,5 +12,9 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "jsonc-parser": "catalog:",
+    "zod": "catalog:"
   }
 }
