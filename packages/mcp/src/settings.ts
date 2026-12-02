@@ -30,6 +30,18 @@ const toolsetsSchema = z
     names.includes('all') ? TOOLSETS : names.filter((name) => name !== 'all'),
   )
 
+const snowflakeListSchema = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.string().regex(/^\d{17,20}$/, 'Expected a comma-separated list of IDs')))
+  .transform((ids) => (ids.length === 0 ? undefined : new Set(ids)))
+
 /** Server settings read from the environment that the MCP client starts the server with. */
 export const SettingsSchema = z.object({
   /** Config profile used when a tool call names none. */
@@ -40,6 +52,10 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_READ_ONLY: flagSchema,
   /** Exposes `discord_rest`, which can send any request. */
   DISCORD_MCP_ENABLE_REST: flagSchema,
+  /** Guild IDs tools may act on; unset allows every guild. */
+  DISCORD_MCP_ALLOWED_GUILDS: snowflakeListSchema,
+  /** Channel, thread or category IDs tools may act on; unset allows every channel. */
+  DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
   /** Allows user profiles, on top of `acceptUserTokenRisk` in the config. */
   DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: flagSchema,
 })

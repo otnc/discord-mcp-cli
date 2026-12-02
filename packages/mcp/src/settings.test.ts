@@ -49,4 +49,21 @@ describe('SettingsSchema', () => {
       /^Invalid settings:\n.*"0"\|"1".*\n {2}→ at DISCORD_MCP_READ_ONLY$/s,
     )
   })
+
+  it('reads the allowlists as sets of IDs, and an empty value as no allowlist', () => {
+    const settings = SettingsSchema.parse({
+      DISCORD_MCP_ALLOWED_GUILDS: ' 100000000000000001 ,100000000000000002',
+      DISCORD_MCP_ALLOWED_CHANNELS: '',
+    })
+    expect(settings.DISCORD_MCP_ALLOWED_GUILDS).toEqual(
+      new Set(['100000000000000001', '100000000000000002']),
+    )
+    expect(settings.DISCORD_MCP_ALLOWED_CHANNELS).toBeUndefined()
+  })
+
+  it('rejects an allowlist entry that is not an ID', () => {
+    expect(() => parseSettings({ DISCORD_MCP_ALLOWED_CHANNELS: 'general' })).toThrow(
+      /DISCORD_MCP_ALLOWED_CHANNELS/,
+    )
+  })
 })

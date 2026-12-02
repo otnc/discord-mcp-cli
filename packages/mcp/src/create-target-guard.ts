@@ -1,0 +1,130 @@
+import type { RestClient } from '@djsk/discord-mcp-cli-core'
+import { z } from 'zod'
+
+export type TargetAllowlist = {
+  /** Guilds tools may act on; undefined allows every guild. */
+  guilds: ReadonlySet<string> | undefined
+  /** Channels tools may act on, with their threads and, for a category, its channels. */
+  channels: ReadonlySet<string> | undefined
+}
+
+const ChannelScopeSchema = z.looseObject({
+  guild_id: z.string().nullish(),
+  parent_id: z.string().nullish(),
+})
+const WebhookScopeSchema = z.looseObject({ channel_id: z.string() })
+const InviteScopeSchema = z.looseObject({
+  guild: z.looseObject({ id: z.string() }).nullish(),
+  channel: z.looseObject({ id: z.string() }).nullish(),
+})
+const TargetArgumentsSchema = z.looseObject({
+  guild_id: z.string().optional(),
+  channel_id: z.string().optional(),
+  thread_id: z.string().optional(),
+  webhook_id: z.string().optional(),
+  code: z.string().optional(),
+})
+const RestArgumentsSchema = z.looseObject({ path: z.string() })
+
+/** A thread's parent is a channel, whose parent may be a category. */
+const MAX_PARENT_DEPTH = 2
+
+/**
+ * Refuses tool calls that target a guild or channel outside the allowlist,
+ * before the tool runs. Targets come from the `guild_id`, `channel_id`,
+ * `thread_id`, `webhook_id` and `code` (invite) arguments, or from the path of
+ * `discord_rest`. A channel's guild and parents are looked up once per REST
+ * client and cached. With no allowlist set, every call passes without a request.
+ *
+ * @example
+ * const guard = createTargetGuard({ guilds: new Set([guildId]), channels: undefined })
+ * await guard.check(rest, tool.name, input) // throws for a channel in another guild
+ */
+export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
+  const channelScopes = new WeakMap<
+    RestClient,
+    Map<string, Promise<z.infer<typeof ChannelScopeSchema>>>
+  >()
+
+  const channelScope = (rest: RestClient, channelId: string) => {
+    const scopes = channelScopes.get(rest) ?? new Map()
+    channelScopes.set(rest, scopes)
+    const cached = scopes.get(channelId)
+    if (cached) return cached
+    const scope = rest
+      .request('GET', `/channels/${channelId}`)
+      .then((channel) => ChannelScopeSchema.parse(channel))
+    scopes.set(channelId, scope)
+    void scope.catch(() => scopes.delete(channelId))
+    return scope
+  }
+
+  const assertGuild = (guildId: string) => {
+    if (guilds && !guilds.has(guildId)) {
+      throw new Error(`Guild ${guildId} is not in DISCORD_MCP_ALLOWED_GUILDS.`)
+    }
+  }
+
+  const isChannelAllowed = async (
+    rest: RestClient,
+    channelId: string,
+    parentId: string | null | undefined,
+  ) => {
+    if (!channels || channels.has(channelId)) return true
+    let ancestorId = parentId
+    for (let depth = 0; depth < MAX_PARENT_DEPTH && ancestorId; depth++) {
+      if (channels.has(ancestorId)) return true
+      ancestorId = (await channelScope(rest, ancestorId)).parent_id
+    }
+    return false
+  }
+
+  const assertChannel = async (rest: RestClient, channelId: string) => {
+    const scope = await channelScope(rest, channelId)
+    const inAllowedGuild = !guilds || (scope.guild_id != null && guilds.has(scope.guild_id))
+    if (!inAllowedGuild || !(await isChannelAllowed(rest, channelId, scope.parent_id))) {
+      throw new Error(`Channel ${channelId} is outside the allowed guilds and channels.`)
+    }
+  }
+
+  const assertWebhook = async (rest: RestClient, webhookId: string) =>
+    assertChannel(
+      rest,
+      WebhookScopeSchema.parse(await rest.request('GET', `/webhooks/${webhookId}`)).channel_id,
+    )
+
+  const assertInvite = async (rest: RestClient, code: string) => {
+    const invite = InviteScopeSchema.parse(await rest.request('GET', `/invites/${code}`))
+    if (invite.channel) return assertChannel(rest, invite.channel.id)
+    if (invite.guild) return assertGuild(invite.guild.id)
+    throw new Error(`Invite ${code} has no guild or channel to check.`)
+  }
+
+  const assertRestPath = async (rest: RestClient, path: string) => {
+    const [resource, id] = path.split('?')[0].split('/').filter(Boolean)
+    if (id !== undefined && /^\d{17,20}$/.test(id)) {
+      if (resource === 'guilds') return assertGuild(id)
+      if (resource === 'channels') return assertChannel(rest, id)
+      if (resource === 'webhooks') return assertWebhook(rest, id)
+    }
+    if (resource === 'invites' && id !== undefined) return assertInvite(rest, id)
+    throw new Error(
+      'discord_rest can only reach /guilds/{id}, /channels/{id}, /webhooks/{id} and /invites/{code} paths while an allowlist is set.',
+    )
+  }
+
+  const check = async (rest: RestClient, toolName: string, input: Record<string, unknown>) => {
+    if (!guilds && !channels) return
+    if (toolName === 'discord_rest')
+      return assertRestPath(rest, RestArgumentsSchema.parse(input).path)
+    const targets = TargetArgumentsSchema.parse(input)
+    if (targets.guild_id !== undefined) assertGuild(targets.guild_id)
+    for (const channelId of [targets.channel_id, targets.thread_id]) {
+      if (channelId !== undefined) await assertChannel(rest, channelId)
+    }
+    if (targets.webhook_id !== undefined) await assertWebhook(rest, targets.webhook_id)
+    if (targets.code !== undefined) await assertInvite(rest, targets.code)
+  }
+
+  return { check }
+}

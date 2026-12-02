@@ -5,6 +5,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
 import { createProfileClients } from './create-profile-clients'
+import { createTargetGuard } from './create-target-guard'
 import { parseSettings } from './settings'
 import { allTools } from './tools/all-tools'
 import { restTool } from './tools/rest-tool'
@@ -49,7 +50,11 @@ try {
     acceptUserTokenRisk,
     clientVersion: packageJson.version,
   })
-  serveStdio(() => createDiscordMcpServer({ version: packageJson.version, tools, clients }))
+  const guard = createTargetGuard({
+    guilds: settings.DISCORD_MCP_ALLOWED_GUILDS,
+    channels: settings.DISCORD_MCP_ALLOWED_CHANNELS,
+  })
+  serveStdio(() => createDiscordMcpServer({ version: packageJson.version, tools, clients, guard }))
 } catch (error) {
   log(error instanceof Error ? error.message : String(error))
   process.exitCode = 1

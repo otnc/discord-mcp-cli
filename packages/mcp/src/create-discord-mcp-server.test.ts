@@ -12,6 +12,7 @@ const CHANNEL = '123456789012345678'
 const connect = async (
   profileType: 'bot' | 'user' | 'webhook' = 'bot',
   tools: readonly DiscordTool[] = defaultTools,
+  check: (...args: unknown[]) => Promise<void> = async () => undefined,
 ) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
@@ -19,7 +20,12 @@ const connect = async (
     profileType,
     rest: { request } as unknown as RestClient,
   }))
-  const server = createDiscordMcpServer({ version: '0.0.0', tools, clients: { get } })
+  const server = createDiscordMcpServer({
+    version: '0.0.0',
+    tools,
+    clients: { get },
+    guard: { check: vi.fn(check) },
+  })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   const client = new Client({ name: 'test', version: '0.0.0' })
@@ -83,6 +89,29 @@ describe('createDiscordMcpServer', () => {
       'discord_get_channel does not work with the webhook profile main. It needs a bot or user profile.',
     )
     expect(request).not.toHaveBeenCalled()
+  })
+
+  it('refuses a call the guard rejects, before Discord is called', async () => {
+    const check = async () => {
+      throw new Error('Channel 1 is outside the allowed guilds and channels.')
+    }
+    const { client, request } = await connect('bot', defaultTools, check)
+    const result = await client.callTool({
+      name: 'discord_get_channel',
+      arguments: { channel_id: CHANNEL },
+    })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toBe('Channel 1 is outside the allowed guilds and channels.')
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('does not ask the guard about webhook profiles', async () => {
+    const check = async () => {
+      throw new Error('refused')
+    }
+    const { client } = await connect('webhook', defaultTools, check)
+    const result = await client.callTool({ name: 'discord_get_webhook', arguments: {} })
+    expect(result.isError).toBeFalsy()
   })
 
   it('reports a Discord error as a tool error', async () => {
