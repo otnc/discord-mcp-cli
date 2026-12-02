@@ -1,4 +1,4 @@
-import { fetchMessages, sendInParts } from '@djsk/discord-mcp-cli-core'
+import { fetchMessages, searchGuildMessages, sendInParts } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import {
@@ -11,7 +11,61 @@ import {
   splitContent,
 } from '../fields'
 
+const SEARCH_HAS = [
+  'image',
+  'sound',
+  'video',
+  'file',
+  'sticker',
+  'embed',
+  'link',
+  'poll',
+  'snapshot',
+] as const
+
+const idList = (what: string, max: number) => z.array(snowflake(what)).min(1).max(max).optional()
+
 export const messageTools = [
+  defineTool({
+    name: 'discord_search_messages',
+    toolset: 'default',
+    title: 'Search messages',
+    description:
+      "Search a guild's messages by text, author, channel, mentions or attachments, newest first unless sorted by relevance. Returns total_results and up to 25 messages per call; page with offset. A bot needs the Message Content intent to search by content.",
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    input: {
+      guild_id: snowflake('Guild'),
+      content: z.string().min(1).max(1024).optional().describe('Words to find'),
+      author_ids: idList('User', 100).describe('Only messages by these users'),
+      channel_ids: idList('Channel', 500).describe('Only messages in these channels or threads'),
+      mentions: idList('User', 100).describe('Only messages that mention these users'),
+      has: z
+        .array(z.enum(SEARCH_HAS))
+        .min(1)
+        .optional()
+        .describe('Only messages that have all of these'),
+      pinned: z.boolean().optional(),
+      before: snowflake('Message').optional().describe('Only messages before this message ID'),
+      after: snowflake('Message').optional().describe('Only messages after this message ID'),
+      sort_by: z.enum(['timestamp', 'relevance']).optional().describe('Default timestamp'),
+      sort_order: z
+        .enum(['desc', 'asc'])
+        .optional()
+        .describe('Default desc; ignored for relevance'),
+      limit: z.int().min(1).max(25).optional().describe('Messages per call (default 25)'),
+      offset: z.int().min(0).max(9975).optional().describe('Skip this many results'),
+      include_nsfw: z.boolean().optional().describe('Include age-restricted channels'),
+    },
+    run: (rest, { guild_id, author_ids, channel_ids, before, after, ...query }) =>
+      searchGuildMessages(rest, guild_id, {
+        ...query,
+        author_id: author_ids,
+        channel_id: channel_ids,
+        max_id: before,
+        min_id: after,
+      }),
+  }),
   defineTool({
     name: 'discord_get_messages',
     toolset: 'default',

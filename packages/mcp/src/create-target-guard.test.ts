@@ -131,4 +131,32 @@ describe('createTargetGuard', () => {
     await guardWith({ guilds: [GUILD] }).check(rest, 'discord_get_user', { user_id: '1' })
     expect(request).not.toHaveBeenCalled()
   })
+
+  it('checks every channel a search is narrowed to', async () => {
+    const { rest } = createRest()
+    const guard = guardWith({ channels: [CHANNEL] })
+    await guard.check(rest, 'discord_search_messages', { guild_id: GUILD, channel_ids: [THREAD] })
+    await expect(
+      guard.check(rest, 'discord_search_messages', {
+        guild_id: GUILD,
+        channel_ids: [CHANNEL, OTHER_CHANNEL],
+      }),
+    ).rejects.toThrow(`Channel ${OTHER_CHANNEL} is outside`)
+  })
+
+  it('refuses a guild-wide search while a channel allowlist is set', async () => {
+    const { rest } = createRest()
+    await expect(
+      guardWith({ channels: [CHANNEL] }).check(rest, 'discord_search_messages', {
+        guild_id: GUILD,
+      }),
+    ).rejects.toThrow(
+      'discord_search_messages needs channel_ids while DISCORD_MCP_ALLOWED_CHANNELS is set.',
+    )
+  })
+
+  it('allows a guild-wide search with only a guild allowlist', async () => {
+    const { rest } = createRest()
+    await guardWith({ guilds: [GUILD] }).check(rest, 'discord_search_messages', { guild_id: GUILD })
+  })
 })

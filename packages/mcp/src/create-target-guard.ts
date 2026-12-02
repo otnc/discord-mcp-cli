@@ -20,11 +20,18 @@ const InviteScopeSchema = z.looseObject({
 const TargetArgumentsSchema = z.looseObject({
   guild_id: z.string().optional(),
   channel_id: z.string().optional(),
+  channel_ids: z.array(z.string()).optional(),
   thread_id: z.string().optional(),
   webhook_id: z.string().optional(),
   code: z.string().optional(),
 })
 const RestArgumentsSchema = z.looseObject({ path: z.string() })
+
+/**
+ * Tools that read message content across a whole guild unless `channel_ids`
+ * narrows them, so a channel allowlist needs that narrowing.
+ */
+const GUILD_WIDE_CONTENT_TOOLS = new Set(['discord_search_messages'])
 
 /** A thread's parent is a channel, whose parent may be a category. */
 const MAX_PARENT_DEPTH = 2
@@ -32,7 +39,7 @@ const MAX_PARENT_DEPTH = 2
 /**
  * Refuses tool calls that target a guild or channel outside the allowlist,
  * before the tool runs. Targets come from the `guild_id`, `channel_id`,
- * `thread_id`, `webhook_id` and `code` (invite) arguments, or from the path of
+ * `channel_ids`, `thread_id`, `webhook_id` and `code` (invite) arguments, or from the path of
  * `discord_rest`. A channel's guild and parents are looked up once per REST
  * client and cached. With no allowlist set, every call passes without a request.
  *
@@ -119,7 +126,11 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
       return assertRestPath(rest, RestArgumentsSchema.parse(input).path)
     const targets = TargetArgumentsSchema.parse(input)
     if (targets.guild_id !== undefined) assertGuild(targets.guild_id)
-    for (const channelId of [targets.channel_id, targets.thread_id]) {
+    if (channels && GUILD_WIDE_CONTENT_TOOLS.has(toolName) && targets.channel_ids === undefined) {
+      throw new Error(`${toolName} needs channel_ids while DISCORD_MCP_ALLOWED_CHANNELS is set.`)
+    }
+    const channelIds = [targets.channel_id, targets.thread_id, ...(targets.channel_ids ?? [])]
+    for (const channelId of channelIds) {
       if (channelId !== undefined) await assertChannel(rest, channelId)
     }
     if (targets.webhook_id !== undefined) await assertWebhook(rest, targets.webhook_id)

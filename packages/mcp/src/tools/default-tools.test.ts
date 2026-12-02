@@ -2,16 +2,20 @@ import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it, vi } from 'vitest'
 import { defaultTools } from './default-tools'
 
-const runToolCalls = async (name: string, input: Record<string, unknown>) => {
+const runToolCalls = async (
+  name: string,
+  input: Record<string, unknown>,
+  response: unknown = [],
+) => {
   const tool = defaultTools.find((candidate) => candidate.name === name)
   if (!tool) throw new Error(`No tool ${name}`)
-  const request = vi.fn(async (): Promise<unknown> => [])
+  const request = vi.fn(async (): Promise<unknown> => response)
   await tool.run({ request } as unknown as RestClient, input as never)
   return request.mock.calls as unknown[][]
 }
 
-const runTool = async (name: string, input: Record<string, unknown>) =>
-  (await runToolCalls(name, input))[0]
+const runTool = async (name: string, input: Record<string, unknown>, response?: unknown) =>
+  (await runToolCalls(name, input, response))[0]
 
 const CHANNEL = '123456789012345678'
 const MESSAGE = '223456789012345678'
@@ -192,5 +196,30 @@ ${'b'.repeat(10)}`,
     expect(
       await runTool('discord_delete_webhook_message', { message_id: MESSAGE, thread_id: CHANNEL }),
     ).toEqual(['DELETE', `/messages/${MESSAGE}`, { query: { thread_id: CHANNEL } }])
+  })
+
+  it('maps the search filters to Discord query names', async () => {
+    const [method, path, options] = await runTool(
+      'discord_search_messages',
+      {
+        guild_id: CHANNEL,
+        content: 'release',
+        author_ids: [MESSAGE],
+        channel_ids: [CHANNEL],
+        has: ['link'],
+        before: MESSAGE,
+      },
+      { total_results: 0, messages: [] },
+    )
+    expect([method, path]).toEqual(['GET', `/guilds/${CHANNEL}/messages/search`])
+    expect(options).toEqual({
+      query: {
+        content: 'release',
+        has: ['link'],
+        author_id: [MESSAGE],
+        channel_id: [CHANNEL],
+        max_id: MESSAGE,
+      },
+    })
   })
 })

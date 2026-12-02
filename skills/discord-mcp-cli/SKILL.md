@@ -47,6 +47,10 @@ Read a conversation:
 1. `discord_list_guilds`, then `discord_list_channels` with the guild, to find the channel ID.
 2. `discord_get_messages` with `channel_id`. It returns up to 500 messages, newest first. Use `before` or `after` with a message ID to page further.
 
+Find a message:
+
+1. `discord_search_messages` with `guild_id` and `content`, and `author_ids` or `channel_ids` to narrow it. It returns `total_results` and up to 25 messages; page with `offset`.
+
 Reply to a message:
 
 1. Call `discord_send_message` with `channel_id`, `content` and `reply_to` set to the message ID. Content over 2000 characters is split into several messages automatically.

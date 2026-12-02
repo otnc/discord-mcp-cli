@@ -60,7 +60,7 @@ Set these in the `env` of the MCP client config.
 
 Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops the server, so a typo does not silently turn a safety switch off.
 
-With an allowlist set, a bot or user call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only `DISCORD_MCP_ALLOWED_GUILDS` set, DM channels are refused. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
+With an allowlist set, a bot or user call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only `DISCORD_MCP_ALLOWED_GUILDS` set, DM channels are refused. With `DISCORD_MCP_ALLOWED_CHANNELS` set, `discord_search_messages` needs `channel_ids` within the list. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
 
 The audit log gets one line per write or destructive call, refused calls included: the time, tool, profile name and type, arguments, and whether it succeeded, with the error message if not. Arguments can include message content, so a new file is created readable by its owner only. Tokens are never written. If the file cannot be written, the server reports it on stderr and the call still returns its result.
 
@@ -88,6 +88,7 @@ The server exposes the tools of the enabled toolsets that work with the type of 
 | `discord_get_pins` | bot, user | read |
 | `discord_pin_message` | bot, user | write |
 | `discord_unpin_message` | bot, user | write |
+| `discord_search_messages` | bot, user | read |
 | `discord_get_messages` | bot, user | read |
 | `discord_get_message` | bot, user | read |
 | `discord_send_message` | bot, user | write |
