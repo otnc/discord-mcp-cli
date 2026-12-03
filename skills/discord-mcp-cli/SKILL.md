@@ -84,6 +84,7 @@ discord-cli rest GET /guilds/123456789012345678/integrations --profile bot-main
 
 ## Setup
 
+- `discord-cli setup` adds a profile to the config file. Let the user run it in their own terminal: it asks for the credential at a hidden prompt, and the token must not pass through you. Without a terminal it takes `--type`, `--profile` and `--token-env` and only records the variable name.
 - `discord-cli doctor` checks the config file, the selected profile and the connection.
-- `discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` prints the snippet that adds the MCP server to a client. Pass `--toolsets`, `--read-only` and the allowlist options as needed.
+- `discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` prints the snippet that adds the MCP server to a client. Pass `--toolsets`, `--read-only` and the allowlist options as needed. `discord-cli serve` takes the same options and starts the server itself.
 - Toolsets beyond `default` are opt-in: `moderation`, `channels-admin`, `roles`, `webhooks-admin`, `invites`, `events`, `emoji-stickers`, `automod`, `voice-state`, `audit-log`, `guild-membership` and `join-requests`. User profiles also have `user-relationships`, `user-dms`, `user-profile`, `user-read-states`, `user-billing`, `user-gifts`, `user-quests` and `user-settings`. They are enabled with `DISCORD_TOOLSETS`.

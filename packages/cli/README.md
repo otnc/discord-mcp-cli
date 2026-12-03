@@ -8,6 +8,9 @@
 ## Usage
 
 ```sh
+# Add a profile to the config file, answering a few questions
+discord-cli setup
+
 # Run the same operations as the MCP tools, as noun and verb
 discord-cli guild list
 discord-cli message list --channel-id 123 --limit 20
@@ -24,7 +27,14 @@ discord-cli doctor
 
 # Print the config that adds the discord-mcp server to an MCP client
 discord-cli mcp print-config --client claude-code --profile bot-main --toolsets default,moderation
+
+# Start the discord-mcp server here, over stdio or with --http
+discord-cli serve --profile bot-main --toolsets default,moderation
 ```
+
+`setup` adds a profile to the config file, creating the file if needed, and keeps the comments and profiles already there. It asks for the profile type, its name, and whether the token or webhook URL comes from an environment variable or is stored in the file. A stored credential is typed at a prompt that does not echo it, and the file is made mode 600 outside Windows. Without a terminal, pass `--type`, `--profile` and `--token-env` instead; `--replace` replaces a profile with the same name and `--default` makes the new one the default. A user profile also needs `--accept-user-token-risk` there, or a yes at the prompt after the warning.
+
+`serve` runs the same server as `npx @djsk/discord-mcp`, so an MCP client can start it with `discord-cli serve` once the CLI is installed. It takes the options of `mcp print-config`, such as `--toolsets`, `--read-only` and `--allowed-guilds`, which override the `DISCORD_*` environment variables, and `--http`, `--host`, `--port` and `--allowed-hosts` for [Streamable HTTP](https://github.com/otnc/discord-mcp-cli/tree/main/packages/mcp#streamable-http). The HTTP bearer token is only read from `DISCORD_MCP_HTTP_TOKEN`.
 
 `mcp print-config` supports `claude-code`, `claude-desktop`, `cursor`, `vscode` and `codex`. It turns the options into the server's environment settings and never prints a token. On Windows every client starts `npx` through `cmd /c`. The `claude-code` command is quoted for PowerShell on Windows and for a POSIX shell elsewhere, or for Git Bash and other shells that set `SHELL`; pass `--shell posix` or `--shell powershell` to choose.
 

@@ -44,7 +44,7 @@ describe('createToolCommands', () => {
     expect(Object.keys(commands.message?.subCommands ?? {})).toEqual(
       expect.arrayContaining(['send', 'list', 'get', 'edit', 'delete', 'search']),
     )
-    const builtIn = ['rest', 'doctor', 'mcp']
+    const builtIn = ['rest', 'doctor', 'mcp', 'serve', 'setup']
     expect(Object.keys(commands).filter((noun) => builtIn.includes(noun))).toEqual([])
   })
 
