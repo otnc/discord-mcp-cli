@@ -30,6 +30,13 @@ discord-cli mcp print-config --client claude-code --profile bot-main --toolsets 
 
 # Start the discord-mcp server here, over stdio or with --http
 discord-cli serve --profile bot-main --toolsets default,moderation
+
+# Print Gateway events as JSON lines until Ctrl-C
+discord-cli listen --profile bot-main --events MESSAGE_CREATE
+
+# Stay connected and store events for the inbox and interaction tools
+discord-cli gateway --profile bot-main
+discord-cli inbox messages --to-me --profile bot-main
 ```
 
 `setup` adds a profile to the config file, creating the file if needed, and keeps the comments and profiles already there. It asks for the profile type, its name, and whether the token or webhook URL comes from an environment variable or is stored in the file. A stored credential is typed at a prompt that does not echo it, and the file is made mode 600 outside Windows. Without a terminal, pass `--type`, `--profile` and `--token-env` instead; `--replace` replaces a profile with the same name and `--default` makes the new one the default. A user profile also needs `--accept-user-token-risk` there, or a yes at the prompt after the warning.
@@ -41,6 +48,16 @@ discord-cli serve --profile bot-main --toolsets default,moderation
 Every MCP tool has a command named by a noun and a verb, such as `message send` for `discord_send_message`; `discord-cli --help` lists them. Tool arguments become options in kebab case (`channel_id` is `--channel-id`). Lists are comma-separated, objects such as `--embeds` are JSON, and `null` clears a nullable value. Results are printed for a person, one line per item, or in full as JSON with `--json`. Commands that delete or ban ask first, or need `--yes` when not run interactively. Each command works with the profile types its tool supports.
 
 `DELETE` asks for confirmation, or needs `--yes` when not run interactively. `--read-only` refuses every method except `GET`.
+
+## Gateway
+
+`listen` connects to the Gateway and prints each event as one JSON line, `{"t":"MESSAGE_CREATE","s":2,"d":{...}}`, until Ctrl-C. `--events` keeps only the given types. `READY` is cut down to the session and user IDs, because a user session's `READY` carries tokens and the account's email address.
+
+`gateway` stays connected and stores what the profile receives in a SQLite file: messages with edits and deletions applied, and other events except presence, typing and `READY`. The file is `discord-mcp-cli/gateway/<profile>.sqlite` under `%LOCALAPPDATA%` on Windows or `$XDG_STATE_HOME` (`~/.local/state`) elsewhere. The `inbox` and `interaction` commands and their MCP tools read it, so keep the daemon running for the same profile while you use them. Rows older than `--retention-days` (7) are deleted, and `--jsonl <path>` also appends every event to a file.
+
+Both reconnect on their own, resuming the session where Discord allows, and stop with an error when reconnecting cannot help, such as for a rejected token. A bot identifies with the guilds, guild message, DM and reaction intents and message content, or with `--intents`. Message content is privileged: switch on Message Content Intent in the Developer Portal, or pass intents without it. A user profile identifies like the web client in Chrome.
+
+The interaction commands, for user profiles, click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. Discord ties an interaction to a Gateway session, so they need the daemon connected.
 
 ## Profiles
 

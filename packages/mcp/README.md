@@ -58,7 +58,7 @@ On Vercel, pass `process.env`. The [`examples`](https://github.com/otnc/discord-
 - `config` is optional JSONC text in the [config file format](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli#profiles), for webhook or other named profiles. Point its credentials at `env` with `{ "env": "NAME" }`.
 - It throws when a setting is invalid, `DISCORD_MCP_HTTP_TOKEN` is missing, or `DISCORD_MCP_AUDIT_LOG` is set, since the audit log is a local file.
 - The `Host` header is checked only against `DISCORD_MCP_ALLOWED_HOSTS`.
-- Only REST tools are served, and rate limits are tracked in memory per isolate or instance.
+- Only REST tools are served, and rate limits are tracked in memory per isolate or instance. The `inbox` and `interactions` toolsets read a local file the Gateway daemon writes, so they are left out with a warning.
 
 ## Settings
 
@@ -217,12 +217,20 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `user-quests` | `discord_claim_quest_reward` | user | write, confirmed |
 | `user-settings` | `discord_get_settings` | user | read |
 | `user-settings` | `discord_edit_settings` | user | write |
+| `inbox` | `discord_inbox_messages` | bot, user | read |
+| `inbox` | `discord_inbox_events` | bot, user | read |
+| `inbox` | `discord_gateway_status` | bot, user | read |
+| `interactions` | `discord_click_button` | user | write |
+| `interactions` | `discord_choose_select_options` | user | write |
+| `interactions` | `discord_run_slash_command` | user | write |
 
 Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
 
 Tools marked confirmed ask a person before sending anything. The server asks through MCP elicitation, so these tools only work in clients that support it; anywhere else they fail without a request. `discord-cli` asks on the terminal, or needs `--yes` when it is not run interactively. Buying things is not supported yet.
 
 The settings tools read and write the client's protobuf settings as protobuf JSON, with enum values such as `THEME_DARK`, using [`discord-protos`](https://github.com/discord-userdoccers/discord-protos). `discord_edit_settings` reads the current settings first and sends each changed top-level field whole, since Discord resets the parts of a field a request leaves out. It also sends the data version it read, so an edit made elsewhere in the meantime is not overwritten.
+
+The `inbox` and `interactions` tools need [`discord-cli gateway`](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli#gateway) running for the same profile on the same machine. It stays connected to the Gateway and stores what the account receives in a SQLite file per profile, which these tools read. `discord_inbox_messages` returns messages with edits applied, oldest first; `to_me` keeps DMs, mentions of the account and replies to it. Each read returns a `cursor`, and passing it back as `after` returns only what arrived since. The interaction tools send what clicking a button, choosing in a select menu or running a slash command sends from the client, naming the daemon's Gateway session as Discord requires, and wait up to 10 seconds for it to report whether the interaction succeeded. The bot's reply then arrives as a message.
 
 Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
 

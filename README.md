@@ -35,7 +35,7 @@ Automating a user account (a "selfbot") is against Discord's Terms of Service an
 
 ## Requirements
 
-- Node.js >= 22
+- Node.js >= 22.13, for `node:sqlite`
 
 ## Contributing
 
