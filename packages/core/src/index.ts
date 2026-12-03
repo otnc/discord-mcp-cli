@@ -53,6 +53,12 @@ export { routeOf } from './rest/route-of'
 export { restBaseUrl } from './rest-base-url'
 export type { Secret } from './secret'
 export { createSecret } from './secret'
+export { allTools } from './tools/all-tools'
+export { defaultTools } from './tools/default-tools'
+export type { ApiRoute, DiscordTool, ProfileType } from './tools/define-tool'
+export { defineTool } from './tools/define-tool'
+export type { Toolset } from './tools/toolsets'
+export { TOOLSETS } from './tools/toolsets'
 export type {
   ClientLaunchIds,
   UserClientHeadersOptions,

@@ -1,5 +1,5 @@
+import { defineTool } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
-import { defineTool } from './define-tool'
 
 /** Sends any request; exposed only when `DISCORD_MCP_ENABLE_REST` is set. */
 export const restTool = defineTool({

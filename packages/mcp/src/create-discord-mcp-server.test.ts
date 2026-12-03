@@ -1,11 +1,14 @@
-import { DiscordApiError, type RestClient } from '@djsk/discord-mcp-cli-core'
+import {
+  allTools,
+  DiscordApiError,
+  type DiscordTool,
+  defaultTools,
+  type RestClient,
+} from '@djsk/discord-mcp-cli-core'
 import { Client } from '@modelcontextprotocol/client'
 import { InMemoryTransport } from '@modelcontextprotocol/server'
 import { describe, expect, it, vi } from 'vitest'
 import { createDiscordMcpServer } from './create-discord-mcp-server'
-import { allTools } from './tools/all-tools'
-import { defaultTools } from './tools/default-tools'
-import type { DiscordTool } from './tools/define-tool'
 
 const CHANNEL = '123456789012345678'
 

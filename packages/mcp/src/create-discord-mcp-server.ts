@@ -1,8 +1,7 @@
-import type { AuditLog, createTargetGuard } from '@djsk/discord-mcp-cli-core'
+import type { AuditLog, createTargetGuard, DiscordTool } from '@djsk/discord-mcp-cli-core'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { createProfileClients } from './create-profile-clients'
-import type { DiscordTool } from './tools/define-tool'
 
 export type DiscordMcpServerOptions = {
   version: string

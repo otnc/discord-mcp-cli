@@ -60,7 +60,7 @@ pnpm run ci && pnpm run typecheck && pnpm run test && pnpm run build
 
 ## API coverage
 
-Each MCP tool lists the Discord routes it sends in `routes`, written as in Discord's OpenAPI spec, such as `GET /channels/{channel_id}/messages`. `scripts/api-coverage/discord-api-operations.json` pins the spec's operations at one commit. `packages/mcp/src/tools/api-coverage.test.ts` checks that every route is in the pinned spec, runs each tool against a fake REST client to check that it sends exactly its routes, and compares [`docs/coverage.md`](./docs/coverage.md) with the result. After adding or changing a tool, run `pnpm run coverage:docs`.
+Each MCP tool lists the Discord routes it sends in `routes`, written as in Discord's OpenAPI spec, such as `GET /channels/{channel_id}/messages`. `scripts/api-coverage/discord-api-operations.json` pins the spec's operations at one commit. `packages/core/src/tools/api-coverage.test.ts` checks that every route is in the pinned spec, runs each tool against a fake REST client to check that it sends exactly its routes, and compares [`docs/coverage.md`](./docs/coverage.md) with the result. After adding or changing a tool, run `pnpm run coverage:docs`.
 
 The `Discord API spec` workflow runs `coverage:check-spec` every week and fails when Discord adds or removes operations. To take the new spec, run `pnpm run coverage:update-spec`, then `pnpm run coverage:docs`, and fix any tool whose route was removed.
 

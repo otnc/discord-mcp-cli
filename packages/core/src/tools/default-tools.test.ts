@@ -1,5 +1,5 @@
-import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it, vi } from 'vitest'
+import type { RestClient } from '../rest/rest-client'
 import { defaultTools } from './default-tools'
 
 const runToolCalls = async (

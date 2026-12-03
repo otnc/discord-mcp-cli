@@ -1,5 +1,5 @@
+import { type DiscordTool, defineTool } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
-import { type DiscordTool, defineTool } from './define-tool'
 import { selectTools } from './select-tools'
 
 const tool = (name: string, overrides: Partial<DiscordTool> = {}) =>

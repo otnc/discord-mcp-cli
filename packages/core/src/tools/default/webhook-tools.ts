@@ -1,5 +1,5 @@
-import { sendInParts } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
+import { sendInParts } from '../../message/send-in-parts'
 import { defineTool } from '../define-tool'
 import { messageContent, snowflake, splitContent } from '../fields'
 

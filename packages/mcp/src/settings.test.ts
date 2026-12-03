@@ -1,5 +1,6 @@
+import { TOOLSETS } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
-import { parseSettings, SettingsSchema, TOOLSETS } from './settings'
+import { parseSettings, SettingsSchema } from './settings'
 
 describe('SettingsSchema', () => {
   it('defaults to the default toolset with every switch off', () => {

@@ -1,7 +1,7 @@
-import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { TOOLSETS } from '../settings'
+import type { RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
+import { TOOLSETS } from './toolsets'
 
 const GUILD = '123456789012345678'
 const USER = '223456789012345678'

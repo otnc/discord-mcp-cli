@@ -1,5 +1,4 @@
-import type { Toolset } from '../settings'
-import type { DiscordTool, ProfileType } from './define-tool'
+import type { DiscordTool, ProfileType, Toolset } from '@djsk/discord-mcp-cli-core'
 
 export type ToolSelection = {
   toolsets: readonly Toolset[]

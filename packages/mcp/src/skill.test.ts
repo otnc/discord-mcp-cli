@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import { allTools, TOOLSETS } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
-import { TOOLSETS } from './settings'
-import { allTools } from './tools/all-tools'
 import { restTool } from './tools/rest-tool'
 
 const skill = await readFile(

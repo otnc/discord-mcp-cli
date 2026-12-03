@@ -1,6 +1,6 @@
-import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import type { z } from 'zod'
-import type { Toolset } from '../settings'
+import type { RestClient } from '../rest/rest-client'
+import type { Toolset } from './toolsets'
 
 export type ProfileType = 'bot' | 'user' | 'webhook'
 

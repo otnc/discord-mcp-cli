@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { homedir } from 'node:os'
 import {
+  allTools,
   createAuditLog,
   createTargetGuard,
   defaultConfigPath,
@@ -15,7 +16,6 @@ import { createHttpApp } from './create-http-app'
 import { createProfileClients, describeProfileError } from './create-profile-clients'
 import { parseLaunchOptions } from './parse-launch-options'
 import { parseSettings } from './settings'
-import { allTools } from './tools/all-tools'
 import { restTool } from './tools/rest-tool'
 import { selectTools } from './tools/select-tools'
 

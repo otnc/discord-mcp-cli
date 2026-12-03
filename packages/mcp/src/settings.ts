@@ -1,16 +1,6 @@
+import { TOOLSETS, type Toolset } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
 import { HostListSchema } from './host-list-schema'
-
-export const TOOLSETS = [
-  'default',
-  'moderation',
-  'channels-admin',
-  'roles',
-  'webhooks-admin',
-  'invites',
-  'events',
-] as const
-export type Toolset = (typeof TOOLSETS)[number]
 
 const flagSchema = z
   .enum(['', '0', '1', 'false', 'true'])

@@ -1,5 +1,7 @@
-import { fetchMessages, searchGuildMessages, sendInParts } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
+import { fetchMessages } from '../../message/fetch-messages'
+import { searchGuildMessages } from '../../message/search-guild-messages'
+import { sendInParts } from '../../message/send-in-parts'
 import { defineTool } from '../define-tool'
 import {
   auditLogReason,
