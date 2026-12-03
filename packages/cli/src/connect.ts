@@ -29,7 +29,9 @@ export const loadCliConfig = async (args: ConnectionArgs) => {
 
 /**
  * Selects the profile from the options, the environment and the config, and
- * creates a REST client for it. Lookup warnings go to stderr.
+ * creates a REST client for it. Lookup warnings go to stderr. The resolved
+ * profile and a user profile's super properties come back too, so the
+ * Gateway can identify the same way.
  */
 export const connect = async (
   args: ConnectionArgs,
@@ -44,9 +46,10 @@ export const connect = async (
     config,
     env: process.env,
   })
-  const { rest, warnings } = await createProfileRestClient(resolveProfile(profile, process.env), {
+  const resolved = resolveProfile(profile, process.env)
+  const { rest, warnings, superProperties } = await createProfileRestClient(resolved, {
     clientVersion: packageJson.version,
   })
   for (const warning of warnings) process.stderr.write(`discord-cli: ${warning}\n`)
-  return { rest, profileName: name, profileType: profile.type }
+  return { rest, profileName: name, profileType: profile.type, profile: resolved, superProperties }
 }

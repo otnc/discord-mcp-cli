@@ -1,0 +1,99 @@
+import { DatabaseSync } from 'node:sqlite'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createGatewayStoreReader } from '../gateway-store/create-gateway-store-reader'
+import { createGatewayStoreWriter } from '../gateway-store/create-gateway-store-writer'
+import type { RestClient } from '../rest/rest-client'
+import { createInteraction } from './create-interaction'
+
+const AT = '2026-12-01T00:00:00.000Z'
+const options = {
+  type: 3 as const,
+  applicationId: '300',
+  guildId: '20',
+  channelId: '10',
+  messageId: '40',
+  messageFlags: 0,
+  data: { component_type: 2, custom_id: 'confirm' },
+}
+
+const setUp = ({ connected = true } = {}) => {
+  const db = new DatabaseSync(':memory:')
+  const writer = createGatewayStoreWriter(db)
+  if (connected) {
+    writer.record({ t: 'READY', s: 1, d: { session_id: 'session-1', user: { id: '100' } } }, AT)
+  }
+  // An outcome of an earlier interaction, which must not be taken for this one.
+  writer.record(
+    { t: 'INTERACTION_FAILURE', s: 2, d: { id: '1', nonce: 'old', reason_code: 2 } },
+    AT,
+  )
+  const bodies: { nonce: string; [key: string]: unknown }[] = []
+  const answerWith = (event?: { t: string; d: (nonce: string) => object }) => {
+    const request = vi.fn(async (_method: string, _path: string, { body }: { body: never }) => {
+      bodies.push(body)
+      if (event)
+        writer.record({ t: event.t, s: 3, d: event.d((body as { nonce: string }).nonce) }, AT)
+    })
+    return { request } as unknown as RestClient
+  }
+  return { store: createGatewayStoreReader(db), bodies, answerWith }
+}
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('createInteraction', () => {
+  it('names the daemon session and a fresh nonce, and reports success from the Gateway', async () => {
+    const { store, bodies, answerWith } = setUp()
+    const rest = answerWith({ t: 'INTERACTION_SUCCESS', d: (nonce) => ({ id: '900', nonce }) })
+    await expect(createInteraction(rest, store, options)).resolves.toEqual({
+      outcome: 'succeeded',
+      interaction_id: '900',
+    })
+    expect(bodies).toEqual([
+      {
+        type: 3,
+        application_id: '300',
+        guild_id: '20',
+        channel_id: '10',
+        message_id: '40',
+        message_flags: 0,
+        session_id: 'session-1',
+        nonce: expect.stringMatching(/^\d{17,20}$/),
+        data: { component_type: 2, custom_id: 'confirm' },
+      },
+    ])
+  })
+
+  it('reports a failure with its reason code', async () => {
+    const { store, answerWith } = setUp()
+    const rest = answerWith({
+      t: 'INTERACTION_FAILURE',
+      d: (nonce) => ({ id: '900', nonce, reason_code: 2 }),
+    })
+    await expect(createInteraction(rest, store, options)).resolves.toEqual({
+      outcome: 'failed',
+      interaction_id: '900',
+      reason_code: 2,
+    })
+  })
+
+  it('gives up waiting after 10 seconds without an outcome', async () => {
+    vi.useFakeTimers()
+    const { store, answerWith } = setUp()
+    const result = createInteraction(answerWith(), store, options)
+    await vi.advanceTimersByTimeAsync(9_750)
+    await expect(Promise.race([result, 'pending'])).resolves.toBe('pending')
+    await vi.advanceTimersByTimeAsync(250)
+    await expect(result).resolves.toEqual({ outcome: 'unknown' })
+  })
+
+  it('refuses to send before the daemon has a session', async () => {
+    const { store, bodies, answerWith } = setUp({ connected: false })
+    await expect(createInteraction(answerWith(), store, options)).rejects.toThrow(
+      /Gateway daemon has not connected/,
+    )
+    expect(bodies).toEqual([])
+  })
+})
