@@ -13,6 +13,23 @@ describe('parseConfig', () => {
     expect(config.profiles['user-main']).toMatchObject({ apiVersion: 9, gatewayVersion: 9 })
   })
 
+  it('reads the allowlists into sets, and leaves them unset when absent', () => {
+    const config = parseConfig(`{
+      "allowedGuilds": ["100000000000000001", "100000000000000001"],
+      "allowedChannels": ["200000000000000001"]
+    }`)
+    expect(config.allowedGuilds).toEqual(new Set(['100000000000000001']))
+    expect(config.allowedChannels).toEqual(new Set(['200000000000000001']))
+    expect(parseConfig('{}').allowedGuilds).toBeUndefined()
+  })
+
+  it.each([
+    ['an empty list', '[]'],
+    ['a name instead of an ID', '["general"]'],
+  ])('refuses an allowlist with %s', (_, list) => {
+    expect(() => parseConfig(`{ "allowedChannels": ${list} }`)).toThrow(/allowedChannels/)
+  })
+
   it('lets a profile set the REST and gateway versions separately', () => {
     const config = parseConfig(`{
       "profiles": {

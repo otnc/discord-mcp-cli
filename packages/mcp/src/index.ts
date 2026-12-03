@@ -2,6 +2,7 @@
 import { homedir } from 'node:os'
 import {
   createAuditLog,
+  createTargetGuard,
   defaultConfigPath,
   loadConfig,
   selectProfile,
@@ -12,7 +13,6 @@ import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
 import { createHttpApp } from './create-http-app'
 import { createProfileClients, describeProfileError } from './create-profile-clients'
-import { createTargetGuard } from './create-target-guard'
 import { parseLaunchOptions } from './parse-launch-options'
 import { parseSettings } from './settings'
 import { allTools } from './tools/all-tools'
@@ -68,8 +68,8 @@ try {
     clientVersion: packageJson.version,
   })
   const guard = createTargetGuard({
-    guilds: settings.DISCORD_MCP_ALLOWED_GUILDS,
-    channels: settings.DISCORD_MCP_ALLOWED_CHANNELS,
+    guilds: settings.DISCORD_MCP_ALLOWED_GUILDS ?? config?.allowedGuilds,
+    channels: settings.DISCORD_MCP_ALLOWED_CHANNELS ?? config?.allowedChannels,
   })
   const auditPath = settings.DISCORD_MCP_AUDIT_LOG
   const auditLog = auditPath === undefined ? undefined : createAuditLog(auditPath)

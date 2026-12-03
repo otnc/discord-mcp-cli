@@ -1,5 +1,5 @@
-import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it, vi } from 'vitest'
+import type { RestClient } from '../rest/rest-client'
 import { createTargetGuard } from './create-target-guard'
 
 const GUILD = '100000000000000001'
@@ -48,7 +48,7 @@ describe('createTargetGuard', () => {
     const guard = guardWith({ guilds: [GUILD] })
     await guard.check(rest, 'discord_get_guild', { guild_id: GUILD })
     await expect(guard.check(rest, 'discord_get_guild', { guild_id: OTHER_GUILD })).rejects.toThrow(
-      `Guild ${OTHER_GUILD} is not in DISCORD_MCP_ALLOWED_GUILDS.`,
+      `Guild ${OTHER_GUILD} is not in the allowed guilds.`,
     )
   })
 
@@ -115,15 +115,27 @@ describe('createTargetGuard', () => {
     })
     await expect(
       guard.check(rest, 'discord_rest', { method: 'GET', path: `/guilds/${OTHER_GUILD}/roles` }),
-    ).rejects.toThrow(`Guild ${OTHER_GUILD} is not in DISCORD_MCP_ALLOWED_GUILDS.`)
+    ).rejects.toThrow(`Guild ${OTHER_GUILD} is not in the allowed guilds.`)
     await expect(
       guard.check(rest, 'discord_rest', {
         method: 'DELETE',
         path: `/users/@me/guilds/${OTHER_GUILD}`,
       }),
     ).rejects.toThrow(
-      'discord_rest can only reach /guilds/{id}, /channels/{id}, /webhooks/{id} and /invites/{code} paths while an allowlist is set.',
+      'Only /guilds/{id}, /channels/{id}, /webhooks/{id} and /invites/{code} paths can be reached while an allowlist is set.',
     )
+  })
+
+  it('checks a request path given directly, and only when an allowlist is set', async () => {
+    const { rest, request } = createRest()
+    await guardWith({}).checkPath(rest, '/users/@me')
+    expect(request).not.toHaveBeenCalled()
+    const guard = guardWith({ channels: [CHANNEL] })
+    await guard.checkPath(rest, `/channels/${THREAD}/messages?limit=5`)
+    await expect(guard.checkPath(rest, `/channels/${OTHER_CHANNEL}`)).rejects.toThrow(
+      `Channel ${OTHER_CHANNEL} is outside the allowed guilds and channels.`,
+    )
+    await expect(guard.checkPath(rest, '/users/@me')).rejects.toThrow(/^Only \/guilds\/\{id\}/)
   })
 
   it('leaves tools without a guild or channel alone', async () => {
@@ -150,9 +162,7 @@ describe('createTargetGuard', () => {
       guardWith({ channels: [CHANNEL] }).check(rest, 'discord_search_messages', {
         guild_id: GUILD,
       }),
-    ).rejects.toThrow(
-      'discord_search_messages needs channel_ids while DISCORD_MCP_ALLOWED_CHANNELS is set.',
-    )
+    ).rejects.toThrow('discord_search_messages needs channel_ids while a channel allowlist is set.')
   })
 
   it('allows a guild-wide search with only a guild allowlist', async () => {

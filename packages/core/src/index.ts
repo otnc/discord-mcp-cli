@@ -22,6 +22,8 @@ export {
   selectProfile,
   UserTokenRiskNotAcceptedError,
 } from './config/select-profile'
+export type { TargetAllowlist } from './guard/create-target-guard'
+export { createTargetGuard } from './guard/create-target-guard'
 export type { FetchMessagesOptions } from './message/fetch-messages'
 export { fetchMessages } from './message/fetch-messages'
 export type { SearchGuildMessagesOptions } from './message/search-guild-messages'

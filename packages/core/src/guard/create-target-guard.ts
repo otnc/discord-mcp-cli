@@ -1,5 +1,5 @@
-import type { RestClient } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
+import type { RestClient } from '../rest/rest-client'
 
 export type TargetAllowlist = {
   /** Guilds tools may act on; undefined allows every guild. */
@@ -37,15 +37,18 @@ const GUILD_WIDE_CONTENT_TOOLS = new Set(['discord_search_messages'])
 const MAX_PARENT_DEPTH = 2
 
 /**
- * Refuses tool calls that target a guild or channel outside the allowlist,
- * before the tool runs. Targets come from the `guild_id`, `channel_id`,
- * `channel_ids`, `thread_id`, `webhook_id` and `code` (invite) arguments, or from the path of
- * `discord_rest`. A channel's guild and parents are looked up once per REST
- * client and cached. With no allowlist set, every call passes without a request.
+ * Refuses calls that target a guild or channel outside the allowlist, before
+ * they are sent. `check` reads the targets of a tool call from its `guild_id`,
+ * `channel_id`, `channel_ids`, `thread_id`, `webhook_id` and `code` (invite)
+ * arguments, or from the path of `discord_rest`. `checkPath` checks a raw
+ * request path, as `discord-cli rest` sends it. A channel's guild and parents
+ * are looked up once per REST client and cached. With no allowlist set,
+ * every call passes without a request.
  *
  * @example
  * const guard = createTargetGuard({ guilds: new Set([guildId]), channels: undefined })
  * await guard.check(rest, tool.name, input) // throws for a channel in another guild
+ * await guard.checkPath(rest, '/channels/123456789012345678/messages')
  */
 export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
   const channelScopes = new WeakMap<
@@ -68,7 +71,7 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
 
   const assertGuild = (guildId: string) => {
     if (guilds && !guilds.has(guildId)) {
-      throw new Error(`Guild ${guildId} is not in DISCORD_MCP_ALLOWED_GUILDS.`)
+      throw new Error(`Guild ${guildId} is not in the allowed guilds.`)
     }
   }
 
@@ -116,7 +119,7 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
     }
     if (resource === 'invites' && id !== undefined) return assertInvite(rest, id)
     throw new Error(
-      'discord_rest can only reach /guilds/{id}, /channels/{id}, /webhooks/{id} and /invites/{code} paths while an allowlist is set.',
+      'Only /guilds/{id}, /channels/{id}, /webhooks/{id} and /invites/{code} paths can be reached while an allowlist is set.',
     )
   }
 
@@ -127,7 +130,7 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
     const targets = TargetArgumentsSchema.parse(input)
     if (targets.guild_id !== undefined) assertGuild(targets.guild_id)
     if (channels && GUILD_WIDE_CONTENT_TOOLS.has(toolName) && targets.channel_ids === undefined) {
-      throw new Error(`${toolName} needs channel_ids while DISCORD_MCP_ALLOWED_CHANNELS is set.`)
+      throw new Error(`${toolName} needs channel_ids while a channel allowlist is set.`)
     }
     const channelIds = [targets.channel_id, targets.thread_id, ...(targets.channel_ids ?? [])]
     for (const channelId of channelIds) {
@@ -137,5 +140,10 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
     if (targets.code !== undefined) await assertInvite(rest, targets.code)
   }
 
-  return { check }
+  const checkPath = async (rest: RestClient, path: string) => {
+    if (!guilds && !channels) return
+    await assertRestPath(rest, path)
+  }
+
+  return { check, checkPath }
 }

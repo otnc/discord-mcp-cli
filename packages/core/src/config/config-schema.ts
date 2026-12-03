@@ -11,6 +11,13 @@ export const SecretSourceSchema = z.union([
     .transform(({ env }) => ({ from: 'env' as const, name: env })),
 ])
 
+const idSetSchema = (what: string) =>
+  z
+    .array(z.string().regex(/^\d{17,20}$/, `Expected ${what} IDs`))
+    .min(1)
+    .transform((ids): ReadonlySet<string> => new Set(ids))
+    .optional()
+
 const versionSchema = (defaultVersion: number) => z.int().positive().default(defaultVersion)
 
 export const BotProfileSchema = z.strictObject({
@@ -47,6 +54,10 @@ export const ConfigSchema = z
      * it banned. User profiles stay unusable until this is set to true.
      */
     acceptUserTokenRisk: z.boolean().default(false),
+    /** Guilds the MCP tools and `discord-cli rest` may act on; unset allows every guild. */
+    allowedGuilds: idSetSchema('guild'),
+    /** Channels they may act on, with their threads and, for a category, its channels. */
+    allowedChannels: idSetSchema('channel'),
     profiles: z.record(z.string().min(1), ProfileSchema).default({}),
   })
   .refine(

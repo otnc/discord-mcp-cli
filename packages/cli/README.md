@@ -48,6 +48,8 @@ The config file is `$DISCORD_MCP_CLI_CONFIG`, or `discord-mcp-cli/config.jsonc` 
 
 A token can also be written inline (`"token": "..."`). Outside Windows, the file must then be mode 600.
 
+`"allowedGuilds"` and `"allowedChannels"` list the guild and channel IDs that may be reached. With either set, `rest` checks the path before sending it: `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths must point inside the lists, and other paths are refused. A channel also allows its threads, and a category allows its channels. Webhook profiles are not checked. The MCP server reads the same lists.
+
 > [!CAUTION]
 > Automating a user account breaks Discord's Terms of Service and can get the account banned. User profiles (`"type": "user"`) stay disabled until you set `"acceptUserTokenRisk": true` in the config or pass `--accept-user-token-risk`. You use them at your own risk.
 

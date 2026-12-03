@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
+import { createTargetGuard } from '@djsk/discord-mcp-cli-core'
 import type { ArgsDef } from 'citty'
 import { confirm } from '../confirm'
 import { connect, loadCliConfig } from '../connect'
@@ -85,7 +86,14 @@ export const restCommand = defineCliCommand({
     if (method === 'DELETE' && !args.yes) await confirmDelete(args.path)
 
     const { config } = await loadCliConfig(args)
-    const { rest } = await connect(args, config)
+    const { rest, profileType } = await connect(args, config)
+    // A webhook only reaches its own channel, so its paths carry no target to check.
+    if (profileType !== 'webhook') {
+      await createTargetGuard({
+        guilds: config?.allowedGuilds,
+        channels: config?.allowedChannels,
+      }).checkPath(rest, args.path)
+    }
     const result = await rest.request(method, args.path, {
       query: args.query === undefined ? undefined : parseQuery(args.query),
       body,

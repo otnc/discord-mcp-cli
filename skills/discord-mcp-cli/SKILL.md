@@ -36,7 +36,7 @@ The server only exposes tools that work with its default profile type. If a tool
 - User profiles automate a personal account, which breaks Discord's Terms of Service and can get it banned. They stay disabled until the user opts in with `acceptUserTokenRisk` or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. Never enable this for the user.
 - A `CaptchaRequiredError` means Discord wants a human. Tell the user to do that action once in the official client. Do not try to solve or bypass the CAPTCHA.
 - Tools marked destructive delete or ban, such as `discord_delete_message`, `discord_ban_member` and `discord_delete_channel`. Confirm the target with the user first, and pass `reason` so it shows in the guild audit log.
-- An error saying a guild or channel is outside the allowlist comes from the server's `DISCORD_MCP_ALLOWED_GUILDS` or `DISCORD_MCP_ALLOWED_CHANNELS`. It is the operator's decision, so do not work around it with `discord_rest`.
+- An error saying a guild or channel is outside the allowlist comes from `allowedGuilds` or `allowedChannels` in the config, or the server's `DISCORD_MCP_ALLOWED_GUILDS` or `DISCORD_MCP_ALLOWED_CHANNELS`. `discord-cli rest` obeys the config lists too. It is the operator's decision, so do not work around it with `discord_rest`.
 - `DISCORD_MCP_READ_ONLY=1` hides every tool that changes something. If write tools are missing, read-only mode may be on.
 - `discord-cli rest DELETE` asks for confirmation. Pass `--yes` only when the user asked for the deletion.
 
