@@ -1,11 +1,37 @@
 // Starts the built server over stdio and lists its tools, to catch bundling
 // mistakes that unit tests cannot see. No Discord credentials are needed.
 // It also starts it through `discord-cli serve`, so the CLI must be built too.
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
-const serverBin = fileURLToPath(new URL('../dist/index.mjs', import.meta.url))
+// The library entry runs on Workers without nodejs_compat, so nothing it
+// loads, through its own chunks, may import a node: module.
+const nodeImportsOf = async (file, seen = new Set()) => {
+  if (seen.has(file.href)) return []
+  seen.add(file.href)
+  const code = await readFile(file, 'utf8')
+  const specifiers = [...code.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)].map((m) => m[1])
+  const nested = await Promise.all(
+    specifiers
+      .filter((specifier) => specifier.startsWith('./'))
+      .map((specifier) => nodeImportsOf(new URL(specifier, file), seen)),
+  )
+  return [...specifiers.filter((specifier) => specifier.startsWith('node:')), ...nested.flat()]
+}
+const libraryNodeImports = await nodeImportsOf(new URL('../dist/index.mjs', import.meta.url))
+if (libraryNodeImports.length > 0) {
+  throw new Error(`The library entry imports ${libraryNodeImports.join(', ')}`)
+}
+const { createDiscordMcpApp } = await import('../dist/index.mjs')
+const health = await createDiscordMcpApp({
+  env: { DISCORD_MCP_HTTP_TOKEN: 'smoke-test-token-that-is-long-enough-0123', DISCORD_BOT_TOKEN: 'x' },
+}).request('/health')
+if (health.status !== 200) throw new Error(`The library app answered /health with ${health.status}`)
+console.log('the library entry imports no node: modules and answers /health')
+
+const serverBin = fileURLToPath(new URL('../dist/bin.mjs', import.meta.url))
 const cliBin = fileURLToPath(new URL('../../cli/dist/index.mjs', import.meta.url))
 
 const listTools = async (env = {}, args = [serverBin]) => {

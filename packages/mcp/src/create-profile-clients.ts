@@ -25,6 +25,8 @@ export type ProfileClientsOptions = {
   defaultProfileName: string | undefined
   acceptUserTokenRisk: boolean
   clientVersion: string
+  /** Reports lookups that failed while starting a user profile client. */
+  warn: (message: string) => void
 }
 
 /**
@@ -38,6 +40,7 @@ export const createProfileClients = ({
   defaultProfileName,
   acceptUserTokenRisk,
   clientVersion,
+  warn,
 }: ProfileClientsOptions) => {
   const clients = new Map<string, ReturnType<typeof connect>>()
 
@@ -52,7 +55,7 @@ export const createProfileClients = ({
     const { rest, warnings } = await createProfileRestClient(resolveProfile(profile, env), {
       clientVersion,
     })
-    for (const warning of warnings) process.stderr.write(`discord-mcp: ${warning}\n`)
+    for (const warning of warnings) warn(warning)
     return { name, profileType: profile.type, rest }
   }
 

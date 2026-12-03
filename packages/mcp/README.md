@@ -41,6 +41,25 @@ DISCORD_MCP_HTTP_TOKEN="$(openssl rand -hex 32)" DISCORD_PROFILE=bot-main npx -y
 
 The endpoint is `http://127.0.0.1:3000/mcp`, stateless, and clients must send `Authorization: Bearer <DISCORD_MCP_HTTP_TOKEN>`. `/health` answers without a token. The server binds to `127.0.0.1` and checks the `Host` and `Origin` headers against DNS rebinding. `--host 0.0.0.0` makes it reachable from other machines; put a TLS proxy in front of it, since the token would otherwise travel in plain text. Then pass `--allowed-hosts` with the comma-separated hostnames clients use, such as `--allowed-hosts mcp.example.com`, so requests naming any other `Host` are refused. Without it, the server warns at startup and accepts any `Host`.
 
+### Library
+
+`createDiscordMcpApp` builds the same Streamable HTTP server as a [Hono](https://hono.dev) app, for hosts that call `fetch`. It reads everything from the `env` it is given and needs no Node APIs or files, so it runs on Cloudflare Workers without `nodejs_compat`.
+
+```ts
+import { env } from 'cloudflare:workers'
+import { createDiscordMcpApp } from '@djsk/discord-mcp'
+
+export default createDiscordMcpApp({ env })
+```
+
+On Vercel, pass `process.env`. The [`examples`](https://github.com/otnc/discord-mcp-cli/tree/main/examples) folder has a project for each.
+
+- `env` holds the [settings](#settings) and the variables profiles read credentials from. `DISCORD_MCP_HTTP_TOKEN` is required; `DISCORD_BOT_TOKEN` selects a bot profile. Values that are not strings, such as Worker bindings, are ignored.
+- `config` is optional JSONC text in the [config file format](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli#profiles), for webhook or other named profiles. Point its credentials at `env` with `{ "env": "NAME" }`.
+- It throws when a setting is invalid, `DISCORD_MCP_HTTP_TOKEN` is missing, or `DISCORD_MCP_AUDIT_LOG` is set, since the audit log is a local file.
+- The `Host` header is checked only against `DISCORD_MCP_ALLOWED_HOSTS`.
+- Only REST tools are served, and rate limits are tracked in memory per isolate or instance.
+
 ## Settings
 
 Set these in the `env` of the MCP client config.

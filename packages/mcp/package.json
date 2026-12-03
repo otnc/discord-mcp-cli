@@ -20,9 +20,13 @@
   "author": "otoneko. (https://github.com/otnc)",
   "type": "module",
   "bin": {
-    "discord-mcp": "./dist/index.mjs"
+    "discord-mcp": "./dist/bin.mjs"
   },
   "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
     "./run": "./dist/run-discord-mcp.mjs",
     "./package.json": "./package.json"
   },

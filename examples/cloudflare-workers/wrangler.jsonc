@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "discord-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  // Settings that are not secret, such as DISCORD_TOOLSETS, can go here.
+  // DISCORD_MCP_HTTP_TOKEN and DISCORD_BOT_TOKEN are secrets: set them with
+  // `wrangler secret put`, never in this file.
+  "vars": {
+    "DISCORD_TOOLSETS": "default"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  }
+}

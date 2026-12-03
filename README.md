@@ -13,9 +13,11 @@
 | Package | Description |
 | --- | --- |
 | [`@djsk/discord-cli`](./packages/cli) | `discord-cli` command |
-| [`@djsk/discord-mcp`](./packages/mcp) | `discord-mcp` MCP server (stdio and Streamable HTTP) |
+| [`@djsk/discord-mcp`](./packages/mcp) | `discord-mcp` MCP server (stdio and Streamable HTTP), and a library to host it |
 
 Both share a private core that talks to the Discord REST API directly, without a Discord library. The core is bundled into each package and is not published.
+
+[`examples`](./examples) has minimal projects that host the MCP server on [Cloudflare Workers](./examples/cloudflare-workers) and [Vercel](./examples/vercel).
 
 [`docs/coverage.md`](./docs/coverage.md) lists which operations of Discord's OpenAPI spec the MCP tools cover. The rest are reachable with `discord-cli rest` and the opt-in `discord_rest` tool.
 

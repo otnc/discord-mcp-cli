@@ -8,6 +8,7 @@ const options = {
   defaultProfileName: undefined,
   acceptUserTokenRisk: false,
   clientVersion: '0.0.0',
+  warn: () => {},
 }
 
 describe('createProfileClients', () => {

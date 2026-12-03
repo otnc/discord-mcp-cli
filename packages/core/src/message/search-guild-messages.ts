@@ -1,4 +1,3 @@
-import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
 import { DiscordRestError } from '../rest/errors'
 import type { QueryValue, RestClient } from '../rest/rest-client'
@@ -39,7 +38,9 @@ export const searchGuildMessages = async (
   rest: RestClient,
   guildId: string,
   query: Record<string, QueryValue | undefined>,
-  { sleep = delay }: SearchGuildMessagesOptions = {},
+  {
+    sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
+  }: SearchGuildMessagesOptions = {},
 ) => {
   for (let attempt = 1; ; attempt++) {
     const response = await rest.request('GET', `/guilds/${guildId}/messages/search`, { query })

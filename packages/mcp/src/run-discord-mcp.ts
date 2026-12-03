@@ -1,22 +1,11 @@
 import { homedir } from 'node:os'
-import {
-  allTools,
-  createAuditLog,
-  createTargetGuard,
-  defaultConfigPath,
-  loadConfig,
-  selectProfile,
-} from '@djsk/discord-mcp-cli-core'
+import { createAuditLog, defaultConfigPath, loadConfig } from '@djsk/discord-mcp-cli-core'
 import { serve } from '@hono/node-server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
-import packageJson from '../package.json' with { type: 'json' }
-import { createDiscordMcpServer } from './create-discord-mcp-server'
 import { createHttpApp } from './create-http-app'
-import { createProfileClients, describeProfileError } from './create-profile-clients'
+import { createServerFactory } from './create-server-factory'
 import { parseLaunchOptions } from './parse-launch-options'
 import { parseSettings } from './settings'
-import { restTool } from './tools/rest-tool'
-import { selectTools } from './tools/select-tools'
 
 // stdout carries the MCP protocol over stdio, so everything for people goes to stderr.
 const log = (message: string) => {
@@ -51,41 +40,6 @@ export const runDiscordMcp = async ({ args, env }: RunDiscordMcpOptions) => {
   const config = await loadConfig(
     defaultConfigPath({ env, platform: process.platform, homeDir: homedir() }),
   )
-  const acceptUserTokenRisk = settings.DISCORD_MCP_ACCEPT_USER_TOKEN_RISK
-
-  // Tools are chosen for the server profile's type. When no profile can be
-  // selected yet, serve the bot tools so each call reports what is missing.
-  const profileType = (() => {
-    try {
-      return selectProfile({
-        profileName: settings.DISCORD_PROFILE,
-        acceptUserTokenRisk,
-        config,
-        env,
-      }).profile.type
-    } catch (error) {
-      log(`${describeProfileError(error)} Tool calls will fail until this is fixed.`)
-      return 'bot'
-    }
-  })()
-
-  const tools = selectTools(allTools, restTool, {
-    toolsets: settings.DISCORD_TOOLSETS,
-    readOnly: settings.DISCORD_MCP_READ_ONLY,
-    enableRest: settings.DISCORD_MCP_ENABLE_REST,
-    profileType,
-  })
-  const clients = createProfileClients({
-    config,
-    env,
-    defaultProfileName: settings.DISCORD_PROFILE,
-    acceptUserTokenRisk,
-    clientVersion: packageJson.version,
-  })
-  const guard = createTargetGuard({
-    guilds: settings.DISCORD_MCP_ALLOWED_GUILDS ?? config?.allowedGuilds,
-    channels: settings.DISCORD_MCP_ALLOWED_CHANNELS ?? config?.allowedChannels,
-  })
   const auditPath = settings.DISCORD_MCP_AUDIT_LOG
   const auditLog = auditPath === undefined ? undefined : createAuditLog(auditPath)
   // A failed audit write must not hide the result of a Discord call that already happened.
@@ -95,15 +49,7 @@ export const runDiscordMcp = async ({ args, env }: RunDiscordMcpOptions) => {
         .record(entry)
         .catch((error: Error) => log(`Could not write the audit log: ${error.message}`)),
   }
-  const createServer = () =>
-    createDiscordMcpServer({
-      version: packageJson.version,
-      tools,
-      clients,
-      guard,
-      audit,
-      auditReads: settings.DISCORD_MCP_AUDIT_READS,
-    })
+  const createServer = createServerFactory({ settings, config, env, audit, warn: log })
 
   if (launch.http && bearerToken !== undefined) {
     const allowedHosts = launch.allowedHosts ?? settings.DISCORD_MCP_ALLOWED_HOSTS

@@ -1,0 +1,83 @@
+import {
+  type AuditLog,
+  allTools,
+  type Config,
+  createTargetGuard,
+  selectProfile,
+} from '@djsk/discord-mcp-cli-core'
+import packageJson from '../package.json' with { type: 'json' }
+import { createDiscordMcpServer } from './create-discord-mcp-server'
+import { createProfileClients, describeProfileError } from './create-profile-clients'
+import type { Settings } from './settings'
+import { restTool } from './tools/rest-tool'
+import { selectTools } from './tools/select-tools'
+
+export type ServerFactoryOptions = {
+  settings: Settings
+  config: Config | undefined
+  /** Where profiles read their tokens and webhook URLs. */
+  env: NodeJS.ProcessEnv
+  audit: AuditLog | undefined
+  /** Reports problems that do not stop the server, such as no usable profile yet. */
+  warn: (message: string) => void
+}
+
+/**
+ * Chooses the tools, profile clients and allowlist from the settings and
+ * config, and returns a function that builds an MCP server over them. The
+ * clients are shared by every server it builds, so each profile keeps one
+ * rate limiter however many requests or sessions there are.
+ */
+export const createServerFactory = ({
+  settings,
+  config,
+  env,
+  audit,
+  warn,
+}: ServerFactoryOptions) => {
+  const acceptUserTokenRisk = settings.DISCORD_MCP_ACCEPT_USER_TOKEN_RISK
+
+  // Tools are chosen for the server profile's type. When no profile can be
+  // selected yet, serve the bot tools so each call reports what is missing.
+  const profileType = (() => {
+    try {
+      return selectProfile({
+        profileName: settings.DISCORD_PROFILE,
+        acceptUserTokenRisk,
+        config,
+        env,
+      }).profile.type
+    } catch (error) {
+      warn(`${describeProfileError(error)} Tool calls will fail until this is fixed.`)
+      return 'bot'
+    }
+  })()
+
+  const tools = selectTools(allTools, restTool, {
+    toolsets: settings.DISCORD_TOOLSETS,
+    readOnly: settings.DISCORD_MCP_READ_ONLY,
+    enableRest: settings.DISCORD_MCP_ENABLE_REST,
+    profileType,
+  })
+  const clients = createProfileClients({
+    config,
+    env,
+    defaultProfileName: settings.DISCORD_PROFILE,
+    acceptUserTokenRisk,
+    clientVersion: packageJson.version,
+    warn,
+  })
+  const guard = createTargetGuard({
+    guilds: settings.DISCORD_MCP_ALLOWED_GUILDS ?? config?.allowedGuilds,
+    channels: settings.DISCORD_MCP_ALLOWED_CHANNELS ?? config?.allowedChannels,
+  })
+  return () =>
+    createDiscordMcpServer({
+      version: packageJson.version,
+      tools,
+      clients,
+      guard,
+      audit,
+      auditReads: settings.DISCORD_MCP_AUDIT_READS,
+    })
+}

@@ -1,0 +1,14 @@
+{
+  "name": "discord-mcp-vercel",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@djsk/discord-mcp": "latest",
+    "hono": "^4.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2",
+    "vercel": "^68.4.0"
+  }
+}
