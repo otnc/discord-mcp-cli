@@ -1,0 +1,205 @@
+import { z } from 'zod'
+import { createInteraction } from '../../interaction/create-interaction'
+import { findComponent } from '../../interaction/find-component'
+import type { RestClient } from '../../rest/rest-client'
+import { defineTool } from '../define-tool'
+import { snowflake, USER_ONLY } from '../fields'
+
+const ChannelSchema = z.object({ guild_id: z.string().nullish() })
+const MessageSchema = z.object({
+  id: z.string(),
+  author: z.object({ id: z.string() }),
+  application_id: z.string().optional(),
+  flags: z.int().optional(),
+  components: z.unknown().default([]),
+})
+const CommandIndexSchema = z.object({
+  application_commands: z.array(
+    z.looseObject({
+      id: z.string(),
+      application_id: z.string(),
+      version: z.string(),
+      name: z.string(),
+      type: z.int().default(1),
+    }),
+  ),
+})
+
+const COMPONENT_TYPE = { BUTTON: 2 } as const
+const CHAT_INPUT = 1
+const STORE_NOTE =
+  'Needs discord-cli gateway running for the same profile: Discord ties interactions to its Gateway session, and the result comes back through it.'
+
+const location = {
+  channel_id: snowflake('Channel'),
+  guild_id: snowflake('Guild of the channel')
+    .optional()
+    .describe('Guild ID of the channel (snowflake); looked up when omitted'),
+}
+
+const guildIdOf = async (rest: RestClient, channelId: string, guildId: string | undefined) =>
+  guildId ??
+  ChannelSchema.parse(await rest.request('GET', `/channels/${channelId}`)).guild_id ??
+  undefined
+
+// Users cannot fetch a single message, so this asks for the one message around it.
+const fetchMessage = async (rest: RestClient, channelId: string, messageId: string) => {
+  const [message] = z
+    .array(MessageSchema)
+    .parse(
+      await rest.request('GET', `/channels/${channelId}/messages`, {
+        query: { around: messageId, limit: 1 },
+      }),
+    )
+    .filter(({ id }) => id === messageId)
+  if (!message) throw new Error(`Message ${messageId} is not in channel ${channelId}`)
+  return message
+}
+
+const useComponent = async (
+  rest: RestClient,
+  store: Parameters<typeof createInteraction>[1],
+  input: { channel_id: string; guild_id?: string; message_id: string; custom_id: string },
+  data: (componentType: number) => Record<string, unknown>,
+) => {
+  const message = await fetchMessage(rest, input.channel_id, input.message_id)
+  const component = findComponent(message.components, input.custom_id)
+  if (!component) {
+    throw new Error(
+      `Message ${input.message_id} has no component with custom_id ${input.custom_id}`,
+    )
+  }
+  return createInteraction(rest, store, {
+    type: 3,
+    applicationId: message.application_id ?? message.author.id,
+    guildId: await guildIdOf(rest, input.channel_id, input.guild_id),
+    channelId: input.channel_id,
+    messageId: message.id,
+    messageFlags: message.flags,
+    data: { component_type: component.type, custom_id: input.custom_id, ...data(component.type) },
+  })
+}
+
+export const interactionTools = [
+  defineTool({
+    name: 'discord_click_button',
+    toolset: 'interactions',
+    command: ['interaction', 'click'],
+    title: 'Click a button',
+    description: `Click a button on a bot's message, as a person would in the client. The button is named by its custom_id, from the message's components. ${STORE_NOTE}`,
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: [
+      'GET /channels/{channel_id}',
+      'GET /channels/{channel_id}/messages',
+      'POST /interactions',
+    ],
+    input: {
+      ...location,
+      message_id: snowflake('Message'),
+      custom_id: z.string().min(1).max(100).describe("The button's custom_id"),
+    },
+    run: (rest, input, context) =>
+      useComponent(rest, context.gatewayStore(), input, (componentType) => {
+        if (componentType !== COMPONENT_TYPE.BUTTON) {
+          throw new Error(`${input.custom_id} is not a button; use discord_choose_select_options`)
+        }
+        return {}
+      }),
+  }),
+  defineTool({
+    name: 'discord_choose_select_options',
+    toolset: 'interactions',
+    command: ['interaction', 'select'],
+    title: 'Choose in a select menu',
+    description: `Choose values in a select menu on a bot's message. Values are the option values of a string select, or user, role or channel IDs for those selects. ${STORE_NOTE}`,
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: [
+      'GET /channels/{channel_id}',
+      'GET /channels/{channel_id}/messages',
+      'POST /interactions',
+    ],
+    input: {
+      ...location,
+      message_id: snowflake('Message'),
+      custom_id: z.string().min(1).max(100).describe("The select menu's custom_id"),
+      values: z.array(z.string()).max(25).describe('The values to choose'),
+    },
+    run: (rest, input, context) =>
+      useComponent(rest, context.gatewayStore(), input, (componentType) => {
+        if (componentType === COMPONENT_TYPE.BUTTON) {
+          throw new Error(`${input.custom_id} is a button; use discord_click_button`)
+        }
+        return { values: input.values }
+      }),
+  }),
+  defineTool({
+    name: 'discord_run_slash_command',
+    toolset: 'interactions',
+    command: ['interaction', 'command'],
+    title: 'Run a slash command',
+    description: `Run a bot's slash command in a channel, as typing it in the client would. Options go in Discord's form, with subcommands as options of type 1 or 2 holding their own options. ${STORE_NOTE}`,
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: [
+      'GET /channels/{channel_id}',
+      'GET /guilds/{guild_id}/application-command-index',
+      'GET /channels/{channel_id}/application-command-index',
+      'POST /interactions',
+    ],
+    input: {
+      ...location,
+      name: z.string().min(1).max(32).describe('Command name, without the slash'),
+      application_id: snowflake('Application')
+        .optional()
+        .describe(
+          'Application ID (snowflake) of the bot, when several bots have a command of that name',
+        ),
+      options: z
+        .array(z.record(z.string(), z.unknown()))
+        .optional()
+        .describe('Options such as [{"name":"text","type":3,"value":"hi"}]'),
+    },
+    run: async (rest, input, context) => {
+      const store = context.gatewayStore()
+      const guildId = await guildIdOf(rest, input.channel_id, input.guild_id)
+      const index = CommandIndexSchema.parse(
+        await rest.request(
+          'GET',
+          guildId === undefined
+            ? `/channels/${input.channel_id}/application-command-index`
+            : `/guilds/${guildId}/application-command-index`,
+        ),
+      )
+      const matches = index.application_commands.filter(
+        (command) =>
+          command.name === input.name &&
+          command.type === CHAT_INPUT &&
+          (input.application_id === undefined || command.application_id === input.application_id),
+      )
+      const [command] = matches
+      if (!command) throw new Error(`No slash command named ${input.name} is available here`)
+      if (matches.length > 1) {
+        throw new Error(
+          `Several bots have a command named ${input.name}; pass application_id, one of ${matches.map(({ application_id }) => application_id).join(', ')}`,
+        )
+      }
+      return createInteraction(rest, store, {
+        type: 2,
+        applicationId: command.application_id,
+        guildId,
+        channelId: input.channel_id,
+        data: {
+          version: command.version,
+          id: command.id,
+          name: command.name,
+          type: CHAT_INPUT,
+          options: input.options ?? [],
+          application_command: command,
+          attachments: [],
+        },
+      })
+    },
+  }),
+]

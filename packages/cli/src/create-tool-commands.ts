@@ -1,10 +1,15 @@
-import { createTargetGuard, type DiscordTool } from '@djsk/discord-mcp-cli-core'
+import {
+  createTargetGuard,
+  type DiscordTool,
+  gatewayStoreContext,
+} from '@djsk/discord-mcp-cli-core'
 import { type ArgsDef, defineCommand } from 'citty'
 import { confirmOrRequireYes } from './confirm'
 import { connect, loadCliConfig } from './connect'
 import { connectionArgs } from './connection-args'
 import { defineCliCommand } from './define-cli-command'
 import { formatForHumans } from './format-for-humans'
+import { gatewayStorePath } from './gateway-store-path'
 import { describeToolFields, readToolInput, toolFieldArgs } from './tool-fields'
 
 const toolCommand = (tool: DiscordTool) => {
@@ -44,7 +49,7 @@ const toolCommand = (tool: DiscordTool) => {
           channels: config?.allowedChannels,
         }).check(rest, tool.name, input)
       }
-      const result = await tool.run(rest, input)
+      const result = await tool.run(rest, input, gatewayStoreContext(gatewayStorePath)(profileName))
       process.stdout.write(
         `${parsed.json === true ? JSON.stringify(result ?? null, null, 2) : formatForHumans(result)}\n`,
       )

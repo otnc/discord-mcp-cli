@@ -2,9 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { type LiveRecords, LiveRecordsSchema } from '../live/live-records'
-import type { RestClient } from '../rest/rest-client'
+import type { RequestOptions, RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
-import type { DiscordTool } from './define-tool'
+import type { DiscordTool, ToolContext } from './define-tool'
 import { routePattern } from './route-pattern'
 
 type Operation = { method: string; path: string; operationId: string }
@@ -46,6 +46,8 @@ const SAMPLE_CANDIDATES = [
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
 const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
+  discord_choose_select_options: [{ custom_id: 'menu' }, { custom_id: 'menu', guild_id: ID }],
+  discord_click_button: [{}, { guild_id: ID }],
   discord_create_event: [{ channel_id: ID }],
   discord_create_thread: [{}, { message_id: ID }],
   discord_edit_member_voice: [{ mute: true }],
@@ -55,7 +57,53 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_list_archived_threads: [{}, { private: true }],
   discord_list_invites: [{ channel_id: ID }, { guild_id: ID }],
   discord_list_webhooks: [{ channel_id: ID }, { guild_id: ID }],
+  discord_run_slash_command: [{}, { guild_id: ID }],
 }
+
+// What the interaction tools read back: a message with the sample custom_id,
+// a command with the sample name, and the outcome of the interaction just sent.
+const fakeResponse = (path: string, query: unknown) => {
+  if (/^\/channels\/\d+$/.test(path)) return {}
+  if (path.endsWith('/messages') && query !== undefined && 'around' in (query as object)) {
+    return [
+      {
+        id: ID,
+        author: { id: ID },
+        components: [
+          {
+            type: 1,
+            components: [
+              { type: 2, custom_id: ID },
+              { type: 3, custom_id: 'menu' },
+            ],
+          },
+        ],
+      },
+    ]
+  }
+  if (path.endsWith('/application-command-index')) {
+    return {
+      application_commands: [{ id: ID, application_id: ID, version: ID, name: ID, type: 1 }],
+    }
+  }
+  if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }
+  return path.includes('/settings-proto/') ? { settings: '' } : []
+}
+
+const fakeContext = (sentNonces: string[]): ToolContext => ({
+  gatewayStore: () => ({
+    messages: () => ({ messages: [], cursor: 0 }),
+    events: () => ({
+      events: sentNonces.map((nonce) => ({
+        type: 'INTERACTION_SUCCESS',
+        received_at: '2026-12-01T00:00:00.000Z',
+        data: { id: ID, nonce },
+      })),
+      cursor: 0,
+    }),
+    session: () => ({ session_id: 'session' }),
+  }),
+})
 
 const operationKey = ({ method, path }: { method: string; path: string }) => `${method} ${path}`
 
@@ -79,14 +127,16 @@ const sendsRelativeToWebhook = (tool: DiscordTool) => tool.profileTypes.includes
 const sentRequests = async (tool: DiscordTool) => {
   const sent: string[] = []
   const prefix = sendsRelativeToWebhook(tool) ? `/webhooks/${ID}/token` : ''
-  const request = async (method: string, path: string) => {
+  const sentNonces: string[] = []
+  const request = async (method: string, path: string, options?: RequestOptions) => {
     sent.push(`${method} ${prefix}${path}`)
-    if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }
-    return path.includes('/settings-proto/') ? { settings: '' } : []
+    const nonce = z.object({ nonce: z.string() }).safeParse(options?.body)
+    if (nonce.success) sentNonces.push(nonce.data.nonce)
+    return fakeResponse(path, options?.query)
   }
   for (const variant of ROUTE_VARIANTS[tool.name] ?? [{}]) {
     const input = z.object(tool.input).parse({ ...sampleInput(tool), ...variant })
-    await tool.run({ request } as unknown as RestClient, input)
+    await tool.run({ request } as unknown as RestClient, input, fakeContext(sentNonces))
   }
   return sent
 }

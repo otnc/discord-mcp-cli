@@ -4,6 +4,7 @@ import {
   type Config,
   createTargetGuard,
   selectProfile,
+  type ToolContext,
 } from '@djsk/discord-mcp-cli-core'
 import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
@@ -20,6 +21,8 @@ export type ServerFactoryOptions = {
   audit: AuditLog | undefined
   /** Reports problems that do not stop the server, such as no usable profile yet. */
   warn: (message: string) => void
+  /** What a profile's tools may use besides REST, such as its Gateway store. */
+  toolContext: (profileName: string) => ToolContext
 }
 
 /**
@@ -34,6 +37,7 @@ export const createServerFactory = ({
   env,
   audit,
   warn,
+  toolContext,
 }: ServerFactoryOptions) => {
   const acceptUserTokenRisk = settings.DISCORD_MCP_ACCEPT_USER_TOKEN_RISK
 
@@ -66,6 +70,7 @@ export const createServerFactory = ({
     acceptUserTokenRisk,
     clientVersion: packageJson.version,
     warn,
+    toolContext,
   })
   const guard = createTargetGuard({
     guilds: settings.DISCORD_MCP_ALLOWED_GUILDS ?? config?.allowedGuilds,

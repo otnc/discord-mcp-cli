@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { RestClient } from '../rest/rest-client'
 import { defaultTools } from './default-tools'
+import { withoutGatewayStore } from './without-gateway-store'
 
 const runToolCalls = async (
   name: string,
@@ -10,7 +11,11 @@ const runToolCalls = async (
   const tool = defaultTools.find((candidate) => candidate.name === name)
   if (!tool) throw new Error(`No tool ${name}`)
   const request = vi.fn(async (): Promise<unknown> => response)
-  await tool.run({ request } as unknown as RestClient, input as never)
+  await tool.run(
+    { request } as unknown as RestClient,
+    input as never,
+    withoutGatewayStore('unused'),
+  )
   return request.mock.calls as unknown[][]
 }
 

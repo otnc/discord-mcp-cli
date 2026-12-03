@@ -1,5 +1,11 @@
 import { homedir } from 'node:os'
-import { createAuditLog, defaultConfigPath, loadConfig } from '@djsk/discord-mcp-cli-core'
+import {
+  createAuditLog,
+  defaultConfigPath,
+  defaultGatewayStorePath,
+  gatewayStoreContext,
+  loadConfig,
+} from '@djsk/discord-mcp-cli-core'
 import { serve } from '@hono/node-server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { createHttpApp } from './create-http-app'
@@ -49,7 +55,16 @@ export const runDiscordMcp = async ({ args, env }: RunDiscordMcpOptions) => {
         .record(entry)
         .catch((error: Error) => log(`Could not write the audit log: ${error.message}`)),
   }
-  const createServer = createServerFactory({ settings, config, env, audit, warn: log })
+  const createServer = createServerFactory({
+    settings,
+    config,
+    env,
+    audit,
+    warn: log,
+    toolContext: gatewayStoreContext((profileName) =>
+      defaultGatewayStorePath({ env, platform: process.platform, homeDir: homedir(), profileName }),
+    ),
+  })
 
   if (launch.http && bearerToken !== undefined) {
     const allowedHosts = launch.allowedHosts ?? settings.DISCORD_MCP_ALLOWED_HOSTS

@@ -22,6 +22,29 @@ export {
   selectProfile,
   UserTokenRiskNotAcceptedError,
 } from './config/select-profile'
+export type {
+  GatewayClient,
+  GatewayClientOptions,
+  GatewayEvents,
+  GatewaySocket,
+} from './gateway/create-gateway-client'
+export { createGatewayClient } from './gateway/create-gateway-client'
+export { DEFAULT_BOT_INTENTS, GATEWAY_INTENTS } from './gateway/gateway-intents'
+export type { GatewayDispatch } from './gateway/gateway-payload'
+export type { IdentifyOptions, IdentifyPayload } from './gateway/identify-payload'
+export { identifyPayload } from './gateway/identify-payload'
+export type {
+  EventQuery,
+  GatewayStoreReader,
+  MessageQuery,
+} from './gateway-store/create-gateway-store-reader'
+export { createGatewayStoreReader } from './gateway-store/create-gateway-store-reader'
+export type { GatewayStatus } from './gateway-store/create-gateway-store-writer'
+export { createGatewayStoreWriter } from './gateway-store/create-gateway-store-writer'
+export type { DefaultGatewayStorePathOptions } from './gateway-store/default-gateway-store-path'
+export { defaultGatewayStorePath } from './gateway-store/default-gateway-store-path'
+export { gatewayStoreContext } from './gateway-store/gateway-store-context'
+export { openGatewayStoreReader, openGatewayStoreWriter } from './gateway-store/open-gateway-store'
 export type { TargetAllowlist } from './guard/create-target-guard'
 export { createTargetGuard } from './guard/create-target-guard'
 export type { FetchMessagesOptions } from './message/fetch-messages'
@@ -55,10 +78,11 @@ export type { Secret } from './secret'
 export { createSecret } from './secret'
 export { allTools } from './tools/all-tools'
 export { defaultTools } from './tools/default-tools'
-export type { ApiRoute, DiscordTool, ProfileType } from './tools/define-tool'
+export type { ApiRoute, DiscordTool, ProfileType, ToolContext } from './tools/define-tool'
 export { defineTool } from './tools/define-tool'
 export type { Toolset } from './tools/toolsets'
 export { TOOLSETS } from './tools/toolsets'
+export { withoutGatewayStore } from './tools/without-gateway-store'
 export type {
   ClientLaunchIds,
   UserClientHeadersOptions,

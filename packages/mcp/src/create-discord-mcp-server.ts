@@ -88,7 +88,10 @@ export const createDiscordMcpServer = ({
               throw new Error(`${tool.name} was not confirmed, so nothing was sent.`)
             }
           }
-          return { kind: 'done' as const, result: await tool.run(client.rest, input) }
+          return {
+            kind: 'done' as const,
+            result: await tool.run(client.rest, input, client.context),
+          }
         }
         const respond = (outcome: Awaited<ReturnType<typeof run>>) =>
           outcome.kind === 'ask'

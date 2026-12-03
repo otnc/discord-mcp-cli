@@ -1,4 +1,4 @@
-import { parseConfig } from '@djsk/discord-mcp-cli-core'
+import { parseConfig, withoutGatewayStore } from '@djsk/discord-mcp-cli-core'
 import { createHttpApp } from './create-http-app'
 import { createServerFactory } from './create-server-factory'
 import { parseSettings } from './settings'
@@ -7,6 +7,7 @@ import { parseSettings } from './settings'
 // for 0.0.0.0 and ::. A serverless host has no bind address, so any other name
 // turns both off and leaves only allowedHosts, which is what applies there.
 const SERVERLESS_HOST = 'serverless'
+const GATEWAY_TOOLSETS = new Set(['inbox', 'interactions'])
 
 export type DiscordMcpAppOptions = {
   /**
@@ -36,6 +37,8 @@ export type DiscordMcpAppOptions = {
  * `DISCORD_MCP_HTTP_TOKEN` is missing, or when `DISCORD_MCP_AUDIT_LOG` is
  * set, since the audit log is a local file. A profile that cannot be selected
  * only warns through `console.warn`; tool calls then report what is missing.
+ * The `inbox` and `interactions` toolsets read the Gateway daemon's local
+ * store, so they are left out with a warning.
  *
  * @example
  * // Cloudflare Workers
@@ -57,12 +60,25 @@ export const createDiscordMcpApp = ({ env, config }: DiscordMcpAppOptions) => {
       'DISCORD_MCP_AUDIT_LOG names a local file, which createDiscordMcpApp does not write. Unset it.',
     )
   }
+  const warn = (message: string) => console.warn(`discord-mcp: ${message}`)
+  if (settings.DISCORD_TOOLSETS.some((toolset) => GATEWAY_TOOLSETS.has(toolset))) {
+    warn(
+      'Leaving out the inbox and interactions toolsets: they read the store of discord-cli gateway, which a serverless host does not have.',
+    )
+  }
   const createServer = createServerFactory({
-    settings,
+    settings: {
+      ...settings,
+      DISCORD_TOOLSETS: settings.DISCORD_TOOLSETS.filter(
+        (toolset) => !GATEWAY_TOOLSETS.has(toolset),
+      ),
+    },
     config: config === undefined ? undefined : parseConfig(config),
     env: stringEnv,
     audit: undefined,
-    warn: (message) => console.warn(`discord-mcp: ${message}`),
+    warn,
+    toolContext: () =>
+      withoutGatewayStore('Gateway tools need discord-cli gateway on the same machine.'),
   })
   return createHttpApp({
     createServer,

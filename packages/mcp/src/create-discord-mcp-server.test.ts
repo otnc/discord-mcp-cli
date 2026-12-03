@@ -5,6 +5,7 @@ import {
   defaultTools,
   defineTool,
   type RestClient,
+  withoutGatewayStore,
 } from '@djsk/discord-mcp-cli-core'
 import { Client } from '@modelcontextprotocol/client'
 import { InMemoryTransport } from '@modelcontextprotocol/server'
@@ -27,6 +28,7 @@ const connect = async (
     name: profile ?? 'main',
     profileType,
     rest: { request } as unknown as RestClient,
+    context: withoutGatewayStore('No Gateway store in this test'),
   }))
   const server = createDiscordMcpServer({
     version: '0.0.0',

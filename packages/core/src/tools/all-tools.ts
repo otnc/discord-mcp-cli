@@ -5,6 +5,8 @@ import { channelAdminTools } from './toolsets/channel-admin-tools'
 import { emojiStickerTools } from './toolsets/emoji-sticker-tools'
 import { eventTools } from './toolsets/event-tools'
 import { guildMembershipTools } from './toolsets/guild-membership-tools'
+import { inboxTools } from './toolsets/inbox-tools'
+import { interactionTools } from './toolsets/interaction-tools'
 import { inviteTools } from './toolsets/invite-tools'
 import { joinRequestTools } from './toolsets/join-request-tools'
 import { moderationTools } from './toolsets/moderation-tools'
@@ -43,4 +45,6 @@ export const allTools = [
   ...userGiftTools,
   ...userQuestTools,
   ...userSettingsTools,
+  ...inboxTools,
+  ...interactionTools,
 ]

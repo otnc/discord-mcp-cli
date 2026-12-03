@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { GatewayStoreReader } from '../gateway-store/create-gateway-store-reader'
 import type { RestClient } from '../rest/rest-client'
 import type { Toolset } from './toolsets'
 
@@ -10,6 +11,16 @@ export type ProfileType = 'bot' | 'user' | 'webhook'
  * `/webhooks/{webhook_id}/{webhook_token}` path, though they send paths relative to it.
  */
 export type ApiRoute = `${'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'} /${string}`
+
+/** What a tool may use besides the REST client. */
+export type ToolContext = {
+  /**
+   * The Gateway store of the profile the call uses, as the Gateway daemon
+   * fills it. Throws when there is none, such as before the daemon first ran
+   * or where the server cannot read files.
+   */
+  gatewayStore(): GatewayStoreReader
+}
 
 export type DiscordTool<Input extends z.ZodRawShape = z.ZodRawShape> = {
   name: string
@@ -32,7 +43,7 @@ export type DiscordTool<Input extends z.ZodRawShape = z.ZodRawShape> = {
    */
   confirmation?(input: z.infer<z.ZodObject<Input>>): string
   // Method syntax keeps the parameter bivariant, so tools with different inputs fit in one list.
-  run(rest: RestClient, input: z.infer<z.ZodObject<Input>>): Promise<unknown>
+  run(rest: RestClient, input: z.infer<z.ZodObject<Input>>, context: ToolContext): Promise<unknown>
 }
 
 /** Infers a tool's input type from its `input` shape. */

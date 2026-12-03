@@ -10,6 +10,7 @@ import { resolveProfile } from '../config/resolve-profile'
 import { createProfileRestClient } from '../rest/create-profile-rest-client'
 import { allTools } from '../tools/all-tools'
 import type { DiscordTool, ProfileType } from '../tools/define-tool'
+import { withoutGatewayStore } from '../tools/without-gateway-store'
 import { LiveRecordsSchema, recordVerified, type SentRequest, verifiedRoutes } from './live-records'
 
 const env = process.env
@@ -47,7 +48,11 @@ const connect = async (profile: Profile) => {
     const tool: DiscordTool | undefined = allTools.find((candidate) => candidate.name === name)
     if (tool === undefined) throw new Error(`No tool named ${name}`)
     sent.splice(0)
-    const result = await tool.run(rest, z.object(tool.input).parse(input))
+    const result = await tool.run(
+      rest,
+      z.object(tool.input).parse(input),
+      withoutGatewayStore('The live smoke test does not run the Gateway daemon'),
+    )
     for (const route of verifiedRoutes(tool, sent)) {
       verified.push({ route, tool: name, profile: profile.type })
     }

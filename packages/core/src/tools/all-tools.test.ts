@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
 import { TOOLSETS } from './toolsets'
+import { withoutGatewayStore } from './without-gateway-store'
 
 const GUILD = '123456789012345678'
 const USER = '223456789012345678'
@@ -11,7 +12,11 @@ const runTool = async (name: string, input: Record<string, unknown>, response: u
   const tool = allTools.find((candidate) => candidate.name === name)
   if (!tool) throw new Error(`No tool ${name}`)
   const request = vi.fn(async (): Promise<unknown> => response)
-  const result = await tool.run({ request } as unknown as RestClient, input as never)
+  const result = await tool.run(
+    { request } as unknown as RestClient,
+    input as never,
+    withoutGatewayStore('unused'),
+  )
   return { call: request.mock.calls[0] as unknown[] | undefined, result }
 }
 

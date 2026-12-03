@@ -4,6 +4,7 @@ import {
   NoProfileSelectedError,
   resolveProfile,
   selectProfile,
+  type ToolContext,
   UserTokenRiskNotAcceptedError,
 } from '@djsk/discord-mcp-cli-core'
 
@@ -27,6 +28,8 @@ export type ProfileClientsOptions = {
   clientVersion: string
   /** Reports lookups that failed while starting a user profile client. */
   warn: (message: string) => void
+  /** What a profile's tools may use besides REST, such as its Gateway store. */
+  toolContext: (profileName: string) => ToolContext
 }
 
 /**
@@ -41,6 +44,7 @@ export const createProfileClients = ({
   acceptUserTokenRisk,
   clientVersion,
   warn,
+  toolContext,
 }: ProfileClientsOptions) => {
   const clients = new Map<string, ReturnType<typeof connect>>()
 
@@ -56,7 +60,7 @@ export const createProfileClients = ({
       clientVersion,
     })
     for (const warning of warnings) warn(warning)
-    return { name, profileType: profile.type, rest }
+    return { name, profileType: profile.type, rest, context: toolContext(name) }
   }
 
   const get = (profileName = defaultProfileName) => {

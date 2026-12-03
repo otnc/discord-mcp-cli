@@ -1,4 +1,4 @@
-import { parseConfig } from '@djsk/discord-mcp-cli-core'
+import { parseConfig, withoutGatewayStore } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
 import { createProfileClients } from './create-profile-clients'
 
@@ -9,6 +9,7 @@ const options = {
   acceptUserTokenRisk: false,
   clientVersion: '0.0.0',
   warn: () => {},
+  toolContext: () => withoutGatewayStore('unused'),
 }
 
 describe('createProfileClients', () => {

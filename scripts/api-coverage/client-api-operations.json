@@ -5,6 +5,11 @@
   },
   "operations": [
     {
+      "method": "GET",
+      "path": "/channels/{channel_id}/application-command-index",
+      "name": "Get Channel Application Command Index"
+    },
+    {
       "method": "POST",
       "path": "/channels/{channel_id}/messages/{message_id}/ack",
       "name": "Acknowledge Message"
@@ -31,6 +36,11 @@
     },
     {
       "method": "GET",
+      "path": "/guilds/{guild_id}/application-command-index",
+      "name": "Get Guild Application Command Index"
+    },
+    {
+      "method": "GET",
       "path": "/guilds/{guild_id}/member-verification",
       "name": "Get Guild Member Verification"
     },
@@ -43,6 +53,11 @@
       "method": "DELETE",
       "path": "/guilds/{guild_id}/premium/subscriptions/{subscription_id}",
       "name": "Delete Premium Guild Subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/interactions",
+      "name": "Create Interaction"
     },
     {
       "method": "POST",

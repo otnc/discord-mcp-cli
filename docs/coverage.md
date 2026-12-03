@@ -70,13 +70,13 @@ The Live column dates the last time a tool sent the route to the live API and Di
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
-| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel` |  |
+| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel`, `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command` |  |
 | PATCH | `/channels/{channel_id}` | update_channel | `discord_edit_channel` |  |
 | DELETE | `/channels/{channel_id}` | delete_channel | `discord_delete_channel` |  |
 | POST | `/channels/{channel_id}/followers` | follow_channel |  |  |
 | GET | `/channels/{channel_id}/invites` | list_channel_invites | `discord_list_invites` |  |
 | POST | `/channels/{channel_id}/invites` | create_channel_invite | `discord_create_invite` |  |
-| GET | `/channels/{channel_id}/messages` | list_messages | `discord_get_messages` |  |
+| GET | `/channels/{channel_id}/messages` | list_messages | `discord_get_messages`, `discord_click_button`, `discord_choose_select_options` |  |
 | POST | `/channels/{channel_id}/messages` | create_message | `discord_send_message` |  |
 | POST | `/channels/{channel_id}/messages/bulk-delete` | bulk_delete_messages | `discord_bulk_delete_messages` |  |
 | GET | `/channels/{channel_id}/messages/pins` | list_pins | `discord_get_pins` |  |
@@ -369,14 +369,17 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
+| GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command` |  |
 | POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |  |
 | DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
 | GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
 | POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
+| GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command` |  |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` |  |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
 | DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
+| POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command` |  |
 | POST | `/invites/{code}` | Accept Invite | `discord_accept_invite` |  |
 | GET | `/quests/@me` | List Current User Quests | `discord_list_quests` |  |
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
