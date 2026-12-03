@@ -23,6 +23,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:live": "vitest run --config vitest.live.config.ts",
     "test:scripts": "node --test scripts/release/next-version.test.js scripts/api-coverage/discord-operations.test.js",
     "typecheck": "tsc --noEmit",
     "format": "biome format --write",

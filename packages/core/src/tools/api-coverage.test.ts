@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { type LiveRecords, LiveRecordsSchema } from '../live/live-records'
 import type { RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
 import type { DiscordTool } from './define-tool'
+import { routePattern } from './route-pattern'
 
 type Operation = { method: string; path: string; operationId: string }
 type PinnedSpec = {
@@ -22,6 +24,11 @@ const readOperations = async (file: string) =>
   )
 const pinnedSpec: PinnedSpec = await readOperations('discord-api-operations.json')
 const clientApi: ClientApi = await readOperations('client-api-operations.json')
+const liveRecords = LiveRecordsSchema.parse(
+  JSON.parse(
+    await readFile(new URL('../../../../docs/live-verified.json', import.meta.url), 'utf8'),
+  ),
+)
 
 const ID = '123456789012345678'
 // The first candidate a required field accepts becomes its sample value.
@@ -84,13 +91,11 @@ const sentRequests = async (tool: DiscordTool) => {
   return sent
 }
 
-const routePattern = (route: string) =>
-  new RegExp(`^${route.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{[^}]+\}/g, '[^/]+')}$`)
-
 const renderCoverage = (
   { source, operations }: PinnedSpec,
   client: ClientApi,
   tools: readonly DiscordTool[],
+  live: LiveRecords,
 ) => {
   const toolsByRoute = new Map<string, string[]>()
   for (const tool of tools) {
@@ -101,6 +106,9 @@ const renderCoverage = (
   const isCovered = (operation: Operation) => toolsByRoute.has(operationKey(operation))
   const toolCell = (operation: { method: string; path: string }) =>
     (toolsByRoute.get(operationKey(operation)) ?? []).map((name) => `\`${name}\``).join(', ')
+  const liveCell = (operation: { method: string; path: string }) =>
+    live.routes[operationKey(operation)]?.verified ?? ''
+  const isLive = (operation: { method: string; path: string }) => liveCell(operation) !== ''
   const areas = [...Map.groupBy(operations, ({ path }) => path.split('/')[1] ?? '').entries()]
   const specUrl = `https://github.com/${source.repository}/blob/${source.commit}/${source.path}`
   const lines = [
@@ -110,7 +118,9 @@ const renderCoverage = (
     '',
     `The curated MCP tools cover ${operations.filter(isCovered).length} of the ${operations.length} operations in Discord's OpenAPI spec, pinned at [\`${source.repository}@${source.commit.slice(0, 7)}\`](${specUrl}). The other operations are still reachable with \`discord_rest\` and \`discord-cli rest\`.`,
     '',
-    'This coverage is checked against mocked requests only. Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here. No route has been checked against the live API yet.',
+    'Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.',
+    '',
+    `The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [\`live-verified.json\`](./live-verified.json) by \`pnpm run test:live\`. ${operations.filter(isLive).length} of the spec operations and ${client.operations.filter(isLive).length} of the client API routes below have been.`,
     '',
     '| Area | Covered |',
     '| --- | --- |',
@@ -124,12 +134,12 @@ const renderCoverage = (
       '',
       `## ${area}`,
       '',
-      '| Method | Path | Operation | Tools |',
-      '| --- | --- | --- | --- |',
+      '| Method | Path | Operation | Tools | Live |',
+      '| --- | --- | --- | --- | --- |',
     )
     for (const operation of areaOperations) {
       lines.push(
-        `| ${operation.method} | \`${operation.path}\` | ${operation.operationId} | ${toolCell(operation)} |`,
+        `| ${operation.method} | \`${operation.path}\` | ${operation.operationId} | ${toolCell(operation)} | ${liveCell(operation)} |`,
       )
     }
   }
@@ -140,11 +150,11 @@ const renderCoverage = (
     '',
     `These routes of Discord's own client are not in the OpenAPI spec. Their shapes come from [Userdoccers](${clientUrl}), the unofficial user API documentation. Discord does not support them for third parties and may change them without notice.`,
     '',
-    '| Method | Path | Operation | Tools |',
-    '| --- | --- | --- | --- |',
+    '| Method | Path | Operation | Tools | Live |',
+    '| --- | --- | --- | --- | --- |',
     ...client.operations.map(
       (operation) =>
-        `| ${operation.method} | \`${operation.path}\` | ${operation.name} | ${toolCell(operation)} |`,
+        `| ${operation.method} | \`${operation.path}\` | ${operation.name} | ${toolCell(operation)} | ${liveCell(operation)} |`,
     ),
   )
   return `${lines.join('\n')}\n`
@@ -169,6 +179,33 @@ describe('API coverage', () => {
     expect(unknown).toEqual([])
   })
 
+  it('dates the routes verified live and counts them', () => {
+    const markdown = renderCoverage(pinnedSpec, clientApi, allTools, {
+      routes: {
+        'GET /users/@me': {
+          tool: 'discord_get_current_user',
+          profile: 'bot',
+          verified: '2026-12-03',
+        },
+      },
+    })
+    expect(markdown).toContain(
+      '| GET | `/users/@me` | get_my_user | `discord_get_current_user` | 2026-12-03 |',
+    )
+    expect(markdown).toContain('1 of the spec operations and 0 of the client API routes')
+  })
+
+  it('records in docs/live-verified.json only routes their tool declares', () => {
+    const routesByTool = new Map<string, readonly string[]>(
+      allTools.map((tool) => [tool.name, tool.routes]),
+    )
+    expect(
+      Object.entries(liveRecords.routes)
+        .filter(([route, { tool }]) => !routesByTool.get(tool)?.includes(route))
+        .map(([route, { tool }]) => `${tool} ${route}`),
+    ).toEqual([])
+  })
+
   it.each(allTools.map((tool) => [tool.name, tool] as const))(
     '%s sends exactly the routes it declares',
     async (_, tool) => {
@@ -186,7 +223,7 @@ describe('API coverage', () => {
   )
 
   it('matches docs/coverage.md', async () => {
-    await expect(renderCoverage(pinnedSpec, clientApi, allTools)).toMatchFileSnapshot(
+    await expect(renderCoverage(pinnedSpec, clientApi, allTools, liveRecords)).toMatchFileSnapshot(
       '../../../../docs/coverage.md',
     )
   })

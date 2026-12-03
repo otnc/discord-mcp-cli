@@ -1,0 +1,343 @@
+// Runs the tools against the live API in a test guild and records each route
+// Discord answered with 2xx in docs/live-verified.json. Run it by hand with
+// `pnpm run test:live`; CONTRIBUTING.md lists the variables it reads. It never
+// runs in CI, and it removes what it creates, even when a step fails.
+import { readFile, writeFile } from 'node:fs/promises'
+import { afterAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { type Profile, ProfileSchema } from '../config/config-schema'
+import { resolveProfile } from '../config/resolve-profile'
+import { createProfileRestClient } from '../rest/create-profile-rest-client'
+import { allTools } from '../tools/all-tools'
+import type { DiscordTool, ProfileType } from '../tools/define-tool'
+import { LiveRecordsSchema, recordVerified, type SentRequest, verifiedRoutes } from './live-records'
+
+const env = process.env
+const guildId = env.DISCORD_LIVE_GUILD_ID ?? ''
+const botToken = env.DISCORD_LIVE_BOT_TOKEN
+const targetUserId = env.DISCORD_LIVE_TARGET_USER_ID
+const userToken =
+  env.DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK === '1' ? env.DISCORD_LIVE_USER_TOKEN : undefined
+
+const RECORDS_URL = new URL('../../../../docs/live-verified.json', import.meta.url)
+// A 1x1 PNG, the smallest image Discord takes as an emoji.
+const PIXEL_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+const verified: { route: string; tool: string; profile: ProfileType }[] = []
+
+/** A REST client for `profile` whose tool runs record the routes Discord accepted. */
+const connect = async (profile: Profile) => {
+  const sent: SentRequest[] = []
+  const fetchAndLog: typeof fetch = async (input, init) => {
+    const response = await fetch(input, init)
+    sent.push({
+      method: init?.method ?? 'GET',
+      url: input instanceof Request ? input.url : String(input),
+      status: response.status,
+    })
+    return response
+  }
+  const { rest } = await createProfileRestClient(resolveProfile(profile, env), {
+    clientVersion: 'live-smoke',
+    fetch: fetchAndLog,
+  })
+  return async (name: string, input: Record<string, unknown> = {}) => {
+    // Widened to DiscordTool, since the union of every tool's run takes no one input.
+    const tool: DiscordTool | undefined = allTools.find((candidate) => candidate.name === name)
+    if (tool === undefined) throw new Error(`No tool named ${name}`)
+    sent.splice(0)
+    const result = await tool.run(rest, z.object(tool.input).parse(input))
+    for (const route of verifiedRoutes(tool, sent)) {
+      verified.push({ route, tool: name, profile: profile.type })
+    }
+    return result
+  }
+}
+
+/**
+ * Connects on the first tool run, so a skipped suite, whose body still runs to
+ * collect its tests, sends nothing.
+ */
+const connectOnFirstRun = (profile: () => Profile) => {
+  let client: ReturnType<typeof connect> | undefined
+  return async (name: string, input?: Record<string, unknown>) => {
+    client ??= connect(profile())
+    return (await client)(name, input)
+  }
+}
+
+const IdSchema = z.object({ id: z.string() })
+const idOf = (result: unknown) => IdSchema.parse(result).id
+const firstIdOf = (result: unknown) => z.array(IdSchema).min(1).parse(result)[0].id
+
+/** Undo steps for what the run created, by name, so a delete step can take its own off. */
+const cleanups = new Map<string, () => Promise<unknown>>()
+
+const state = {
+  botUserId: '',
+  channelId: '',
+  messageId: '',
+  threadId: '',
+  webhookId: '',
+  webhookToken: '',
+  webhookMessageId: '',
+  inviteCode: '',
+  roleId: '',
+  eventId: '',
+  emojiId: '',
+  ruleId: '',
+}
+
+afterAll(async () => {
+  const failures: unknown[] = []
+  for (const [name, undo] of [...cleanups].reverse()) {
+    await undo().catch((error: unknown) =>
+      failures.push(new Error(`Cleanup ${name} failed`, { cause: error })),
+    )
+  }
+  if (verified.length > 0) {
+    const records = LiveRecordsSchema.parse(JSON.parse(await readFile(RECORDS_URL, 'utf8')))
+    const updated = recordVerified(records, verified, new Date().toISOString().slice(0, 10))
+    await writeFile(RECORDS_URL, `${JSON.stringify(updated, null, 2)}\n`)
+    console.log(
+      `Recorded ${new Set(verified.map(({ route }) => route)).size} routes in docs/live-verified.json. Run pnpm run coverage:docs to update docs/coverage.md.`,
+    )
+  }
+  if (failures.length > 0)
+    throw new AggregateError(failures, 'Some cleanups failed; check the test guild')
+})
+
+describe.skipIf(botToken === undefined || guildId === '')('bot profile in the test guild', () => {
+  const run = connectOnFirstRun(() => ProfileSchema.parse({ type: 'bot', token: botToken }))
+
+  it('reads the account and the guild', async () => {
+    state.botUserId = idOf(await run('discord_get_current_user'))
+    await run('discord_get_user', { user_id: state.botUserId })
+    await run('discord_list_guilds')
+    await run('discord_get_guild', { guild_id: guildId })
+    await run('discord_list_channels', { guild_id: guildId })
+    await run('discord_list_roles', { guild_id: guildId })
+    await run('discord_get_member', { guild_id: guildId, user_id: state.botUserId })
+    await run('discord_list_active_threads', { guild_id: guildId })
+    await run('discord_list_bans', { guild_id: guildId })
+    await run('discord_list_webhooks', { guild_id: guildId })
+    await run('discord_list_invites', { guild_id: guildId })
+    await run('discord_list_events', { guild_id: guildId })
+    await run('discord_list_emojis', { guild_id: guildId })
+    await run('discord_list_stickers', { guild_id: guildId })
+    await run('discord_list_automod_rules', { guild_id: guildId })
+    await run('discord_get_audit_log', { guild_id: guildId, limit: 5 })
+  })
+
+  it('lists and searches members, which needs the Server Members intent', async () => {
+    await run('discord_list_members', { guild_id: guildId, limit: 5 })
+    await run('discord_search_members', { guild_id: guildId, query: 'a', limit: 5 })
+  })
+
+  it('creates and changes a channel', async () => {
+    state.channelId = idOf(
+      await run('discord_create_channel', {
+        guild_id: guildId,
+        name: `dmc-live-${Date.now()}`,
+        reason: 'discord-mcp-cli live smoke test',
+      }),
+    )
+    cleanups.set('channel', () => run('discord_delete_channel', { channel_id: state.channelId }))
+    await run('discord_get_channel', { channel_id: state.channelId })
+    await run('discord_edit_channel', { channel_id: state.channelId, topic: 'live smoke test' })
+    await run('discord_set_channel_permissions', {
+      channel_id: state.channelId,
+      target_id: guildId,
+      target_type: 'role',
+      deny: '0',
+    })
+  })
+
+  it('sends, edits, reacts to and pins a message', async () => {
+    const channel_id = state.channelId
+    state.messageId = firstIdOf(await run('discord_send_message', { channel_id, content: 'hello' }))
+    const message_id = state.messageId
+    await run('discord_get_message', { channel_id, message_id })
+    await run('discord_get_messages', { channel_id, limit: 5 })
+    await run('discord_edit_message', { channel_id, message_id, content: 'hello, edited' })
+    await run('discord_add_reaction', { channel_id, message_id, emoji: '👍' })
+    await run('discord_get_reactions', { channel_id, message_id, emoji: '👍' })
+    await run('discord_remove_reaction', { channel_id, message_id, emoji: '👍' })
+    await run('discord_pin_message', { channel_id, message_id })
+    await run('discord_get_pins', { channel_id })
+    await run('discord_unpin_message', { channel_id, message_id })
+  })
+
+  it('deletes messages one at a time and in bulk', async () => {
+    const channel_id = state.channelId
+    const sendOne = async () =>
+      firstIdOf(await run('discord_send_message', { channel_id, content: 'x' }))
+    await run('discord_delete_message', { channel_id, message_id: await sendOne() })
+    await run('discord_bulk_delete_messages', {
+      channel_id,
+      message_ids: [await sendOne(), await sendOne()],
+    })
+  })
+
+  it('starts a thread from the message and talks in it', async () => {
+    state.threadId = idOf(
+      await run('discord_create_thread', {
+        channel_id: state.channelId,
+        message_id: state.messageId,
+        name: 'live thread',
+      }),
+    )
+    await run('discord_join_thread', { thread_id: state.threadId })
+    await run('discord_send_message', { channel_id: state.threadId, content: 'in the thread' })
+    await run('discord_list_archived_threads', { channel_id: state.channelId })
+  })
+
+  it('finds the message with search', { timeout: 120_000 }, async () => {
+    await run('discord_search_messages', { guild_id: guildId, channel_ids: [state.channelId] })
+  })
+
+  it('creates a webhook and uses it with a webhook profile', async () => {
+    const webhook = z
+      .object({ id: z.string(), token: z.string() })
+      .parse(await run('discord_create_webhook', { channel_id: state.channelId, name: 'live' }))
+    state.webhookId = webhook.id
+    state.webhookToken = webhook.token
+    cleanups.set('webhook', () => run('discord_delete_webhook', { webhook_id: state.webhookId }))
+    await run('discord_list_webhooks', { channel_id: state.channelId })
+
+    const runAsWebhook = connectOnFirstRun(() =>
+      ProfileSchema.parse({
+        type: 'webhook',
+        url: `https://discord.com/api/webhooks/${webhook.id}/${webhook.token}`,
+      }),
+    )
+    await runAsWebhook('discord_get_webhook')
+    const message_id = firstIdOf(await runAsWebhook('discord_execute_webhook', { content: 'hook' }))
+    await runAsWebhook('discord_get_webhook_message', { message_id })
+    await runAsWebhook('discord_edit_webhook_message', { message_id, content: 'hook, edited' })
+    await runAsWebhook('discord_delete_webhook_message', { message_id })
+
+    await run('discord_delete_webhook', { webhook_id: state.webhookId })
+    cleanups.delete('webhook')
+  })
+
+  it('creates, reads and deletes an invite', async () => {
+    const invite = z
+      .object({ code: z.string() })
+      .parse(await run('discord_create_invite', { channel_id: state.channelId, max_age: 300 }))
+    cleanups.set('invite', () => run('discord_delete_invite', { code: invite.code }))
+    await run('discord_get_invite', { code: invite.code })
+    await run('discord_list_invites', { channel_id: state.channelId })
+    await run('discord_delete_invite', { code: invite.code })
+    cleanups.delete('invite')
+  })
+
+  it('creates a role, gives it to the bot and deletes it', async () => {
+    state.roleId = idOf(await run('discord_create_role', { guild_id: guildId, name: 'dmc-live' }))
+    cleanups.set('role', () =>
+      run('discord_delete_role', { guild_id: guildId, role_id: state.roleId }),
+    )
+    const role = { guild_id: guildId, role_id: state.roleId }
+    await run('discord_edit_role', { ...role, name: 'dmc-live-edited' })
+    await run('discord_add_member_role', { ...role, user_id: state.botUserId })
+    await run('discord_remove_member_role', { ...role, user_id: state.botUserId })
+    await run('discord_delete_role', role)
+    cleanups.delete('role')
+  })
+
+  it('schedules and deletes an external event', async () => {
+    const start = Date.now() + 24 * 60 * 60 * 1000
+    state.eventId = idOf(
+      await run('discord_create_event', {
+        guild_id: guildId,
+        name: 'dmc live',
+        kind: 'external',
+        location: 'nowhere',
+        start_time: new Date(start).toISOString(),
+        end_time: new Date(start + 60 * 60 * 1000).toISOString(),
+      }),
+    )
+    const event = { guild_id: guildId, event_id: state.eventId }
+    cleanups.set('event', () => run('discord_delete_event', event))
+    await run('discord_delete_event', event)
+    cleanups.delete('event')
+  })
+
+  it('creates, renames and deletes an emoji', async () => {
+    state.emojiId = idOf(
+      await run('discord_create_emoji', { guild_id: guildId, name: 'dmc_live', image: PIXEL_PNG }),
+    )
+    const emoji = { guild_id: guildId, emoji_id: state.emojiId }
+    cleanups.set('emoji', () => run('discord_delete_emoji', emoji))
+    await run('discord_edit_emoji', { ...emoji, name: 'dmc_live_edited' })
+    await run('discord_delete_emoji', emoji)
+    cleanups.delete('emoji')
+  })
+
+  it('creates, changes and deletes an AutoMod rule', async () => {
+    state.ruleId = idOf(
+      await run('discord_create_automod_rule', {
+        guild_id: guildId,
+        name: 'dmc live',
+        trigger_type: 'keyword',
+        trigger_metadata: { keyword_filter: ['dmc-live-never-typed'] },
+        actions: [{ type: 1 }],
+        enabled: false,
+      }),
+    )
+    const rule = { guild_id: guildId, rule_id: state.ruleId }
+    cleanups.set('automod rule', () => run('discord_delete_automod_rule', rule))
+    await run('discord_get_automod_rule', rule)
+    await run('discord_edit_automod_rule', { ...rule, name: 'dmc live edited' })
+    await run('discord_delete_automod_rule', rule)
+    cleanups.delete('automod rule')
+  })
+
+  it('sets and clears its own nickname', async () => {
+    cleanups.set('nickname', () =>
+      run('discord_set_my_nickname', { guild_id: guildId, nick: null }),
+    )
+    await run('discord_set_my_nickname', { guild_id: guildId, nick: 'dmc live' })
+    await run('discord_set_my_nickname', { guild_id: guildId, nick: null })
+    cleanups.delete('nickname')
+  })
+
+  it.skipIf(targetUserId === undefined)('times out and DMs the target user', async () => {
+    const member = { guild_id: guildId, user_id: targetUserId }
+    cleanups.set('timeout', () => run('discord_timeout_member', { ...member, minutes: 0 }))
+    await run('discord_timeout_member', { ...member, minutes: 1, reason: 'live smoke test' })
+    await run('discord_timeout_member', { ...member, minutes: 0 })
+    cleanups.delete('timeout')
+    const dm = idOf(await run('discord_open_dm', { user_id: targetUserId }))
+    await run('discord_send_message', {
+      channel_id: dm,
+      content: 'discord-mcp-cli live smoke test',
+    })
+  })
+
+  it('deletes the channel', async () => {
+    await run('discord_delete_channel', { channel_id: state.channelId })
+    cleanups.delete('channel')
+    expect(cleanups.size).toBe(0)
+  })
+})
+
+describe.skipIf(userToken === undefined)('user profile, reading only', () => {
+  const run = connectOnFirstRun(() => ProfileSchema.parse({ type: 'user', token: userToken }))
+
+  it('reads the account, its relationships, DMs and settings', async () => {
+    const userId = idOf(await run('discord_get_current_user'))
+    await run('discord_list_guilds')
+    await run('discord_get_user_profile', { user_id: userId })
+    await run('discord_list_relationships')
+    await run('discord_list_dms')
+    await run('discord_get_settings', { fields: ['versions'] })
+  })
+
+  it('reads billing, boosts and quests without changing them', async () => {
+    await run('discord_list_subscriptions')
+    await run('discord_list_boost_slots')
+    await run('discord_list_quests')
+  })
+})

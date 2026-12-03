@@ -1,0 +1,4 @@
+{
+  "$comment": "Written by pnpm run test:live. Each route was sent by the named tool to the live API, and Discord answered with 2xx on that date.",
+  "routes": {}
+}

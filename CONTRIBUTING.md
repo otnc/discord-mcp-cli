@@ -33,6 +33,7 @@ Run these from the repository root.
 | `pnpm run build` | Bundle the CLI and MCP packages (ESM only) with tsdown |
 | `pnpm run test` | Run the tests once with vitest (`pnpm run test:watch` to keep them running) |
 | `pnpm run test:coverage` | Run the tests with a coverage report |
+| `pnpm run test:live` | Run the tools against the live API in a test guild (see [Live smoke test](#live-smoke-test)) |
 | `pnpm run test:scripts` | Test the release and API coverage scripts with `node --test` |
 | `pnpm run coverage:docs` | Regenerate `docs/coverage.md` from the tools' routes |
 | `pnpm run coverage:check-spec` | Compare the pinned operations with Discord's latest OpenAPI spec |
@@ -66,6 +67,23 @@ The `Discord API spec` workflow runs `coverage:check-spec` every week and fails 
 
 Some tools for user profiles send routes of Discord's own client, which the spec leaves out. Each such route goes in `scripts/api-coverage/client-api-operations.json` by hand, named as on [Userdoccers](https://docs.discord.food/), with the Userdoccers commit it was checked against. The coverage test refuses a route listed there that the spec already has or that no tool sends, and `docs/coverage.md` lists these routes in their own section.
 
+## Live smoke test
+
+`pnpm run test:live` runs the tools against Discord itself, in a guild kept for testing. It never runs in CI. Each route that a tool sent and Discord answered with 2xx goes into [`docs/live-verified.json`](./docs/live-verified.json) with the date, and `pnpm run coverage:docs` then shows that date in the Live column of `docs/coverage.md`. Commit both files after a run.
+
+Set up a guild with nothing in it you care about, and a bot in it with the Administrator permission and the Server Members intent turned on in the Developer Portal. Then set:
+
+| Variable | What it is |
+| --- | --- |
+| `DISCORD_LIVE_BOT_TOKEN` | The bot's token |
+| `DISCORD_LIVE_GUILD_ID` | The test guild |
+| `DISCORD_LIVE_TARGET_USER_ID` | Optional. A second account in the guild, which the bot times out for a minute and sends a DM |
+| `DISCORD_LIVE_USER_TOKEN` | Optional. A user token for the user profile steps, which only read |
+| `DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK` | `1` to run the user profile steps. Automating a user account breaks Discord's Terms of Service; use an account you can lose |
+
+The bot creates a channel named `dmc-live-<time>`, and in it messages, a thread, a webhook and an invite. It also creates a role, a scheduled event, an emoji and a disabled AutoMod rule, and sets its own nickname. It deletes or undoes each of them, and a cleanup step undoes whatever a failed step left behind. If a cleanup fails, the run says which one, so you can remove it from the guild by hand.
+
+Kicking, banning, voice, join requests and the user profile tools that change something are not run, because they need more accounts or guild features, or would act on a real account.
 ## Pull requests
 
 Keep each change focused and add tests for any new behaviour.

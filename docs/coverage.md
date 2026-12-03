@@ -4,7 +4,9 @@
 
 The curated MCP tools cover 85 of the 250 operations in Discord's OpenAPI spec, pinned at [`discord/discord-api-spec@6542300`](https://github.com/discord/discord-api-spec/blob/654230017d4f5ee3e6a59a769ffc40cf61001e3f/specs/openapi.json). The other operations are still reachable with `discord_rest` and `discord-cli rest`.
 
-This coverage is checked against mocked requests only. Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here. No route has been checked against the live API yet.
+Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
+
+The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 0 of the spec operations and 0 of the client API routes below have been.
 
 | Area | Covered |
 | --- | --- |
@@ -28,375 +30,375 @@ This coverage is checked against mocked requests only. Tests run each tool again
 
 ## applications
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/applications/@me` | get_my_application |  |
-| PATCH | `/applications/@me` | update_my_application |  |
-| GET | `/applications/{application_id}` | get_application |  |
-| PATCH | `/applications/{application_id}` | update_application |  |
-| GET | `/applications/{application_id}/activity-instances/{instance_id}` | applications_get_activity_instance |  |
-| POST | `/applications/{application_id}/attachment` | upload_application_attachment |  |
-| GET | `/applications/{application_id}/commands` | list_application_commands |  |
-| POST | `/applications/{application_id}/commands` | create_application_command |  |
-| PUT | `/applications/{application_id}/commands` | bulk_set_application_commands |  |
-| GET | `/applications/{application_id}/commands/{command_id}` | get_application_command |  |
-| PATCH | `/applications/{application_id}/commands/{command_id}` | update_application_command |  |
-| DELETE | `/applications/{application_id}/commands/{command_id}` | delete_application_command |  |
-| GET | `/applications/{application_id}/emojis` | list_application_emojis |  |
-| POST | `/applications/{application_id}/emojis` | create_application_emoji |  |
-| GET | `/applications/{application_id}/emojis/{emoji_id}` | get_application_emoji |  |
-| PATCH | `/applications/{application_id}/emojis/{emoji_id}` | update_application_emoji |  |
-| DELETE | `/applications/{application_id}/emojis/{emoji_id}` | delete_application_emoji |  |
-| GET | `/applications/{application_id}/entitlements` | get_entitlements |  |
-| POST | `/applications/{application_id}/entitlements` | create_entitlement |  |
-| GET | `/applications/{application_id}/entitlements/{entitlement_id}` | get_entitlement |  |
-| DELETE | `/applications/{application_id}/entitlements/{entitlement_id}` | delete_entitlement |  |
-| POST | `/applications/{application_id}/entitlements/{entitlement_id}/consume` | consume_entitlement |  |
-| GET | `/applications/{application_id}/guilds/{guild_id}/commands` | list_guild_application_commands |  |
-| POST | `/applications/{application_id}/guilds/{guild_id}/commands` | create_guild_application_command |  |
-| PUT | `/applications/{application_id}/guilds/{guild_id}/commands` | bulk_set_guild_application_commands |  |
-| GET | `/applications/{application_id}/guilds/{guild_id}/commands/permissions` | list_guild_application_command_permissions |  |
-| GET | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}` | get_guild_application_command |  |
-| PATCH | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}` | update_guild_application_command |  |
-| DELETE | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}` | delete_guild_application_command |  |
-| GET | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions` | get_guild_application_command_permissions |  |
-| PUT | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions` | set_guild_application_command_permissions |  |
-| GET | `/applications/{application_id}/role-connections/metadata` | get_application_role_connections_metadata |  |
-| PUT | `/applications/{application_id}/role-connections/metadata` | update_application_role_connections_metadata |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/applications/@me` | get_my_application |  |  |
+| PATCH | `/applications/@me` | update_my_application |  |  |
+| GET | `/applications/{application_id}` | get_application |  |  |
+| PATCH | `/applications/{application_id}` | update_application |  |  |
+| GET | `/applications/{application_id}/activity-instances/{instance_id}` | applications_get_activity_instance |  |  |
+| POST | `/applications/{application_id}/attachment` | upload_application_attachment |  |  |
+| GET | `/applications/{application_id}/commands` | list_application_commands |  |  |
+| POST | `/applications/{application_id}/commands` | create_application_command |  |  |
+| PUT | `/applications/{application_id}/commands` | bulk_set_application_commands |  |  |
+| GET | `/applications/{application_id}/commands/{command_id}` | get_application_command |  |  |
+| PATCH | `/applications/{application_id}/commands/{command_id}` | update_application_command |  |  |
+| DELETE | `/applications/{application_id}/commands/{command_id}` | delete_application_command |  |  |
+| GET | `/applications/{application_id}/emojis` | list_application_emojis |  |  |
+| POST | `/applications/{application_id}/emojis` | create_application_emoji |  |  |
+| GET | `/applications/{application_id}/emojis/{emoji_id}` | get_application_emoji |  |  |
+| PATCH | `/applications/{application_id}/emojis/{emoji_id}` | update_application_emoji |  |  |
+| DELETE | `/applications/{application_id}/emojis/{emoji_id}` | delete_application_emoji |  |  |
+| GET | `/applications/{application_id}/entitlements` | get_entitlements |  |  |
+| POST | `/applications/{application_id}/entitlements` | create_entitlement |  |  |
+| GET | `/applications/{application_id}/entitlements/{entitlement_id}` | get_entitlement |  |  |
+| DELETE | `/applications/{application_id}/entitlements/{entitlement_id}` | delete_entitlement |  |  |
+| POST | `/applications/{application_id}/entitlements/{entitlement_id}/consume` | consume_entitlement |  |  |
+| GET | `/applications/{application_id}/guilds/{guild_id}/commands` | list_guild_application_commands |  |  |
+| POST | `/applications/{application_id}/guilds/{guild_id}/commands` | create_guild_application_command |  |  |
+| PUT | `/applications/{application_id}/guilds/{guild_id}/commands` | bulk_set_guild_application_commands |  |  |
+| GET | `/applications/{application_id}/guilds/{guild_id}/commands/permissions` | list_guild_application_command_permissions |  |  |
+| GET | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}` | get_guild_application_command |  |  |
+| PATCH | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}` | update_guild_application_command |  |  |
+| DELETE | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}` | delete_guild_application_command |  |  |
+| GET | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions` | get_guild_application_command_permissions |  |  |
+| PUT | `/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions` | set_guild_application_command_permissions |  |  |
+| GET | `/applications/{application_id}/role-connections/metadata` | get_application_role_connections_metadata |  |  |
+| PUT | `/applications/{application_id}/role-connections/metadata` | update_application_role_connections_metadata |  |  |
 
 ## channels
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel` |
-| PATCH | `/channels/{channel_id}` | update_channel | `discord_edit_channel` |
-| DELETE | `/channels/{channel_id}` | delete_channel | `discord_delete_channel` |
-| POST | `/channels/{channel_id}/followers` | follow_channel |  |
-| GET | `/channels/{channel_id}/invites` | list_channel_invites | `discord_list_invites` |
-| POST | `/channels/{channel_id}/invites` | create_channel_invite | `discord_create_invite` |
-| GET | `/channels/{channel_id}/messages` | list_messages | `discord_get_messages` |
-| POST | `/channels/{channel_id}/messages` | create_message | `discord_send_message` |
-| POST | `/channels/{channel_id}/messages/bulk-delete` | bulk_delete_messages | `discord_bulk_delete_messages` |
-| GET | `/channels/{channel_id}/messages/pins` | list_pins | `discord_get_pins` |
-| PUT | `/channels/{channel_id}/messages/pins/{message_id}` | create_pin | `discord_pin_message` |
-| DELETE | `/channels/{channel_id}/messages/pins/{message_id}` | delete_pin | `discord_unpin_message` |
-| GET | `/channels/{channel_id}/messages/{message_id}` | get_message | `discord_get_message` |
-| PATCH | `/channels/{channel_id}/messages/{message_id}` | update_message | `discord_edit_message` |
-| DELETE | `/channels/{channel_id}/messages/{message_id}` | delete_message | `discord_delete_message` |
-| POST | `/channels/{channel_id}/messages/{message_id}/crosspost` | crosspost_message |  |
-| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions` | delete_all_message_reactions |  |
-| GET | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}` | list_message_reactions_by_emoji | `discord_get_reactions` |
-| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}` | delete_all_message_reactions_by_emoji |  |
-| PUT | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me` | add_my_message_reaction | `discord_add_reaction` |
-| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me` | delete_my_message_reaction | `discord_remove_reaction` |
-| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/{user_id}` | delete_user_message_reaction |  |
-| POST | `/channels/{channel_id}/messages/{message_id}/threads` | create_thread_from_message | `discord_create_thread` |
-| GET | `/channels/{channel_id}/permissions/member/{user_id}` | get_channel_member_permissions |  |
-| GET | `/channels/{channel_id}/permissions/role/{role_id}` | get_channel_role_permissions |  |
-| PUT | `/channels/{channel_id}/permissions/{overwrite_id}` | set_channel_permission_overwrite | `discord_set_channel_permissions` |
-| DELETE | `/channels/{channel_id}/permissions/{overwrite_id}` | delete_channel_permission_overwrite |  |
-| GET | `/channels/{channel_id}/pins` | deprecated_list_pins |  |
-| PUT | `/channels/{channel_id}/pins/{message_id}` | deprecated_create_pin |  |
-| DELETE | `/channels/{channel_id}/pins/{message_id}` | deprecated_delete_pin |  |
-| GET | `/channels/{channel_id}/polls/{message_id}/answers/{answer_id}` | get_answer_voters |  |
-| POST | `/channels/{channel_id}/polls/{message_id}/expire` | poll_expire |  |
-| PUT | `/channels/{channel_id}/recipients/{user_id}` | add_group_dm_user | `discord_add_group_dm_recipient` |
-| DELETE | `/channels/{channel_id}/recipients/{user_id}` | delete_group_dm_user | `discord_remove_group_dm_recipient` |
-| POST | `/channels/{channel_id}/send-soundboard-sound` | send_soundboard_sound |  |
-| GET | `/channels/{channel_id}/thread-members` | list_thread_members |  |
-| PUT | `/channels/{channel_id}/thread-members/@me` | join_thread | `discord_join_thread` |
-| DELETE | `/channels/{channel_id}/thread-members/@me` | leave_thread |  |
-| GET | `/channels/{channel_id}/thread-members/{user_id}` | get_thread_member |  |
-| PUT | `/channels/{channel_id}/thread-members/{user_id}` | add_thread_member |  |
-| DELETE | `/channels/{channel_id}/thread-members/{user_id}` | delete_thread_member |  |
-| POST | `/channels/{channel_id}/threads` | create_thread | `discord_create_thread` |
-| GET | `/channels/{channel_id}/threads/archived/private` | list_private_archived_threads | `discord_list_archived_threads` |
-| GET | `/channels/{channel_id}/threads/archived/public` | list_public_archived_threads | `discord_list_archived_threads` |
-| GET | `/channels/{channel_id}/threads/search` | thread_search |  |
-| POST | `/channels/{channel_id}/typing` | trigger_typing_indicator |  |
-| GET | `/channels/{channel_id}/users/@me/threads/archived/private` | list_my_private_archived_threads |  |
-| PUT | `/channels/{channel_id}/voice-status` | update_voice_channel_status |  |
-| GET | `/channels/{channel_id}/webhooks` | list_channel_webhooks | `discord_list_webhooks` |
-| POST | `/channels/{channel_id}/webhooks` | create_webhook | `discord_create_webhook` |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel` |  |
+| PATCH | `/channels/{channel_id}` | update_channel | `discord_edit_channel` |  |
+| DELETE | `/channels/{channel_id}` | delete_channel | `discord_delete_channel` |  |
+| POST | `/channels/{channel_id}/followers` | follow_channel |  |  |
+| GET | `/channels/{channel_id}/invites` | list_channel_invites | `discord_list_invites` |  |
+| POST | `/channels/{channel_id}/invites` | create_channel_invite | `discord_create_invite` |  |
+| GET | `/channels/{channel_id}/messages` | list_messages | `discord_get_messages` |  |
+| POST | `/channels/{channel_id}/messages` | create_message | `discord_send_message` |  |
+| POST | `/channels/{channel_id}/messages/bulk-delete` | bulk_delete_messages | `discord_bulk_delete_messages` |  |
+| GET | `/channels/{channel_id}/messages/pins` | list_pins | `discord_get_pins` |  |
+| PUT | `/channels/{channel_id}/messages/pins/{message_id}` | create_pin | `discord_pin_message` |  |
+| DELETE | `/channels/{channel_id}/messages/pins/{message_id}` | delete_pin | `discord_unpin_message` |  |
+| GET | `/channels/{channel_id}/messages/{message_id}` | get_message | `discord_get_message` |  |
+| PATCH | `/channels/{channel_id}/messages/{message_id}` | update_message | `discord_edit_message` |  |
+| DELETE | `/channels/{channel_id}/messages/{message_id}` | delete_message | `discord_delete_message` |  |
+| POST | `/channels/{channel_id}/messages/{message_id}/crosspost` | crosspost_message |  |  |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions` | delete_all_message_reactions |  |  |
+| GET | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}` | list_message_reactions_by_emoji | `discord_get_reactions` |  |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}` | delete_all_message_reactions_by_emoji |  |  |
+| PUT | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me` | add_my_message_reaction | `discord_add_reaction` |  |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me` | delete_my_message_reaction | `discord_remove_reaction` |  |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/{user_id}` | delete_user_message_reaction |  |  |
+| POST | `/channels/{channel_id}/messages/{message_id}/threads` | create_thread_from_message | `discord_create_thread` |  |
+| GET | `/channels/{channel_id}/permissions/member/{user_id}` | get_channel_member_permissions |  |  |
+| GET | `/channels/{channel_id}/permissions/role/{role_id}` | get_channel_role_permissions |  |  |
+| PUT | `/channels/{channel_id}/permissions/{overwrite_id}` | set_channel_permission_overwrite | `discord_set_channel_permissions` |  |
+| DELETE | `/channels/{channel_id}/permissions/{overwrite_id}` | delete_channel_permission_overwrite |  |  |
+| GET | `/channels/{channel_id}/pins` | deprecated_list_pins |  |  |
+| PUT | `/channels/{channel_id}/pins/{message_id}` | deprecated_create_pin |  |  |
+| DELETE | `/channels/{channel_id}/pins/{message_id}` | deprecated_delete_pin |  |  |
+| GET | `/channels/{channel_id}/polls/{message_id}/answers/{answer_id}` | get_answer_voters |  |  |
+| POST | `/channels/{channel_id}/polls/{message_id}/expire` | poll_expire |  |  |
+| PUT | `/channels/{channel_id}/recipients/{user_id}` | add_group_dm_user | `discord_add_group_dm_recipient` |  |
+| DELETE | `/channels/{channel_id}/recipients/{user_id}` | delete_group_dm_user | `discord_remove_group_dm_recipient` |  |
+| POST | `/channels/{channel_id}/send-soundboard-sound` | send_soundboard_sound |  |  |
+| GET | `/channels/{channel_id}/thread-members` | list_thread_members |  |  |
+| PUT | `/channels/{channel_id}/thread-members/@me` | join_thread | `discord_join_thread` |  |
+| DELETE | `/channels/{channel_id}/thread-members/@me` | leave_thread |  |  |
+| GET | `/channels/{channel_id}/thread-members/{user_id}` | get_thread_member |  |  |
+| PUT | `/channels/{channel_id}/thread-members/{user_id}` | add_thread_member |  |  |
+| DELETE | `/channels/{channel_id}/thread-members/{user_id}` | delete_thread_member |  |  |
+| POST | `/channels/{channel_id}/threads` | create_thread | `discord_create_thread` |  |
+| GET | `/channels/{channel_id}/threads/archived/private` | list_private_archived_threads | `discord_list_archived_threads` |  |
+| GET | `/channels/{channel_id}/threads/archived/public` | list_public_archived_threads | `discord_list_archived_threads` |  |
+| GET | `/channels/{channel_id}/threads/search` | thread_search |  |  |
+| POST | `/channels/{channel_id}/typing` | trigger_typing_indicator |  |  |
+| GET | `/channels/{channel_id}/users/@me/threads/archived/private` | list_my_private_archived_threads |  |  |
+| PUT | `/channels/{channel_id}/voice-status` | update_voice_channel_status |  |  |
+| GET | `/channels/{channel_id}/webhooks` | list_channel_webhooks | `discord_list_webhooks` |  |
+| POST | `/channels/{channel_id}/webhooks` | create_webhook | `discord_create_webhook` |  |
 
 ## gateway
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/gateway` | get_gateway |  |
-| GET | `/gateway/bot` | get_bot_gateway |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/gateway` | get_gateway |  |  |
+| GET | `/gateway/bot` | get_bot_gateway |  |  |
 
 ## guilds
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/guilds/templates/{code}` | get_guild_template |  |
-| GET | `/guilds/{guild_id}` | get_guild | `discord_get_guild` |
-| PATCH | `/guilds/{guild_id}` | update_guild |  |
-| GET | `/guilds/{guild_id}/audit-logs` | list_guild_audit_log_entries | `discord_get_audit_log` |
-| GET | `/guilds/{guild_id}/auto-moderation/rules` | list_auto_moderation_rules | `discord_list_automod_rules` |
-| POST | `/guilds/{guild_id}/auto-moderation/rules` | create_auto_moderation_rule | `discord_create_automod_rule` |
-| GET | `/guilds/{guild_id}/auto-moderation/rules/{rule_id}` | get_auto_moderation_rule | `discord_get_automod_rule` |
-| PATCH | `/guilds/{guild_id}/auto-moderation/rules/{rule_id}` | update_auto_moderation_rule | `discord_edit_automod_rule` |
-| DELETE | `/guilds/{guild_id}/auto-moderation/rules/{rule_id}` | delete_auto_moderation_rule | `discord_delete_automod_rule` |
-| GET | `/guilds/{guild_id}/bans` | list_guild_bans | `discord_list_bans` |
-| GET | `/guilds/{guild_id}/bans/{user_id}` | get_guild_ban |  |
-| PUT | `/guilds/{guild_id}/bans/{user_id}` | ban_user_from_guild | `discord_ban_member` |
-| DELETE | `/guilds/{guild_id}/bans/{user_id}` | unban_user_from_guild | `discord_unban_member` |
-| POST | `/guilds/{guild_id}/bulk-ban` | bulk_ban_users_from_guild |  |
-| GET | `/guilds/{guild_id}/channels` | list_guild_channels | `discord_list_channels` |
-| POST | `/guilds/{guild_id}/channels` | create_guild_channel | `discord_create_channel` |
-| PATCH | `/guilds/{guild_id}/channels` | bulk_update_guild_channels |  |
-| GET | `/guilds/{guild_id}/emojis` | list_guild_emojis | `discord_list_emojis` |
-| POST | `/guilds/{guild_id}/emojis` | create_guild_emoji | `discord_create_emoji` |
-| GET | `/guilds/{guild_id}/emojis/{emoji_id}` | get_guild_emoji |  |
-| PATCH | `/guilds/{guild_id}/emojis/{emoji_id}` | update_guild_emoji | `discord_edit_emoji` |
-| DELETE | `/guilds/{guild_id}/emojis/{emoji_id}` | delete_guild_emoji | `discord_delete_emoji` |
-| PUT | `/guilds/{guild_id}/incident-actions` | update_guild_incident_actions |  |
-| GET | `/guilds/{guild_id}/integrations` | list_guild_integrations |  |
-| DELETE | `/guilds/{guild_id}/integrations/{integration_id}` | delete_guild_integration |  |
-| GET | `/guilds/{guild_id}/invites` | list_guild_invites | `discord_list_invites` |
-| GET | `/guilds/{guild_id}/members` | list_guild_members | `discord_list_members` |
-| PATCH | `/guilds/{guild_id}/members/@me` | update_my_guild_member | `discord_set_my_nickname` |
-| GET | `/guilds/{guild_id}/members/search` | search_guild_members | `discord_search_members` |
-| GET | `/guilds/{guild_id}/members/{user_id}` | get_guild_member | `discord_get_member` |
-| PUT | `/guilds/{guild_id}/members/{user_id}` | add_guild_member |  |
-| PATCH | `/guilds/{guild_id}/members/{user_id}` | update_guild_member | `discord_timeout_member`, `discord_edit_member_voice` |
-| DELETE | `/guilds/{guild_id}/members/{user_id}` | delete_guild_member | `discord_kick_member` |
-| PUT | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | add_guild_member_role | `discord_add_member_role` |
-| DELETE | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | delete_guild_member_role | `discord_remove_member_role` |
-| GET | `/guilds/{guild_id}/messages/search` | guild_search | `discord_search_messages` |
-| GET | `/guilds/{guild_id}/new-member-welcome` | get_guild_new_member_welcome |  |
-| GET | `/guilds/{guild_id}/onboarding` | get_guilds_onboarding |  |
-| PUT | `/guilds/{guild_id}/onboarding` | put_guilds_onboarding |  |
-| GET | `/guilds/{guild_id}/permissions/member/{user_id}` | get_guild_member_permissions |  |
-| GET | `/guilds/{guild_id}/permissions/role/{role_id}` | get_guild_role_permissions |  |
-| GET | `/guilds/{guild_id}/preview` | get_guild_preview |  |
-| GET | `/guilds/{guild_id}/prune` | preview_prune_guild |  |
-| POST | `/guilds/{guild_id}/prune` | prune_guild |  |
-| GET | `/guilds/{guild_id}/regions` | list_guild_voice_regions |  |
-| GET | `/guilds/{guild_id}/requests` | get_guild_join_requests | `discord_list_join_requests` |
-| PATCH | `/guilds/{guild_id}/requests/{request_id}` | action_guild_join_request | `discord_approve_join_request`, `discord_reject_join_request` |
-| GET | `/guilds/{guild_id}/roles` | list_guild_roles | `discord_list_roles` |
-| POST | `/guilds/{guild_id}/roles` | create_guild_role | `discord_create_role` |
-| PATCH | `/guilds/{guild_id}/roles` | bulk_update_guild_roles |  |
-| GET | `/guilds/{guild_id}/roles/member-counts` | guild_role_member_counts |  |
-| GET | `/guilds/{guild_id}/roles/{role_id}` | get_guild_role |  |
-| PATCH | `/guilds/{guild_id}/roles/{role_id}` | update_guild_role | `discord_edit_role` |
-| DELETE | `/guilds/{guild_id}/roles/{role_id}` | delete_guild_role | `discord_delete_role` |
-| GET | `/guilds/{guild_id}/scheduled-events` | list_guild_scheduled_events | `discord_list_events` |
-| POST | `/guilds/{guild_id}/scheduled-events` | create_guild_scheduled_event | `discord_create_event` |
-| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}` | get_guild_scheduled_event |  |
-| PATCH | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}` | update_guild_scheduled_event |  |
-| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}` | delete_guild_scheduled_event | `discord_delete_event` |
-| POST | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions` | create_guild_scheduled_event_exception |  |
-| PATCH | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}` | update_guild_scheduled_event_exception |  |
-| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}` | delete_guild_scheduled_event_exception |  |
-| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users` | list_guild_scheduled_event_users |  |
-| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts` | count_guild_scheduled_event_users |  |
-| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users` | list_guild_scheduled_event_exception_users |  |
-| GET | `/guilds/{guild_id}/soundboard-sounds` | list_guild_soundboard_sounds |  |
-| POST | `/guilds/{guild_id}/soundboard-sounds` | create_guild_soundboard_sound |  |
-| GET | `/guilds/{guild_id}/soundboard-sounds/{sound_id}` | get_guild_soundboard_sound |  |
-| PATCH | `/guilds/{guild_id}/soundboard-sounds/{sound_id}` | update_guild_soundboard_sound |  |
-| DELETE | `/guilds/{guild_id}/soundboard-sounds/{sound_id}` | delete_guild_soundboard_sound |  |
-| GET | `/guilds/{guild_id}/stickers` | list_guild_stickers | `discord_list_stickers` |
-| POST | `/guilds/{guild_id}/stickers` | create_guild_sticker |  |
-| GET | `/guilds/{guild_id}/stickers/{sticker_id}` | get_guild_sticker |  |
-| PATCH | `/guilds/{guild_id}/stickers/{sticker_id}` | update_guild_sticker | `discord_edit_sticker` |
-| DELETE | `/guilds/{guild_id}/stickers/{sticker_id}` | delete_guild_sticker | `discord_delete_sticker` |
-| GET | `/guilds/{guild_id}/templates` | list_guild_templates |  |
-| POST | `/guilds/{guild_id}/templates` | create_guild_template |  |
-| PUT | `/guilds/{guild_id}/templates/{code}` | sync_guild_template |  |
-| PATCH | `/guilds/{guild_id}/templates/{code}` | update_guild_template |  |
-| DELETE | `/guilds/{guild_id}/templates/{code}` | delete_guild_template |  |
-| GET | `/guilds/{guild_id}/threads/active` | get_active_guild_threads | `discord_list_active_threads` |
-| GET | `/guilds/{guild_id}/vanity-url` | get_guild_vanity_url |  |
-| GET | `/guilds/{guild_id}/voice-states/@me` | get_self_voice_state | `discord_get_voice_state` |
-| PATCH | `/guilds/{guild_id}/voice-states/@me` | update_self_voice_state | `discord_edit_stage_voice_state` |
-| GET | `/guilds/{guild_id}/voice-states/{user_id}` | get_voice_state | `discord_get_voice_state` |
-| PATCH | `/guilds/{guild_id}/voice-states/{user_id}` | update_voice_state | `discord_edit_stage_voice_state` |
-| GET | `/guilds/{guild_id}/webhooks` | get_guild_webhooks | `discord_list_webhooks` |
-| GET | `/guilds/{guild_id}/welcome-screen` | get_guild_welcome_screen |  |
-| PATCH | `/guilds/{guild_id}/welcome-screen` | update_guild_welcome_screen |  |
-| GET | `/guilds/{guild_id}/widget` | get_guild_widget_settings |  |
-| PATCH | `/guilds/{guild_id}/widget` | update_guild_widget_settings |  |
-| GET | `/guilds/{guild_id}/widget.json` | get_guild_widget |  |
-| GET | `/guilds/{guild_id}/widget.png` | get_guild_widget_png |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/guilds/templates/{code}` | get_guild_template |  |  |
+| GET | `/guilds/{guild_id}` | get_guild | `discord_get_guild` |  |
+| PATCH | `/guilds/{guild_id}` | update_guild |  |  |
+| GET | `/guilds/{guild_id}/audit-logs` | list_guild_audit_log_entries | `discord_get_audit_log` |  |
+| GET | `/guilds/{guild_id}/auto-moderation/rules` | list_auto_moderation_rules | `discord_list_automod_rules` |  |
+| POST | `/guilds/{guild_id}/auto-moderation/rules` | create_auto_moderation_rule | `discord_create_automod_rule` |  |
+| GET | `/guilds/{guild_id}/auto-moderation/rules/{rule_id}` | get_auto_moderation_rule | `discord_get_automod_rule` |  |
+| PATCH | `/guilds/{guild_id}/auto-moderation/rules/{rule_id}` | update_auto_moderation_rule | `discord_edit_automod_rule` |  |
+| DELETE | `/guilds/{guild_id}/auto-moderation/rules/{rule_id}` | delete_auto_moderation_rule | `discord_delete_automod_rule` |  |
+| GET | `/guilds/{guild_id}/bans` | list_guild_bans | `discord_list_bans` |  |
+| GET | `/guilds/{guild_id}/bans/{user_id}` | get_guild_ban |  |  |
+| PUT | `/guilds/{guild_id}/bans/{user_id}` | ban_user_from_guild | `discord_ban_member` |  |
+| DELETE | `/guilds/{guild_id}/bans/{user_id}` | unban_user_from_guild | `discord_unban_member` |  |
+| POST | `/guilds/{guild_id}/bulk-ban` | bulk_ban_users_from_guild |  |  |
+| GET | `/guilds/{guild_id}/channels` | list_guild_channels | `discord_list_channels` |  |
+| POST | `/guilds/{guild_id}/channels` | create_guild_channel | `discord_create_channel` |  |
+| PATCH | `/guilds/{guild_id}/channels` | bulk_update_guild_channels |  |  |
+| GET | `/guilds/{guild_id}/emojis` | list_guild_emojis | `discord_list_emojis` |  |
+| POST | `/guilds/{guild_id}/emojis` | create_guild_emoji | `discord_create_emoji` |  |
+| GET | `/guilds/{guild_id}/emojis/{emoji_id}` | get_guild_emoji |  |  |
+| PATCH | `/guilds/{guild_id}/emojis/{emoji_id}` | update_guild_emoji | `discord_edit_emoji` |  |
+| DELETE | `/guilds/{guild_id}/emojis/{emoji_id}` | delete_guild_emoji | `discord_delete_emoji` |  |
+| PUT | `/guilds/{guild_id}/incident-actions` | update_guild_incident_actions |  |  |
+| GET | `/guilds/{guild_id}/integrations` | list_guild_integrations |  |  |
+| DELETE | `/guilds/{guild_id}/integrations/{integration_id}` | delete_guild_integration |  |  |
+| GET | `/guilds/{guild_id}/invites` | list_guild_invites | `discord_list_invites` |  |
+| GET | `/guilds/{guild_id}/members` | list_guild_members | `discord_list_members` |  |
+| PATCH | `/guilds/{guild_id}/members/@me` | update_my_guild_member | `discord_set_my_nickname` |  |
+| GET | `/guilds/{guild_id}/members/search` | search_guild_members | `discord_search_members` |  |
+| GET | `/guilds/{guild_id}/members/{user_id}` | get_guild_member | `discord_get_member` |  |
+| PUT | `/guilds/{guild_id}/members/{user_id}` | add_guild_member |  |  |
+| PATCH | `/guilds/{guild_id}/members/{user_id}` | update_guild_member | `discord_timeout_member`, `discord_edit_member_voice` |  |
+| DELETE | `/guilds/{guild_id}/members/{user_id}` | delete_guild_member | `discord_kick_member` |  |
+| PUT | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | add_guild_member_role | `discord_add_member_role` |  |
+| DELETE | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | delete_guild_member_role | `discord_remove_member_role` |  |
+| GET | `/guilds/{guild_id}/messages/search` | guild_search | `discord_search_messages` |  |
+| GET | `/guilds/{guild_id}/new-member-welcome` | get_guild_new_member_welcome |  |  |
+| GET | `/guilds/{guild_id}/onboarding` | get_guilds_onboarding |  |  |
+| PUT | `/guilds/{guild_id}/onboarding` | put_guilds_onboarding |  |  |
+| GET | `/guilds/{guild_id}/permissions/member/{user_id}` | get_guild_member_permissions |  |  |
+| GET | `/guilds/{guild_id}/permissions/role/{role_id}` | get_guild_role_permissions |  |  |
+| GET | `/guilds/{guild_id}/preview` | get_guild_preview |  |  |
+| GET | `/guilds/{guild_id}/prune` | preview_prune_guild |  |  |
+| POST | `/guilds/{guild_id}/prune` | prune_guild |  |  |
+| GET | `/guilds/{guild_id}/regions` | list_guild_voice_regions |  |  |
+| GET | `/guilds/{guild_id}/requests` | get_guild_join_requests | `discord_list_join_requests` |  |
+| PATCH | `/guilds/{guild_id}/requests/{request_id}` | action_guild_join_request | `discord_approve_join_request`, `discord_reject_join_request` |  |
+| GET | `/guilds/{guild_id}/roles` | list_guild_roles | `discord_list_roles` |  |
+| POST | `/guilds/{guild_id}/roles` | create_guild_role | `discord_create_role` |  |
+| PATCH | `/guilds/{guild_id}/roles` | bulk_update_guild_roles |  |  |
+| GET | `/guilds/{guild_id}/roles/member-counts` | guild_role_member_counts |  |  |
+| GET | `/guilds/{guild_id}/roles/{role_id}` | get_guild_role |  |  |
+| PATCH | `/guilds/{guild_id}/roles/{role_id}` | update_guild_role | `discord_edit_role` |  |
+| DELETE | `/guilds/{guild_id}/roles/{role_id}` | delete_guild_role | `discord_delete_role` |  |
+| GET | `/guilds/{guild_id}/scheduled-events` | list_guild_scheduled_events | `discord_list_events` |  |
+| POST | `/guilds/{guild_id}/scheduled-events` | create_guild_scheduled_event | `discord_create_event` |  |
+| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}` | get_guild_scheduled_event |  |  |
+| PATCH | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}` | update_guild_scheduled_event |  |  |
+| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}` | delete_guild_scheduled_event | `discord_delete_event` |  |
+| POST | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions` | create_guild_scheduled_event_exception |  |  |
+| PATCH | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}` | update_guild_scheduled_event_exception |  |  |
+| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}` | delete_guild_scheduled_event_exception |  |  |
+| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users` | list_guild_scheduled_event_users |  |  |
+| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts` | count_guild_scheduled_event_users |  |  |
+| GET | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users` | list_guild_scheduled_event_exception_users |  |  |
+| GET | `/guilds/{guild_id}/soundboard-sounds` | list_guild_soundboard_sounds |  |  |
+| POST | `/guilds/{guild_id}/soundboard-sounds` | create_guild_soundboard_sound |  |  |
+| GET | `/guilds/{guild_id}/soundboard-sounds/{sound_id}` | get_guild_soundboard_sound |  |  |
+| PATCH | `/guilds/{guild_id}/soundboard-sounds/{sound_id}` | update_guild_soundboard_sound |  |  |
+| DELETE | `/guilds/{guild_id}/soundboard-sounds/{sound_id}` | delete_guild_soundboard_sound |  |  |
+| GET | `/guilds/{guild_id}/stickers` | list_guild_stickers | `discord_list_stickers` |  |
+| POST | `/guilds/{guild_id}/stickers` | create_guild_sticker |  |  |
+| GET | `/guilds/{guild_id}/stickers/{sticker_id}` | get_guild_sticker |  |  |
+| PATCH | `/guilds/{guild_id}/stickers/{sticker_id}` | update_guild_sticker | `discord_edit_sticker` |  |
+| DELETE | `/guilds/{guild_id}/stickers/{sticker_id}` | delete_guild_sticker | `discord_delete_sticker` |  |
+| GET | `/guilds/{guild_id}/templates` | list_guild_templates |  |  |
+| POST | `/guilds/{guild_id}/templates` | create_guild_template |  |  |
+| PUT | `/guilds/{guild_id}/templates/{code}` | sync_guild_template |  |  |
+| PATCH | `/guilds/{guild_id}/templates/{code}` | update_guild_template |  |  |
+| DELETE | `/guilds/{guild_id}/templates/{code}` | delete_guild_template |  |  |
+| GET | `/guilds/{guild_id}/threads/active` | get_active_guild_threads | `discord_list_active_threads` |  |
+| GET | `/guilds/{guild_id}/vanity-url` | get_guild_vanity_url |  |  |
+| GET | `/guilds/{guild_id}/voice-states/@me` | get_self_voice_state | `discord_get_voice_state` |  |
+| PATCH | `/guilds/{guild_id}/voice-states/@me` | update_self_voice_state | `discord_edit_stage_voice_state` |  |
+| GET | `/guilds/{guild_id}/voice-states/{user_id}` | get_voice_state | `discord_get_voice_state` |  |
+| PATCH | `/guilds/{guild_id}/voice-states/{user_id}` | update_voice_state | `discord_edit_stage_voice_state` |  |
+| GET | `/guilds/{guild_id}/webhooks` | get_guild_webhooks | `discord_list_webhooks` |  |
+| GET | `/guilds/{guild_id}/welcome-screen` | get_guild_welcome_screen |  |  |
+| PATCH | `/guilds/{guild_id}/welcome-screen` | update_guild_welcome_screen |  |  |
+| GET | `/guilds/{guild_id}/widget` | get_guild_widget_settings |  |  |
+| PATCH | `/guilds/{guild_id}/widget` | update_guild_widget_settings |  |  |
+| GET | `/guilds/{guild_id}/widget.json` | get_guild_widget |  |  |
+| GET | `/guilds/{guild_id}/widget.png` | get_guild_widget_png |  |  |
 
 ## interactions
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| POST | `/interactions/{interaction_id}/{interaction_token}/callback` | create_interaction_response |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| POST | `/interactions/{interaction_id}/{interaction_token}/callback` | create_interaction_response |  |  |
 
 ## invites
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/invites/{code}` | invite_resolve | `discord_get_invite` |
-| DELETE | `/invites/{code}` | invite_revoke | `discord_delete_invite` |
-| GET | `/invites/{code}/target-users` | get_invite_target_users |  |
-| PUT | `/invites/{code}/target-users` | update_invite_target_users |  |
-| POST | `/invites/{code}/target-users/bulk-add` | bulk_add_invite_target_users |  |
-| POST | `/invites/{code}/target-users/bulk-delete` | bulk_remove_invite_target_users |  |
-| GET | `/invites/{code}/target-users/job-status` | get_invite_target_users_job_status |  |
-| PUT | `/invites/{code}/target-users/{user_id}` | add_invite_target_user |  |
-| DELETE | `/invites/{code}/target-users/{user_id}` | remove_invite_target_user |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/invites/{code}` | invite_resolve | `discord_get_invite` |  |
+| DELETE | `/invites/{code}` | invite_revoke | `discord_delete_invite` |  |
+| GET | `/invites/{code}/target-users` | get_invite_target_users |  |  |
+| PUT | `/invites/{code}/target-users` | update_invite_target_users |  |  |
+| POST | `/invites/{code}/target-users/bulk-add` | bulk_add_invite_target_users |  |  |
+| POST | `/invites/{code}/target-users/bulk-delete` | bulk_remove_invite_target_users |  |  |
+| GET | `/invites/{code}/target-users/job-status` | get_invite_target_users_job_status |  |  |
+| PUT | `/invites/{code}/target-users/{user_id}` | add_invite_target_user |  |  |
+| DELETE | `/invites/{code}/target-users/{user_id}` | remove_invite_target_user |  |  |
 
 ## lobbies
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| POST | `/lobbies` | create_lobby |  |
-| PUT | `/lobbies` | create_or_join_lobby |  |
-| GET | `/lobbies/{lobby_id}` | get_lobby |  |
-| PATCH | `/lobbies/{lobby_id}` | edit_lobby |  |
-| DELETE | `/lobbies/{lobby_id}` | delete_lobby |  |
-| PATCH | `/lobbies/{lobby_id}/channel-linking` | edit_lobby_channel_link |  |
-| DELETE | `/lobbies/{lobby_id}/members/@me` | leave_lobby |  |
-| POST | `/lobbies/{lobby_id}/members/@me/invites` | create_linked_lobby_guild_invite_for_self |  |
-| POST | `/lobbies/{lobby_id}/members/bulk` | bulk_update_lobby_members |  |
-| PUT | `/lobbies/{lobby_id}/members/{user_id}` | add_lobby_member |  |
-| DELETE | `/lobbies/{lobby_id}/members/{user_id}` | delete_lobby_member |  |
-| POST | `/lobbies/{lobby_id}/members/{user_id}/invites` | create_linked_lobby_guild_invite_for_user |  |
-| GET | `/lobbies/{lobby_id}/messages` | get_lobby_messages |  |
-| POST | `/lobbies/{lobby_id}/messages` | create_lobby_message |  |
-| PUT | `/lobbies/{lobby_id}/messages/{message_id}/moderation-metadata` | update_lobby_message_external_moderation_metadata |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| POST | `/lobbies` | create_lobby |  |  |
+| PUT | `/lobbies` | create_or_join_lobby |  |  |
+| GET | `/lobbies/{lobby_id}` | get_lobby |  |  |
+| PATCH | `/lobbies/{lobby_id}` | edit_lobby |  |  |
+| DELETE | `/lobbies/{lobby_id}` | delete_lobby |  |  |
+| PATCH | `/lobbies/{lobby_id}/channel-linking` | edit_lobby_channel_link |  |  |
+| DELETE | `/lobbies/{lobby_id}/members/@me` | leave_lobby |  |  |
+| POST | `/lobbies/{lobby_id}/members/@me/invites` | create_linked_lobby_guild_invite_for_self |  |  |
+| POST | `/lobbies/{lobby_id}/members/bulk` | bulk_update_lobby_members |  |  |
+| PUT | `/lobbies/{lobby_id}/members/{user_id}` | add_lobby_member |  |  |
+| DELETE | `/lobbies/{lobby_id}/members/{user_id}` | delete_lobby_member |  |  |
+| POST | `/lobbies/{lobby_id}/members/{user_id}/invites` | create_linked_lobby_guild_invite_for_user |  |  |
+| GET | `/lobbies/{lobby_id}/messages` | get_lobby_messages |  |  |
+| POST | `/lobbies/{lobby_id}/messages` | create_lobby_message |  |  |
+| PUT | `/lobbies/{lobby_id}/messages/{message_id}/moderation-metadata` | update_lobby_message_external_moderation_metadata |  |  |
 
 ## oauth2
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/oauth2/@me` | get_my_oauth2_authorization |  |
-| GET | `/oauth2/applications/@me` | get_my_oauth2_application |  |
-| GET | `/oauth2/keys` | get_public_keys |  |
-| GET | `/oauth2/userinfo` | get_openid_connect_userinfo |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/oauth2/@me` | get_my_oauth2_authorization |  |  |
+| GET | `/oauth2/applications/@me` | get_my_oauth2_application |  |  |
+| GET | `/oauth2/keys` | get_public_keys |  |  |
+| GET | `/oauth2/userinfo` | get_openid_connect_userinfo |  |  |
 
 ## partner-sdk
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| PUT | `/partner-sdk/dms/{user_id_1}/{user_id_2}/messages/{message_id}/moderation-metadata` | update_user_message_external_moderation_metadata |  |
-| POST | `/partner-sdk/provisional-accounts/unmerge` | partner_sdk_unmerge_provisional_account |  |
-| POST | `/partner-sdk/provisional-accounts/unmerge/bot` | bot_partner_sdk_unmerge_provisional_account |  |
-| POST | `/partner-sdk/token` | partner_sdk_token |  |
-| POST | `/partner-sdk/token/bot` | bot_partner_sdk_token |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| PUT | `/partner-sdk/dms/{user_id_1}/{user_id_2}/messages/{message_id}/moderation-metadata` | update_user_message_external_moderation_metadata |  |  |
+| POST | `/partner-sdk/provisional-accounts/unmerge` | partner_sdk_unmerge_provisional_account |  |  |
+| POST | `/partner-sdk/provisional-accounts/unmerge/bot` | bot_partner_sdk_unmerge_provisional_account |  |  |
+| POST | `/partner-sdk/token` | partner_sdk_token |  |  |
+| POST | `/partner-sdk/token/bot` | bot_partner_sdk_token |  |  |
 
 ## skus
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/skus/{sku_id}/subscriptions` | get_sku_subscriptions |  |
-| GET | `/skus/{sku_id}/subscriptions/{subscription_id}` | get_sku_subscription |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/skus/{sku_id}/subscriptions` | get_sku_subscriptions |  |  |
+| GET | `/skus/{sku_id}/subscriptions/{subscription_id}` | get_sku_subscription |  |  |
 
 ## soundboard-default-sounds
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/soundboard-default-sounds` | get_soundboard_default_sounds |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/soundboard-default-sounds` | get_soundboard_default_sounds |  |  |
 
 ## stage-instances
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| POST | `/stage-instances` | create_stage_instance |  |
-| GET | `/stage-instances/{channel_id}` | get_stage_instance |  |
-| PATCH | `/stage-instances/{channel_id}` | update_stage_instance |  |
-| DELETE | `/stage-instances/{channel_id}` | delete_stage_instance |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| POST | `/stage-instances` | create_stage_instance |  |  |
+| GET | `/stage-instances/{channel_id}` | get_stage_instance |  |  |
+| PATCH | `/stage-instances/{channel_id}` | update_stage_instance |  |  |
+| DELETE | `/stage-instances/{channel_id}` | delete_stage_instance |  |  |
 
 ## sticker-packs
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/sticker-packs` | list_sticker_packs |  |
-| GET | `/sticker-packs/{pack_id}` | get_sticker_pack |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/sticker-packs` | list_sticker_packs |  |  |
+| GET | `/sticker-packs/{pack_id}` | get_sticker_pack |  |  |
 
 ## stickers
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/stickers/{sticker_id}` | get_sticker |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/stickers/{sticker_id}` | get_sticker |  |  |
 
 ## users
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/users/@me` | get_my_user | `discord_get_current_user` |
-| PATCH | `/users/@me` | update_my_user | `discord_edit_profile` |
-| GET | `/users/@me/applications/{application_id}/entitlements` | get_current_user_application_entitlements |  |
-| GET | `/users/@me/applications/{application_id}/role-connection` | get_application_user_role_connection |  |
-| PUT | `/users/@me/applications/{application_id}/role-connection` | update_application_user_role_connection |  |
-| DELETE | `/users/@me/applications/{application_id}/role-connection` | delete_application_user_role_connection |  |
-| POST | `/users/@me/channels` | create_dm | `discord_open_dm`, `discord_create_group_dm` |
-| GET | `/users/@me/connections` | list_my_connections |  |
-| GET | `/users/@me/guilds` | list_my_guilds | `discord_list_guilds` |
-| DELETE | `/users/@me/guilds/{guild_id}` | leave_guild | `discord_leave_guild` |
-| GET | `/users/@me/guilds/{guild_id}/member` | get_my_guild_member |  |
-| GET | `/users/{user_id}` | get_user | `discord_get_user` |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/users/@me` | get_my_user | `discord_get_current_user` |  |
+| PATCH | `/users/@me` | update_my_user | `discord_edit_profile` |  |
+| GET | `/users/@me/applications/{application_id}/entitlements` | get_current_user_application_entitlements |  |  |
+| GET | `/users/@me/applications/{application_id}/role-connection` | get_application_user_role_connection |  |  |
+| PUT | `/users/@me/applications/{application_id}/role-connection` | update_application_user_role_connection |  |  |
+| DELETE | `/users/@me/applications/{application_id}/role-connection` | delete_application_user_role_connection |  |  |
+| POST | `/users/@me/channels` | create_dm | `discord_open_dm`, `discord_create_group_dm` |  |
+| GET | `/users/@me/connections` | list_my_connections |  |  |
+| GET | `/users/@me/guilds` | list_my_guilds | `discord_list_guilds` |  |
+| DELETE | `/users/@me/guilds/{guild_id}` | leave_guild | `discord_leave_guild` |  |
+| GET | `/users/@me/guilds/{guild_id}/member` | get_my_guild_member |  |  |
+| GET | `/users/{user_id}` | get_user | `discord_get_user` |  |
 
 ## voice
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/voice/regions` | list_voice_regions |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/voice/regions` | list_voice_regions |  |  |
 
 ## webhooks
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| GET | `/webhooks/{webhook_id}` | get_webhook |  |
-| PATCH | `/webhooks/{webhook_id}` | update_webhook |  |
-| DELETE | `/webhooks/{webhook_id}` | delete_webhook | `discord_delete_webhook` |
-| GET | `/webhooks/{webhook_id}/{webhook_token}` | get_webhook_by_token | `discord_get_webhook` |
-| POST | `/webhooks/{webhook_id}/{webhook_token}` | execute_webhook | `discord_execute_webhook` |
-| PATCH | `/webhooks/{webhook_id}/{webhook_token}` | update_webhook_by_token |  |
-| DELETE | `/webhooks/{webhook_id}/{webhook_token}` | delete_webhook_by_token |  |
-| POST | `/webhooks/{webhook_id}/{webhook_token}/github` | execute_github_compatible_webhook |  |
-| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | get_original_webhook_message |  |
-| PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | update_original_webhook_message |  |
-| DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | delete_original_webhook_message |  |
-| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | get_webhook_message | `discord_get_webhook_message` |
-| PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | update_webhook_message | `discord_edit_webhook_message` |
-| DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | delete_webhook_message | `discord_delete_webhook_message` |
-| POST | `/webhooks/{webhook_id}/{webhook_token}/slack` | execute_slack_compatible_webhook |  |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| GET | `/webhooks/{webhook_id}` | get_webhook |  |  |
+| PATCH | `/webhooks/{webhook_id}` | update_webhook |  |  |
+| DELETE | `/webhooks/{webhook_id}` | delete_webhook | `discord_delete_webhook` |  |
+| GET | `/webhooks/{webhook_id}/{webhook_token}` | get_webhook_by_token | `discord_get_webhook` |  |
+| POST | `/webhooks/{webhook_id}/{webhook_token}` | execute_webhook | `discord_execute_webhook` |  |
+| PATCH | `/webhooks/{webhook_id}/{webhook_token}` | update_webhook_by_token |  |  |
+| DELETE | `/webhooks/{webhook_id}/{webhook_token}` | delete_webhook_by_token |  |  |
+| POST | `/webhooks/{webhook_id}/{webhook_token}/github` | execute_github_compatible_webhook |  |  |
+| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | get_original_webhook_message |  |  |
+| PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | update_original_webhook_message |  |  |
+| DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | delete_original_webhook_message |  |  |
+| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | get_webhook_message | `discord_get_webhook_message` |  |
+| PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | update_webhook_message | `discord_edit_webhook_message` |  |
+| DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | delete_webhook_message | `discord_delete_webhook_message` |  |
+| POST | `/webhooks/{webhook_id}/{webhook_token}/slack` | execute_slack_compatible_webhook |  |  |
 
 ## Client API
 
 These routes of Discord's own client are not in the OpenAPI spec. Their shapes come from [Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers/tree/bbd05352523ca466e8a1b36cea7897aa5e6c941e), the unofficial user API documentation. Discord does not support them for third parties and may change them without notice.
 
-| Method | Path | Operation | Tools |
-| --- | --- | --- | --- |
-| POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |
-| DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |
-| PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |
-| GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |
-| POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |
-| GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` |
-| PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |
-| DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |
-| POST | `/invites/{code}` | Accept Invite | `discord_accept_invite` |
-| GET | `/quests/@me` | List Current User Quests | `discord_list_quests` |
-| POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |
-| POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |
-| GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` |
-| GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` |
-| GET | `/users/@me/billing/subscriptions` | List Subscriptions | `discord_list_subscriptions` |
-| DELETE | `/users/@me/billing/subscriptions/{subscription_id}` | Delete Subscription | `discord_cancel_subscription` |
-| GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` |
-| GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |
-| POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |
-| DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |
-| GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` |
-| GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` |
-| PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |
-| GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |
-| PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |
-| GET | `/users/@me/relationships` | List Relationships | `discord_list_relationships` |
-| POST | `/users/@me/relationships` | Send Friend Request | `discord_send_friend_request` |
-| DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |
-| PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |
-| PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |
-| GET | `/users/@me/settings-proto/{type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` |
-| PATCH | `/users/@me/settings-proto/{type}` | Modify User Settings Proto | `discord_edit_settings` |
-| GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` |
+| Method | Path | Operation | Tools | Live |
+| --- | --- | --- | --- | --- |
+| POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |  |
+| DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
+| PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
+| GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
+| POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
+| GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` |  |
+| PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
+| DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
+| POST | `/invites/{code}` | Accept Invite | `discord_accept_invite` |  |
+| GET | `/quests/@me` | List Current User Quests | `discord_list_quests` |  |
+| POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
+| POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
+| GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` |  |
+| GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` |  |
+| GET | `/users/@me/billing/subscriptions` | List Subscriptions | `discord_list_subscriptions` |  |
+| DELETE | `/users/@me/billing/subscriptions/{subscription_id}` | Delete Subscription | `discord_cancel_subscription` |  |
+| GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` |  |
+| GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |  |
+| POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |  |
+| DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
+| GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` |  |
+| GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` |  |
+| PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |  |
+| GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |  |
+| PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |  |
+| GET | `/users/@me/relationships` | List Relationships | `discord_list_relationships` |  |
+| POST | `/users/@me/relationships` | Send Friend Request | `discord_send_friend_request` |  |
+| DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |  |
+| PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |  |
+| PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |  |
+| GET | `/users/@me/settings-proto/{type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` |  |
+| PATCH | `/users/@me/settings-proto/{type}` | Modify User Settings Proto | `discord_edit_settings` |  |
+| GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` |  |
