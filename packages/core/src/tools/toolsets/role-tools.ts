@@ -29,6 +29,7 @@ export const roleTools = [
   defineTool({
     name: 'discord_create_role',
     toolset: 'roles',
+    command: ['role', 'create'],
     title: 'Create a role',
     description: 'Create a role in a guild. Needs the Manage Roles permission.',
     profileTypes: BOT_OR_USER,
@@ -46,6 +47,7 @@ export const roleTools = [
   defineTool({
     name: 'discord_edit_role',
     toolset: 'roles',
+    command: ['role', 'edit'],
     title: 'Edit a role',
     description: 'Change a role. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
@@ -64,6 +66,7 @@ export const roleTools = [
   defineTool({
     name: 'discord_delete_role',
     toolset: 'roles',
+    command: ['role', 'delete'],
     title: 'Delete a role',
     description: 'Delete a role, removing it from every member.',
     profileTypes: BOT_OR_USER,
@@ -76,6 +79,7 @@ export const roleTools = [
   defineTool({
     name: 'discord_add_member_role',
     toolset: 'roles',
+    command: ['member', 'add-role'],
     title: 'Give a member a role',
     description: 'Add a role to a guild member.',
     profileTypes: BOT_OR_USER,
@@ -88,6 +92,7 @@ export const roleTools = [
   defineTool({
     name: 'discord_remove_member_role',
     toolset: 'roles',
+    command: ['member', 'remove-role'],
     title: 'Take a role from a member',
     description: 'Remove a role from a guild member.',
     profileTypes: BOT_OR_USER,

@@ -6,6 +6,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_get_guild',
     toolset: 'default',
+    command: ['guild', 'get'],
     title: 'Get a guild',
     description: 'Get a guild, with approximate member and presence counts.',
     profileTypes: BOT_OR_USER,
@@ -18,6 +19,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_list_channels',
     toolset: 'default',
+    command: ['channel', 'list'],
     title: 'List channels',
     description: 'List the channels of a guild. Threads are not included.',
     profileTypes: BOT_OR_USER,
@@ -29,6 +31,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_list_roles',
     toolset: 'default',
+    command: ['role', 'list'],
     title: 'List roles',
     description: 'List the roles of a guild with their permissions and positions.',
     profileTypes: BOT_OR_USER,
@@ -40,6 +43,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_get_member',
     toolset: 'default',
+    command: ['member', 'get'],
     title: 'Get a member',
     description: 'Get a guild member: nickname, roles and join date.',
     profileTypes: BOT_OR_USER,
@@ -52,6 +56,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_list_members',
     toolset: 'default',
+    command: ['member', 'list'],
     title: 'List members',
     description:
       'List guild members in user ID order, up to 1000 per call. A bot needs the Server Members intent.',
@@ -69,6 +74,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_search_members',
     toolset: 'default',
+    command: ['member', 'search'],
     title: 'Search members',
     description: 'Find guild members whose username or nickname starts with the query.',
     profileTypes: BOT_OR_USER,
@@ -85,6 +91,7 @@ export const guildTools = [
   defineTool({
     name: 'discord_list_active_threads',
     toolset: 'default',
+    command: ['thread', 'list-active'],
     title: 'List active threads',
     description: 'List the active (not archived) threads of a guild that the account can see.',
     profileTypes: BOT_OR_USER,

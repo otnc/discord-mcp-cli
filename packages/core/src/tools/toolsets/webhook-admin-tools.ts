@@ -12,6 +12,7 @@ export const webhookAdminTools = [
   defineTool({
     name: 'discord_list_webhooks',
     toolset: 'webhooks-admin',
+    command: ['webhook', 'list'],
     title: 'List webhooks',
     description:
       'List the webhooks of a channel, or of a whole guild when guild_id is given instead. Tokens and URLs are left out.',
@@ -36,6 +37,7 @@ export const webhookAdminTools = [
   defineTool({
     name: 'discord_create_webhook',
     toolset: 'webhooks-admin',
+    command: ['webhook', 'create'],
     title: 'Create a webhook',
     description:
       'Create a webhook in a channel. The result includes its URL, which lets anyone post to the channel; use it for a webhook profile and do not share it.',
@@ -53,6 +55,7 @@ export const webhookAdminTools = [
   defineTool({
     name: 'discord_delete_webhook',
     toolset: 'webhooks-admin',
+    command: ['webhook', 'delete'],
     title: 'Delete a webhook',
     description: 'Delete a webhook. Anything using its URL stops working.',
     profileTypes: BOT_OR_USER,

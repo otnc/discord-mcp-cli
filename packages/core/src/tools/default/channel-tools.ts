@@ -9,6 +9,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_get_channel',
     toolset: 'default',
+    command: ['channel', 'get'],
     title: 'Get a channel',
     description: 'Get a channel or thread by ID.',
     profileTypes: BOT_OR_USER,
@@ -20,6 +21,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_create_thread',
     toolset: 'default',
+    command: ['thread', 'create'],
     title: 'Create a thread',
     description:
       'Start a thread: from a message when message_id is given, as a forum or media post when content is given, otherwise as an empty public or private thread in a text channel.',
@@ -64,6 +66,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_list_archived_threads',
     toolset: 'default',
+    command: ['thread', 'list-archived'],
     title: 'List archived threads',
     description:
       'List archived threads of a channel, newest archived first. Private ones need the Manage Threads permission.',
@@ -92,6 +95,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_join_thread',
     toolset: 'default',
+    command: ['thread', 'join'],
     title: 'Join a thread',
     description: 'Add the account to a thread, so it receives the thread messages.',
     profileTypes: BOT_OR_USER,
@@ -103,6 +107,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_get_pins',
     toolset: 'default',
+    command: ['pin', 'list'],
     title: 'Get pinned messages',
     description:
       'Get the pinned messages of a channel, most recently pinned first, with has_more for paging.',
@@ -123,6 +128,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_pin_message',
     toolset: 'default',
+    command: ['pin', 'add'],
     title: 'Pin a message',
     description: 'Pin a message in its channel. Needs the Pin Messages permission.',
     profileTypes: BOT_OR_USER,
@@ -139,6 +145,7 @@ export const channelTools = [
   defineTool({
     name: 'discord_unpin_message',
     toolset: 'default',
+    command: ['pin', 'remove'],
     title: 'Unpin a message',
     description: 'Unpin a message. Needs the Pin Messages permission.',
     profileTypes: BOT_OR_USER,

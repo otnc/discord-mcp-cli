@@ -8,14 +8,15 @@ description: Operate Discord through the discord-mcp MCP server or the discord-c
 Two tools share one core and one config file:
 
 - `discord-mcp`, an MCP server. Its tools are named `discord_*`.
-- `discord-cli`, a command line tool. Its main command is `discord-cli rest METHOD PATH`.
+- `discord-cli`, a command line tool. Every MCP tool is also a command named by a noun and a verb, such as `discord-cli message send` for `discord_send_message`, and `discord-cli rest METHOD PATH` sends any request.
 
 This skill covers how to choose between them and use them safely. Run `discord-cli --help` or list the MCP tools for the exact arguments. Do not rely on memory of either.
 
 ## Choose the tool
 
 - Use the MCP tools for interactive work: reading a conversation, replying, or looking up members.
-- Use `discord-cli rest` in scripts and for one-off requests no MCP tool covers. It prints the response as JSON.
+- Use `discord-cli` in scripts. Pass `--json` to a tool command to get the full result as JSON; without it, the output is a short summary for people.
+- Use `discord-cli rest` for one-off requests no tool covers. It prints the response as JSON.
 - Use `discord_rest` only when it is exposed (`DISCORD_MCP_ENABLE_REST=1`) and no curated tool fits.
 
 ## Profiles
@@ -38,7 +39,7 @@ The server only exposes tools that work with its default profile type. If a tool
 - Tools marked destructive delete or ban, such as `discord_delete_message`, `discord_ban_member` and `discord_delete_channel`. Confirm the target with the user first, and pass `reason` so it shows in the guild audit log.
 - An error saying a guild or channel is outside the allowlist comes from `allowedGuilds` or `allowedChannels` in the config, or the server's `DISCORD_MCP_ALLOWED_GUILDS` or `DISCORD_MCP_ALLOWED_CHANNELS`. `discord-cli rest` obeys the config lists too. It is the operator's decision, so do not work around it with `discord_rest`.
 - `DISCORD_MCP_READ_ONLY=1` hides every tool that changes something. If write tools are missing, read-only mode may be on.
-- `discord-cli rest DELETE` asks for confirmation. Pass `--yes` only when the user asked for the deletion.
+- `discord-cli rest DELETE` and destructive tool commands such as `discord-cli message delete` ask for confirmation. Pass `--yes` only when the user asked for the deletion.
 
 ## Recipes
 

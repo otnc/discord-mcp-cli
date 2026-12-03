@@ -9,6 +9,7 @@ export const webhookTools = [
   defineTool({
     name: 'discord_get_webhook',
     toolset: 'default',
+    command: ['webhook', 'get'],
     title: 'Get the webhook',
     description: 'Get the webhook of the profile: its name, channel and guild.',
     profileTypes: ['webhook'],
@@ -20,6 +21,7 @@ export const webhookTools = [
   defineTool({
     name: 'discord_execute_webhook',
     toolset: 'default',
+    command: ['webhook', 'execute'],
     title: 'Send a message through the webhook',
     description:
       'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds go with the last.',
@@ -45,6 +47,7 @@ export const webhookTools = [
   defineTool({
     name: 'discord_get_webhook_message',
     toolset: 'default',
+    command: ['webhook', 'get-message'],
     title: 'Get a webhook message',
     description: 'Get a message that the webhook sent.',
     profileTypes: ['webhook'],
@@ -57,6 +60,7 @@ export const webhookTools = [
   defineTool({
     name: 'discord_edit_webhook_message',
     toolset: 'default',
+    command: ['webhook', 'edit-message'],
     title: 'Edit a webhook message',
     description: 'Edit a message that the webhook sent. Fields left out stay as they are.',
     profileTypes: ['webhook'],
@@ -69,6 +73,7 @@ export const webhookTools = [
   defineTool({
     name: 'discord_delete_webhook_message',
     toolset: 'default',
+    command: ['webhook', 'delete-message'],
     title: 'Delete a webhook message',
     description: 'Delete a message that the webhook sent.',
     profileTypes: ['webhook'],

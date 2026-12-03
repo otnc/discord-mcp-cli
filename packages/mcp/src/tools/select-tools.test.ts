@@ -1,20 +1,18 @@
-import { type DiscordTool, defineTool } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
+import type { McpTool } from './mcp-tool'
 import { selectTools } from './select-tools'
 
-const tool = (name: string, overrides: Partial<DiscordTool> = {}) =>
-  defineTool({
-    name,
-    toolset: 'default',
-    title: name,
-    description: name,
-    profileTypes: ['bot', 'user'],
-    access: 'read',
-    routes: [],
-    input: {},
-    run: async () => undefined,
-    ...overrides,
-  })
+const tool = (name: string, overrides: Partial<McpTool> = {}): McpTool => ({
+  name,
+  toolset: 'default',
+  title: name,
+  description: name,
+  profileTypes: ['bot', 'user'],
+  access: 'read',
+  input: {},
+  run: async () => undefined,
+  ...overrides,
+})
 
 const tools = [
   tool('read'),
@@ -23,8 +21,7 @@ const tools = [
   tool('webhook', { profileTypes: ['webhook'], access: 'write' }),
 ]
 const rest = tool('rest', { profileTypes: ['bot', 'user', 'webhook'], access: 'destructive' })
-const names = (selected: readonly DiscordTool[]) =>
-  selected.map((selectedTool) => selectedTool.name)
+const names = (selected: readonly McpTool[]) => selected.map((selectedTool) => selectedTool.name)
 const base = { toolsets: ['default'] as const, readOnly: false, enableRest: false }
 
 describe('selectTools', () => {

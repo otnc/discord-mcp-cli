@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { createTargetGuard } from '@djsk/discord-mcp-cli-core'
 import type { ArgsDef } from 'citty'
-import { confirm } from '../confirm'
+import { confirmOrRequireYes } from '../confirm'
 import { connect, loadCliConfig } from '../connect'
 import { connectionArgs } from '../connection-args'
 import { defineCliCommand } from '../define-cli-command'
@@ -57,13 +57,6 @@ const readJsonBody = async (text: string) => {
   }
 }
 
-const confirmDelete = async (path: string) => {
-  if (!process.stdin.isTTY || !process.stderr.isTTY) {
-    throw new Error('DELETE needs --yes when discord-cli is not run interactively')
-  }
-  if (!(await confirm(`Send DELETE ${path}?`))) throw new Error('Cancelled')
-}
-
 export const restCommand = defineCliCommand({
   meta: {
     name: 'rest',
@@ -83,7 +76,9 @@ export const restCommand = defineCliCommand({
       args.file === undefined
         ? undefined
         : [{ name: basename(args.file), data: new Blob([await readFile(args.file)]) }]
-    if (method === 'DELETE' && !args.yes) await confirmDelete(args.path)
+    if (method === 'DELETE' && !args.yes) {
+      await confirmOrRequireYes('DELETE', `Send DELETE ${args.path}?`)
+    }
 
     const { config } = await loadCliConfig(args)
     const { rest, profileType } = await connect(args, config)

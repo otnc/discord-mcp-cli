@@ -9,6 +9,7 @@ export const eventTools = [
   defineTool({
     name: 'discord_list_events',
     toolset: 'events',
+    command: ['event', 'list'],
     title: 'List scheduled events',
     description: 'List the scheduled events of a guild with their interested user counts.',
     profileTypes: BOT_OR_USER,
@@ -23,6 +24,7 @@ export const eventTools = [
   defineTool({
     name: 'discord_create_event',
     toolset: 'events',
+    command: ['event', 'create'],
     title: 'Create a scheduled event',
     description:
       'Schedule a guild event in a stage or voice channel (give channel_id), or somewhere else (give location and end_time).',
@@ -63,6 +65,7 @@ export const eventTools = [
   defineTool({
     name: 'discord_delete_event',
     toolset: 'events',
+    command: ['event', 'delete'],
     title: 'Delete a scheduled event',
     description: 'Cancel and delete a scheduled event.',
     profileTypes: BOT_OR_USER,

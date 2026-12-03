@@ -28,6 +28,14 @@ describe('allTools', () => {
     }
   })
 
+  it('gives every tool its own CLI command in lowercase words', () => {
+    const commands = allTools.map((tool) => tool.command.join(' '))
+    expect(new Set(commands).size).toBe(commands.length)
+    for (const word of allTools.flatMap((tool) => tool.command)) {
+      expect(word).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
+    }
+  })
+
   it('times a member out until the given minutes from now, and lifts it with 0', async () => {
     vi.useFakeTimers({ now: Date.parse('2026-01-01T00:00:00Z') })
     const { call } = await runTool('discord_timeout_member', {

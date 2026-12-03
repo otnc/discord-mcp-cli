@@ -10,3 +10,17 @@ export const confirm = async (question: string) => {
     readline.close()
   }
 }
+
+/**
+ * Asks before a destructive action, and throws unless the answer is yes.
+ * Without a terminal to ask on, it throws a message that asks for `--yes`.
+ *
+ * @example
+ * if (!args.yes) await confirmOrRequireYes('DELETE', `Send DELETE ${path}?`)
+ */
+export const confirmOrRequireYes = async (action: string, question: string) => {
+  if (!process.stdin.isTTY || !process.stderr.isTTY) {
+    throw new Error(`${action} needs --yes when discord-cli is not run interactively`)
+  }
+  if (!(await confirm(question))) throw new Error('Cancelled')
+}

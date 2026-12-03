@@ -13,6 +13,8 @@ export type ApiRoute = `${'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'} /${string
 
 export type DiscordTool<Input extends z.ZodRawShape = z.ZodRawShape> = {
   name: string
+  /** The `discord-cli` subcommand that runs the tool, as a noun and a verb, such as `['message', 'send']`. */
+  command: readonly [noun: string, verb: string]
   toolset: Toolset
   title: string
   description: string

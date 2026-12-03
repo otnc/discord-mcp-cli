@@ -1,0 +1,167 @@
+import type { ArgsDef } from 'citty'
+import { z } from 'zod'
+
+export type ToolField = {
+  /** The input property, such as `channel_id`. */
+  name: string
+  /** The option that sets it, such as `channel-id`. */
+  flag: string
+  /** How the option's text becomes the value: lists are comma-separated, json is parsed. */
+  kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json'
+  options: readonly string[]
+  required: boolean
+  /** Whether `null` is accepted, given as the text `null`. */
+  nullable: boolean
+  description: string | undefined
+}
+
+type JsonSchemaProperty = {
+  type?: string | string[]
+  enum?: unknown[]
+  items?: JsonSchemaProperty
+  anyOf?: JsonSchemaProperty[]
+  description?: string
+}
+
+const JsonSchemaPropertySchema: z.ZodType<JsonSchemaProperty> = z.lazy(() =>
+  z.looseObject({
+    type: z.union([z.string(), z.array(z.string())]).optional(),
+    enum: z.array(z.unknown()).optional(),
+    items: JsonSchemaPropertySchema.optional(),
+    anyOf: z.array(JsonSchemaPropertySchema).optional(),
+    description: z.string().optional(),
+  }),
+)
+
+const ObjectJsonSchemaSchema = z.looseObject({
+  properties: z.record(z.string(), JsonSchemaPropertySchema).default({}),
+  required: z.array(z.string()).default([]),
+})
+
+const isNull = (property: JsonSchemaProperty) => property.type === 'null'
+
+const stringOptions = (property: JsonSchemaProperty) =>
+  property.enum?.every((value) => typeof value === 'string') ? property.enum : undefined
+
+const kindOf = (property: JsonSchemaProperty): ToolField['kind'] => {
+  if (stringOptions(property)) return 'enum'
+  switch (property.type) {
+    case 'boolean':
+      return 'boolean'
+    case 'integer':
+    case 'number':
+      return 'number'
+    case 'string':
+      return 'string'
+    case 'array': {
+      const itemKind = property.items === undefined ? 'json' : kindOf(property.items)
+      return itemKind === 'string' || itemKind === 'enum' || itemKind === 'number' ? 'list' : 'json'
+    }
+    default:
+      return 'json'
+  }
+}
+
+/**
+ * Describes each property of a tool's input as a command line option, from
+ * the input's JSON Schema. Scalars and enums map to plain options, arrays of
+ * scalars to comma-separated lists, and anything else to JSON text.
+ *
+ * @example
+ * describeToolFields({ channel_id: z.string(), limit: z.int().optional() })
+ * // => [{ name: 'channel_id', flag: 'channel-id', kind: 'string', required: true, ... }, ...]
+ */
+export const describeToolFields = (input: z.ZodRawShape) => {
+  const schema = ObjectJsonSchemaSchema.parse(
+    z.toJSONSchema(z.object(input), { io: 'input', unrepresentable: 'any' }),
+  )
+  return Object.entries(schema.properties).map(([name, declared]): ToolField => {
+    const branches = declared.anyOf ?? [declared]
+    const property = branches.find((branch) => !isNull(branch)) ?? declared
+    return {
+      name,
+      flag: name.replaceAll('_', '-'),
+      kind: kindOf(property),
+      options: (stringOptions(property.items ?? property) as string[] | undefined) ?? [],
+      required: schema.required.includes(name),
+      nullable: branches.some(isNull),
+      description: declared.description ?? property.description,
+    }
+  })
+}
+
+const kindHint = ({ kind, options }: ToolField) => {
+  if (kind === 'list') {
+    return options.length > 0 ? ` (comma-separated: ${options.join(', ')})` : ' (comma-separated)'
+  }
+  return kind === 'json' ? ' (JSON)' : ''
+}
+
+/** The citty options for the fields. */
+export const toolFieldArgs = (fields: readonly ToolField[]): ArgsDef =>
+  Object.fromEntries(
+    fields.map((field) => {
+      const description = `${field.description ?? field.name}${kindHint(field)}${field.nullable ? ', or null' : ''}`
+      if (field.kind === 'boolean') {
+        return [field.flag, { type: 'boolean', description }]
+      }
+      if (field.kind === 'enum') {
+        return [
+          field.flag,
+          { type: 'enum', options: [...field.options], required: field.required, description },
+        ]
+      }
+      return [
+        field.flag,
+        { type: 'string', valueHint: field.kind, required: field.required, description },
+      ]
+    }),
+  )
+
+const readValue = (field: ToolField, value: unknown) => {
+  if (field.nullable && value === 'null') return null
+  if (typeof value !== 'string') return value
+  switch (field.kind) {
+    case 'number':
+      return Number(value)
+    case 'list':
+      return value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+    case 'json':
+      try {
+        return JSON.parse(value) as unknown
+      } catch (error) {
+        throw new Error(`--${field.flag} is not valid JSON: ${(error as Error).message}`)
+      }
+    default:
+      return value
+  }
+}
+
+/**
+ * Turns parsed options back into a tool input, then checks it against the
+ * tool's schema. A failure names the options, not the input properties.
+ *
+ * @example
+ * readToolInput(tool.input, fields, { 'channel-id': '123456789012345678' })
+ */
+export const readToolInput = (
+  input: z.ZodRawShape,
+  fields: readonly ToolField[],
+  args: Record<string, unknown>,
+) => {
+  const raw = Object.fromEntries(
+    fields
+      .filter((field) => args[field.flag] !== undefined)
+      .map((field) => [field.name, readValue(field, args[field.flag])]),
+  )
+  const result = z.object(input).safeParse(raw)
+  if (result.success) return result.data
+  const flagOf = (name: PropertyKey | undefined) =>
+    fields.find((field) => field.name === name)?.flag ?? String(name)
+  throw new Error(
+    result.error.issues.map((issue) => `--${flagOf(issue.path[0])}: ${issue.message}`).join('\n'),
+  )
+}

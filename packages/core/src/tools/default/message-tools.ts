@@ -31,6 +31,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_search_messages',
     toolset: 'default',
+    command: ['message', 'search'],
     title: 'Search messages',
     description:
       "Search a guild's messages by text, author, channel, mentions or attachments, newest first unless sorted by relevance. Returns total_results and up to 25 messages per call; page with offset. A bot needs the Message Content intent to search by content.",
@@ -72,6 +73,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_get_messages',
     toolset: 'default',
+    command: ['message', 'list'],
     title: 'Get messages',
     description:
       'Get messages in a channel, newest first: the latest ones, or those before or after a message (up to 500, fetched in pages of 100), or up to 100 around a message. Use at most one of before, after and around. Without the Message Content intent, a bot sees empty content in messages that do not mention it.',
@@ -95,6 +97,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_get_message',
     toolset: 'default',
+    command: ['message', 'get'],
     title: 'Get a message',
     description: 'Get one message by channel and message ID.',
     profileTypes: BOT_OR_USER,
@@ -107,6 +110,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_send_message',
     toolset: 'default',
+    command: ['message', 'send'],
     title: 'Send a message',
     description:
       'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds or both. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first and embeds go with the last.',
@@ -134,6 +138,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_edit_message',
     toolset: 'default',
+    command: ['message', 'edit'],
     title: 'Edit a message',
     description: 'Edit a message the account sent. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
@@ -152,6 +157,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_delete_message',
     toolset: 'default',
+    command: ['message', 'delete'],
     title: 'Delete a message',
     description:
       "Delete a message. Deleting someone else's message needs the Manage Messages permission.",
@@ -169,6 +175,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_add_reaction',
     toolset: 'default',
+    command: ['reaction', 'add'],
     title: 'Add a reaction',
     description: 'React to a message as the account.',
     profileTypes: BOT_OR_USER,
@@ -185,6 +192,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_remove_reaction',
     toolset: 'default',
+    command: ['reaction', 'remove'],
     title: 'Remove a reaction',
     description: "Remove the account's own reaction from a message.",
     profileTypes: BOT_OR_USER,
@@ -201,6 +209,7 @@ export const messageTools = [
   defineTool({
     name: 'discord_get_reactions',
     toolset: 'default',
+    command: ['reaction', 'list'],
     title: 'Get reactions',
     description: 'List the users who reacted to a message with one emoji, up to 100 per call.',
     profileTypes: BOT_OR_USER,

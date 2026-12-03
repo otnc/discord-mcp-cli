@@ -11,6 +11,7 @@ export const inviteTools = [
   defineTool({
     name: 'discord_get_invite',
     toolset: 'invites',
+    command: ['invite', 'get'],
     title: 'Get an invite',
     description: 'Look up an invite: its guild, channel and approximate member counts.',
     profileTypes: BOT_OR_USER,
@@ -23,6 +24,7 @@ export const inviteTools = [
   defineTool({
     name: 'discord_list_invites',
     toolset: 'invites',
+    command: ['invite', 'list'],
     title: 'List invites',
     description:
       'List the invites of a channel, or of a whole guild when guild_id is given instead, with their use counts.',
@@ -48,6 +50,7 @@ export const inviteTools = [
   defineTool({
     name: 'discord_create_invite',
     toolset: 'invites',
+    command: ['invite', 'create'],
     title: 'Create an invite',
     description: 'Create an invite to a channel.',
     profileTypes: BOT_OR_USER,
@@ -75,6 +78,7 @@ export const inviteTools = [
   defineTool({
     name: 'discord_delete_invite',
     toolset: 'invites',
+    command: ['invite', 'delete'],
     title: 'Delete an invite',
     description: 'Revoke an invite.',
     profileTypes: BOT_OR_USER,

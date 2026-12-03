@@ -3,11 +3,17 @@
 > Discord operations from the command line, with bot, user and webhook auth.
 
 > [!WARNING]
-> This package is under early development. Only the `rest`, `doctor` and `mcp print-config` commands exist so far.
+> This package is under early development. Nothing is published to npm yet.
 
 ## Usage
 
 ```sh
+# Run the same operations as the MCP tools, as noun and verb
+discord-cli guild list
+discord-cli message list --channel-id 123 --limit 20
+discord-cli message send --channel-id 123 --content 'hello' --profile bot-main
+discord-cli ban add --help
+
 # Send any REST request; the response is printed as JSON
 DISCORD_BOT_TOKEN=... discord-cli rest GET /users/@me
 discord-cli rest POST /channels/123/messages --body '{"content":"hello"}' --profile bot-main
@@ -21,6 +27,8 @@ discord-cli mcp print-config --client claude-code --profile bot-main --toolsets 
 ```
 
 `mcp print-config` supports `claude-code`, `claude-desktop`, `cursor`, `vscode` and `codex`. It turns the options into the server's environment settings and never prints a token. On Windows every client starts `npx` through `cmd /c`. The `claude-code` command is quoted for PowerShell on Windows and for a POSIX shell elsewhere, or for Git Bash and other shells that set `SHELL`; pass `--shell posix` or `--shell powershell` to choose.
+
+Every MCP tool has a command named by a noun and a verb, such as `message send` for `discord_send_message`; `discord-cli --help` lists them. Tool arguments become options in kebab case (`channel_id` is `--channel-id`). Lists are comma-separated, objects such as `--embeds` are JSON, and `null` clears a nullable value. Results are printed for a person, one line per item, or in full as JSON with `--json`. Commands that delete or ban ask first, or need `--yes` when not run interactively. Each command works with the profile types its tool supports.
 
 `DELETE` asks for confirmation, or needs `--yes` when not run interactively. `--read-only` refuses every method except `GET`.
 

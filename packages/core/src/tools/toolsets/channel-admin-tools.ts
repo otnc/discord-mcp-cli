@@ -37,6 +37,7 @@ export const channelAdminTools = [
   defineTool({
     name: 'discord_create_channel',
     toolset: 'channels-admin',
+    command: ['channel', 'create'],
     title: 'Create a channel',
     description: 'Create a channel or category in a guild. Needs the Manage Channels permission.',
     profileTypes: BOT_OR_USER,
@@ -61,6 +62,7 @@ export const channelAdminTools = [
   defineTool({
     name: 'discord_edit_channel',
     toolset: 'channels-admin',
+    command: ['channel', 'edit'],
     title: 'Edit a channel',
     description: 'Change the name or settings of a channel. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
@@ -78,6 +80,7 @@ export const channelAdminTools = [
   defineTool({
     name: 'discord_delete_channel',
     toolset: 'channels-admin',
+    command: ['channel', 'delete'],
     title: 'Delete a channel',
     description:
       'Delete a guild channel, category or thread, with all its messages. This cannot be undone.',
@@ -91,6 +94,7 @@ export const channelAdminTools = [
   defineTool({
     name: 'discord_set_channel_permissions',
     toolset: 'channels-admin',
+    command: ['channel', 'set-permissions'],
     title: 'Set channel permissions',
     description:
       'Allow or deny permissions for a role or member in one channel, replacing the previous overwrite for them.',

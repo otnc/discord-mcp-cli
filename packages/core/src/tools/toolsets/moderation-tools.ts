@@ -10,6 +10,7 @@ export const moderationTools = [
   defineTool({
     name: 'discord_timeout_member',
     toolset: 'moderation',
+    command: ['member', 'timeout'],
     title: 'Time out a member',
     description:
       'Stop a member from sending messages, reacting and joining voice for some minutes, up to 28 days. 0 lifts a timeout. Needs the Moderate Members permission.',
@@ -34,6 +35,7 @@ export const moderationTools = [
   defineTool({
     name: 'discord_kick_member',
     toolset: 'moderation',
+    command: ['member', 'kick'],
     title: 'Kick a member',
     description: 'Remove a member from a guild. They can rejoin with an invite.',
     profileTypes: BOT_OR_USER,
@@ -46,6 +48,7 @@ export const moderationTools = [
   defineTool({
     name: 'discord_ban_member',
     toolset: 'moderation',
+    command: ['ban', 'add'],
     title: 'Ban a user',
     description:
       'Ban a user from a guild, optionally deleting their recent messages. Works for users who are not members too.',
@@ -72,6 +75,7 @@ export const moderationTools = [
   defineTool({
     name: 'discord_unban_member',
     toolset: 'moderation',
+    command: ['ban', 'remove'],
     title: 'Unban a user',
     description: 'Lift the ban of a user.',
     profileTypes: BOT_OR_USER,
@@ -84,6 +88,7 @@ export const moderationTools = [
   defineTool({
     name: 'discord_list_bans',
     toolset: 'moderation',
+    command: ['ban', 'list'],
     title: 'List bans',
     description: 'List the bans of a guild in user ID order, up to 1000 per call.',
     profileTypes: BOT_OR_USER,
@@ -100,6 +105,7 @@ export const moderationTools = [
   defineTool({
     name: 'discord_bulk_delete_messages',
     toolset: 'moderation',
+    command: ['message', 'bulk-delete'],
     title: 'Delete messages in bulk',
     description:
       'Delete 2 to 100 messages of one channel at once. Messages older than 14 days cannot be bulk deleted. Needs the Manage Messages permission.',

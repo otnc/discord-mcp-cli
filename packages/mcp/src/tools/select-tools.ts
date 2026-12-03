@@ -1,4 +1,5 @@
-import type { DiscordTool, ProfileType, Toolset } from '@djsk/discord-mcp-cli-core'
+import type { ProfileType, Toolset } from '@djsk/discord-mcp-cli-core'
+import type { McpTool } from './mcp-tool'
 
 export type ToolSelection = {
   toolsets: readonly Toolset[]
@@ -14,8 +15,8 @@ export type ToolSelection = {
  * over that too.
  */
 export const selectTools = (
-  tools: readonly DiscordTool[],
-  restTool: DiscordTool,
+  tools: readonly McpTool[],
+  restTool: McpTool,
   { toolsets, readOnly, enableRest, profileType }: ToolSelection,
 ) =>
   [

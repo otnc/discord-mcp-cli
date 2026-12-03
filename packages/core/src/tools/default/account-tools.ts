@@ -6,6 +6,7 @@ export const accountTools = [
   defineTool({
     name: 'discord_get_current_user',
     toolset: 'default',
+    command: ['user', 'me'],
     title: 'Get the current user',
     description: 'Get the bot or user account that the profile is signed in as.',
     profileTypes: BOT_OR_USER,
@@ -17,6 +18,7 @@ export const accountTools = [
   defineTool({
     name: 'discord_get_user',
     toolset: 'default',
+    command: ['user', 'get'],
     title: 'Get a user',
     description: 'Get the public profile of any user by ID.',
     profileTypes: BOT_OR_USER,
@@ -28,6 +30,7 @@ export const accountTools = [
   defineTool({
     name: 'discord_list_guilds',
     toolset: 'default',
+    command: ['guild', 'list'],
     title: 'List guilds',
     description: 'List the guilds (servers) the account is a member of, up to 200 per call.',
     profileTypes: BOT_OR_USER,
@@ -43,6 +46,7 @@ export const accountTools = [
   defineTool({
     name: 'discord_open_dm',
     toolset: 'default',
+    command: ['dm', 'open'],
     title: 'Open a DM channel',
     description:
       'Get or create the DM channel with a user, to send messages to it with discord_send_message. A bot can only DM users who share a guild with it.',

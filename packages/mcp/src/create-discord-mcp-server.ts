@@ -1,11 +1,12 @@
-import type { AuditLog, createTargetGuard, DiscordTool } from '@djsk/discord-mcp-cli-core'
+import type { AuditLog, createTargetGuard } from '@djsk/discord-mcp-cli-core'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { createProfileClients } from './create-profile-clients'
+import type { McpTool } from './tools/mcp-tool'
 
 export type DiscordMcpServerOptions = {
   version: string
-  tools: readonly DiscordTool[]
+  tools: readonly McpTool[]
   clients: ReturnType<typeof createProfileClients>
   guard: Pick<ReturnType<typeof createTargetGuard>, 'check'>
   /** Records every call of a write or destructive tool, refused ones included. */
