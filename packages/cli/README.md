@@ -20,7 +20,7 @@ discord-cli doctor
 discord-cli mcp print-config --client claude-code --profile bot-main --toolsets default,moderation
 ```
 
-`mcp print-config` supports `claude-code`, `claude-desktop`, `cursor`, `vscode` and `codex`. It turns the options into the server's environment settings and never prints a token.
+`mcp print-config` supports `claude-code`, `claude-desktop`, `cursor`, `vscode` and `codex`. It turns the options into the server's environment settings and never prints a token. On Windows every client starts `npx` through `cmd /c`. The `claude-code` command is quoted for PowerShell on Windows and for a POSIX shell elsewhere, or for Git Bash and other shells that set `SHELL`; pass `--shell posix` or `--shell powershell` to choose.
 
 `DELETE` asks for confirmation, or needs `--yes` when not run interactively. `--read-only` refuses every method except `GET`.
 

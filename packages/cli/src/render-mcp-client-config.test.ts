@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { renderMcpClientConfig } from './render-mcp-client-config'
+import { defaultShell, renderMcpClientConfig } from './render-mcp-client-config'
 
-const linux = { platform: 'linux' } as const
+const linux = { platform: 'linux', shell: 'posix' } as const
+const windows = { platform: 'win32', shell: 'powershell' } as const
 const env = { DISCORD_PROFILE: 'bot-main', DISCORD_TOOLSETS: 'default,moderation' }
+const windowsLaunch = { command: 'cmd', args: ['/c', 'npx', '-y', '@djsk/discord-mcp'] }
+
+describe('defaultShell', () => {
+  it.each([
+    ['win32', {}, 'powershell'],
+    ['win32', { SHELL: '/usr/bin/bash' }, 'posix'],
+    ['linux', {}, 'posix'],
+    ['darwin', { SHELL: '/bin/zsh' }, 'posix'],
+  ] as const)('picks for %s with %j: %s', (platform, env, shell) => {
+    expect(defaultShell(platform, env)).toBe(shell)
+  })
+})
 
 describe('renderMcpClientConfig', () => {
   it('gives Claude Code a claude mcp add command', () => {
@@ -11,24 +24,39 @@ describe('renderMcpClientConfig', () => {
     )
   })
 
-  it('wraps npx in cmd /c on native Windows', () => {
-    expect(renderMcpClientConfig('claude-code', {}, { platform: 'win32' })).toBe(
-      'claude mcp add discord -- cmd /c npx -y @djsk/discord-mcp\n',
-    )
-  })
-
-  it('quotes a value the shell would split', () => {
+  it('quotes a value a POSIX shell would split', () => {
     expect(
       renderMcpClientConfig(
         'claude-code',
-        {
-          DISCORD_MCP_CLI_CONFIG: "/home/me/my config's.jsonc",
-        },
+        { DISCORD_MCP_CLI_CONFIG: "/home/me/my config's.jsonc" },
         linux,
       ),
     ).toBe(
       String.raw`claude mcp add discord --env 'DISCORD_MCP_CLI_CONFIG=/home/me/my config'\''s.jsonc' -- npx -y @djsk/discord-mcp` +
         '\n',
+    )
+  })
+
+  it('quotes for PowerShell what it would expand or splat', () => {
+    expect(renderMcpClientConfig('claude-code', env, windows)).toBe(
+      "claude mcp add discord --env DISCORD_PROFILE=bot-main --env DISCORD_TOOLSETS=default,moderation -- cmd /c npx -y '@djsk/discord-mcp'\n",
+    )
+  })
+
+  it('doubles quotes, typographic ones included, inside a PowerShell string', () => {
+    const output = renderMcpClientConfig(
+      'claude-code',
+      { DISCORD_MCP_CLI_CONFIG: String.raw`C:\Users\me\it's ‘x’ $HOME.jsonc` },
+      windows,
+    )
+    expect(output).toContain(
+      String.raw`--env 'DISCORD_MCP_CLI_CONFIG=C:\Users\me\it''s ‘‘x’’ $HOME.jsonc'`,
+    )
+  })
+
+  it('starts npx through cmd /c on Windows, whatever the shell', () => {
+    expect(renderMcpClientConfig('claude-code', {}, { platform: 'win32', shell: 'posix' })).toBe(
+      'claude mcp add discord -- cmd /c npx -y @djsk/discord-mcp\n',
     )
   })
 
@@ -46,6 +74,15 @@ describe('renderMcpClientConfig', () => {
     })
   })
 
+  it.each([
+    ['claude-desktop', 'mcpServers'],
+    ['cursor', 'mcpServers'],
+    ['vscode', 'servers'],
+  ] as const)('starts npx through cmd /c for %s on Windows', (client, serversKey) => {
+    const config = JSON.parse(renderMcpClientConfig(client, {}, windows))
+    expect(config[serversKey].discord).toMatchObject(windowsLaunch)
+  })
+
   it('gives Codex a TOML table', () => {
     expect(renderMcpClientConfig('codex', env, linux)).toBe(
       [
@@ -58,6 +95,12 @@ describe('renderMcpClientConfig', () => {
         'DISCORD_TOOLSETS = "default,moderation"',
         '',
       ].join('\n'),
+    )
+  })
+
+  it('starts npx through cmd /c for Codex on Windows', () => {
+    expect(renderMcpClientConfig('codex', {}, windows)).toBe(
+      '[mcp_servers.discord]\ncommand = "cmd"\nargs = ["/c", "npx", "-y", "@djsk/discord-mcp"]\n',
     )
   })
 
