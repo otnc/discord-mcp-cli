@@ -59,6 +59,7 @@ const printConfigArgs = {
     valueHint: 'path',
     description: 'File that records write tool calls',
   },
+  'audit-reads': { type: 'boolean', description: 'Record read tool calls in the audit log too' },
   'accept-user-token-risk': {
     type: 'boolean',
     description:
@@ -85,6 +86,7 @@ const printConfigCommand = defineCliCommand({
       DISCORD_MCP_ALLOWED_CHANNELS: args['allowed-channels'],
       DISCORD_MCP_AUDIT_LOG:
         args['audit-log'] === undefined ? undefined : resolve(args['audit-log']),
+      DISCORD_MCP_AUDIT_READS: args['audit-reads'] ? '1' : undefined,
       DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: args['accept-user-token-risk'] ? '1' : undefined,
     }
     const env = Object.fromEntries(

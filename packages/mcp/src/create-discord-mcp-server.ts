@@ -11,6 +11,8 @@ export type DiscordMcpServerOptions = {
   guard: Pick<ReturnType<typeof createTargetGuard>, 'check'>
   /** Records every call of a write or destructive tool, refused ones included. */
   audit?: AuditLog
+  /** Records read tool calls in `audit` too. */
+  auditReads?: boolean
 }
 
 const formatResult = (result: unknown) =>
@@ -28,6 +30,7 @@ export const createDiscordMcpServer = ({
   clients,
   guard,
   audit,
+  auditReads = false,
 }: DiscordMcpServerOptions) => {
   const server = new McpServer({ name: 'discord-mcp', version })
   for (const tool of tools) {
@@ -62,7 +65,7 @@ export const createDiscordMcpServer = ({
           if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
           return tool.run(client.rest, input)
         }
-        if (!audit || tool.access === 'read') {
+        if (!audit || (tool.access === 'read' && !auditReads)) {
           return { content: [{ type: 'text', text: formatResult(await run()) }] }
         }
         const entry = {

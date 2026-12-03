@@ -55,6 +55,7 @@ Set these in the `env` of the MCP client config.
 | `DISCORD_MCP_ALLOWED_GUILDS` | Comma-separated guild IDs that tools may act on. Overrides `allowedGuilds` in the config. |
 | `DISCORD_MCP_ALLOWED_CHANNELS` | Comma-separated channel IDs that tools may act on. A channel also allows its threads, and a category allows its channels. Overrides `allowedChannels` in the config. |
 | `DISCORD_MCP_AUDIT_LOG` | Path of a JSON Lines file that records every call of a write or destructive tool. |
+| `DISCORD_MCP_AUDIT_READS` | `1` records the calls of read tools in the audit log too. |
 | `DISCORD_MCP_HTTP_TOKEN` | Bearer token for `--http`, at least 32 characters. Required in HTTP mode. |
 | `DISCORD_MCP_ALLOWED_HOSTS` | Comma-separated hostnames the HTTP server accepts in the `Host` header, without ports. `--allowed-hosts` overrides it. |
 | `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK` | `1` allows user profiles, like `acceptUserTokenRisk` in the config. |
@@ -63,7 +64,7 @@ Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops 
 
 The allowlists can also be set as `"allowedGuilds"` and `"allowedChannels"` arrays in the config file, which `discord-cli rest` reads too; each variable that is set replaces the matching config list. With an allowlist set, a bot or user call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only a guild allowlist, DM channels are refused. With a channel allowlist, `discord_search_messages` needs `channel_ids` within the list. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
 
-The audit log gets one line per write or destructive call, refused calls included: the time, tool, profile name and type, arguments, and whether it succeeded, with the error message if not. Arguments can include message content, so a new file is created readable by its owner only. Tokens are never written. If the file cannot be written, the server reports it on stderr and the call still returns its result.
+The audit log gets one line per write or destructive call, refused calls included, and per read call with `DISCORD_MCP_AUDIT_READS=1`: the time, tool, profile name and type, arguments, and whether it succeeded, with the error message if not. Arguments can include message content, so a new file is created readable by its owner only. Tokens are never written. If the file cannot be written, the server reports it on stderr and the call still returns its result.
 
 ## Tools
 

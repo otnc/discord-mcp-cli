@@ -14,6 +14,7 @@ const connect = async (
   tools: readonly DiscordTool[] = defaultTools,
   check: (...args: unknown[]) => Promise<void> = async () => undefined,
   audit?: { record: (entry: Record<string, unknown>) => Promise<void> },
+  auditReads = false,
 ) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
@@ -27,6 +28,7 @@ const connect = async (
     clients: { get },
     guard: { check: vi.fn(check) },
     audit,
+    auditReads,
   })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
@@ -150,6 +152,22 @@ describe('createDiscordMcpServer', () => {
         input: { channel_id: CHANNEL, message_id: CHANNEL },
         outcome: 'error',
         error: 'Channel 1 is outside the allowed guilds and channels.',
+      },
+    ])
+  })
+
+  it('records read calls too when asked to', async () => {
+    const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+    const { client } = await connect('bot', defaultTools, undefined, { record }, true)
+    await client.callTool({ name: 'discord_get_channel', arguments: { channel_id: CHANNEL } })
+    expect(record.mock.calls.map(([entry]) => entry)).toEqual([
+      {
+        tool: 'discord_get_channel',
+        profile: 'main',
+        profileType: 'bot',
+        access: 'read',
+        input: { channel_id: CHANNEL },
+        outcome: 'ok',
       },
     ])
   })

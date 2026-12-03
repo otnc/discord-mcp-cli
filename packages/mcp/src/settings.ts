@@ -59,6 +59,8 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
   /** JSON Lines file that records every write or destructive tool call. */
   DISCORD_MCP_AUDIT_LOG: z.string().min(1).optional(),
+  /** Records read tool calls in the audit log too. */
+  DISCORD_MCP_AUDIT_READS: flagSchema,
   /** Bearer token that HTTP clients must send; required with `--http`. */
   DISCORD_MCP_HTTP_TOKEN: z
     .string()

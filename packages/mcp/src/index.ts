@@ -81,7 +81,14 @@ try {
         .catch((error: Error) => log(`Could not write the audit log: ${error.message}`)),
   }
   const createServer = () =>
-    createDiscordMcpServer({ version: packageJson.version, tools, clients, guard, audit })
+    createDiscordMcpServer({
+      version: packageJson.version,
+      tools,
+      clients,
+      guard,
+      audit,
+      auditReads: settings.DISCORD_MCP_AUDIT_READS,
+    })
 
   if (launch.http && bearerToken !== undefined) {
     const allowedHosts = launch.allowedHosts ?? settings.DISCORD_MCP_ALLOWED_HOSTS

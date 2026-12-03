@@ -7,6 +7,7 @@ describe('SettingsSchema', () => {
       DISCORD_TOOLSETS: ['default'],
       DISCORD_MCP_READ_ONLY: false,
       DISCORD_MCP_ENABLE_REST: false,
+      DISCORD_MCP_AUDIT_READS: false,
       DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: false,
     })
   })
