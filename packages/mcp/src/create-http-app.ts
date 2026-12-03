@@ -12,6 +12,8 @@ export type HttpAppOptions = {
   bearerToken: string
   /** Interface the server binds to; a loopback host turns on Host and Origin checks. */
   host: string
+  /** Hostnames the Host header may name, on any port; given, they replace the loopback check. */
+  allowedHosts?: readonly string[]
 }
 
 /**
@@ -23,8 +25,13 @@ export type HttpAppOptions = {
  * const app = createHttpApp({ createServer, bearerToken: process.env.TOKEN, host: '127.0.0.1' })
  * serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 3000 })
  */
-export const createHttpApp = ({ createServer, bearerToken, host }: HttpAppOptions) => {
-  const app = createMcpHonoApp({ host })
+export const createHttpApp = ({
+  createServer,
+  bearerToken,
+  host,
+  allowedHosts,
+}: HttpAppOptions) => {
+  const app = createMcpHonoApp({ host, allowedHosts: allowedHosts && [...allowedHosts] })
   app.get('/health', (c) => c.json({ ok: true }))
   app.use('/mcp', bearerAuth({ token: bearerToken }))
   app.all('/mcp', async (c) => {

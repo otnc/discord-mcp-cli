@@ -84,10 +84,16 @@ try {
     createDiscordMcpServer({ version: packageJson.version, tools, clients, guard, audit })
 
   if (launch.http && bearerToken !== undefined) {
+    const allowedHosts = launch.allowedHosts ?? settings.DISCORD_MCP_ALLOWED_HOSTS
     if (!launch.loopback) {
       log(`Serving on ${launch.host}, which other machines can reach. Put TLS in front of it.`)
+      if (allowedHosts === undefined) {
+        log(
+          'Any Host header is accepted. Set --allowed-hosts or DISCORD_MCP_ALLOWED_HOSTS to the names clients use.',
+        )
+      }
     }
-    const app = createHttpApp({ createServer, bearerToken, host: launch.host })
+    const app = createHttpApp({ createServer, bearerToken, host: launch.host, allowedHosts })
     serve({ fetch: app.fetch, hostname: launch.host, port: launch.port }, ({ port }) =>
       log(
         `Serving MCP at http://${launch.host.includes(':') ? `[${launch.host}]` : launch.host}:${port}/mcp`,

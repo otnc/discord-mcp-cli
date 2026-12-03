@@ -21,11 +21,11 @@ const createServer = () => {
 const app = createHttpApp({ createServer, bearerToken: TOKEN, host: '127.0.0.1' })
 
 /** Sends a request to the app the way Node's HTTP server would, with a Host header. */
-const send = async (url: string | URL, init: RequestInit = {}) => {
+const send = async (url: string | URL, init: RequestInit = {}, to = app) => {
   const target = new URL(url)
   const headers = new Headers(init.headers)
   headers.set('host', target.host)
-  return app.request(target.href, { ...init, headers })
+  return to.request(target.href, { ...init, headers })
 }
 
 const connect = async (token: string) => {
@@ -73,5 +73,16 @@ describe('createHttpApp', () => {
       body: '{}',
     })
     expect(response.status).toBe(403)
+  })
+
+  it('accepts only the allowed hosts, on any port, when they are given', async () => {
+    const exposed = createHttpApp({
+      createServer,
+      bearerToken: TOKEN,
+      host: '0.0.0.0',
+      allowedHosts: ['mcp.example.com'],
+    })
+    expect((await send('http://mcp.example.com:8443/health', {}, exposed)).status).toBe(200)
+    expect((await send('http://other.example/health', {}, exposed)).status).toBe(403)
   })
 })

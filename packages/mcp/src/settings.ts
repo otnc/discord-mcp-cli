@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { HostListSchema } from './host-list-schema'
 
 export const TOOLSETS = [
   'default',
@@ -63,6 +64,8 @@ export const SettingsSchema = z.object({
     .string()
     .min(32, 'Use a random token of at least 32 characters')
     .optional(),
+  /** Hostnames the HTTP server accepts in the Host header; `--allowed-hosts` overrides it. */
+  DISCORD_MCP_ALLOWED_HOSTS: HostListSchema.optional(),
   /** Allows user profiles, on top of `acceptUserTokenRisk` in the config. */
   DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: flagSchema,
 })

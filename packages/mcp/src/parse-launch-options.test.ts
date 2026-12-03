@@ -20,6 +20,19 @@ describe('parseLaunchOptions', () => {
     })
   })
 
+  it('reads --allowed-hosts as a list of hostnames', () => {
+    expect(parseLaunchOptions(['--allowed-hosts', 'mcp.example.com,[::1]']).allowedHosts).toEqual([
+      'mcp.example.com',
+      '[::1]',
+    ])
+  })
+
+  it('refuses an allowed host with a port', () => {
+    expect(() => parseLaunchOptions(['--allowed-hosts', 'mcp.example.com:443'])).toThrow(
+      /allowed-hosts/,
+    )
+  })
+
   it.each([['0'], ['65536'], ['http']])('refuses the port %s', (port) => {
     expect(() => parseLaunchOptions(['--port', port])).toThrow(/^Invalid options:/)
   })
