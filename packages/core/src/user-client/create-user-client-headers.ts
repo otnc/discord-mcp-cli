@@ -19,7 +19,8 @@ export type UserClientHeadersOptions = {
  * in Chrome on Windows: a Chrome `User-Agent`, the base64 JSON
  * `X-Super-Properties`, `X-Discord-Locale` and `X-Discord-Timezone`. The super
  * properties carry the fields the web client sends when opened directly,
- * which is why the referrer fields are empty.
+ * which is why the referrer fields are empty. They come back as an object
+ * too, because the Gateway Identify sends them as its `properties`.
  *
  * @example
  * createUserClientHeaders({
@@ -28,7 +29,7 @@ export type UserClientHeadersOptions = {
  *   launchIds: { clientLaunchId: randomUUID(), launchSignature: randomUUID(), clientHeartbeatSessionId: randomUUID() },
  *   timeZone: 'Asia/Tokyo',
  * })
- * // => { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; ...) Chrome/159.0.0.0 ...', ... }
+ * // => { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; ...) Chrome/159.0.0.0 ...', ... }, superProperties: { os: 'Windows', ... } }
  */
 export const createUserClientHeaders = ({
   chromeMajorVersion,
@@ -59,10 +60,11 @@ export const createUserClientHeaders = ({
     launch_signature: launchIds.launchSignature,
     client_heartbeat_session_id: launchIds.clientHeartbeatSessionId,
   }
-  return {
+  const headers = {
     'User-Agent': userAgent,
     'X-Super-Properties': Buffer.from(JSON.stringify(superProperties)).toString('base64'),
     'X-Discord-Locale': 'en-US',
     'X-Discord-Timezone': timeZone,
   }
+  return { headers, superProperties }
 }

@@ -13,7 +13,10 @@ const base = { chromeMajorVersion: 159, launchIds, timeZone: 'Asia/Tokyo' }
 
 describe('createUserClientHeaders', () => {
   it('describes a directly opened web client in Chrome on Windows', () => {
-    const headers = createUserClientHeaders({ ...base, clientBuildNumber: 684718 })
+    const { headers, superProperties } = createUserClientHeaders({
+      ...base,
+      clientBuildNumber: 684718,
+    })
     expect(headers['User-Agent']).toBe(
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
     )
@@ -37,12 +40,13 @@ describe('createUserClientHeaders', () => {
       launch_signature: launchIds.launchSignature,
       client_heartbeat_session_id: launchIds.clientHeartbeatSessionId,
     })
+    expect(superProperties).toEqual(decodeSuperProperties(headers))
     expect(headers['X-Discord-Locale']).toBe('en-US')
     expect(headers['X-Discord-Timezone']).toBe('Asia/Tokyo')
   })
 
   it('leaves the build number out when it is unknown', () => {
-    const headers = createUserClientHeaders({ ...base, clientBuildNumber: undefined })
+    const { headers } = createUserClientHeaders({ ...base, clientBuildNumber: undefined })
     expect(decodeSuperProperties(headers)).not.toHaveProperty('client_build_number')
   })
 })

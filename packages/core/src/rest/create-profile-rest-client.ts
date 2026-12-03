@@ -19,7 +19,8 @@ export type ProfileRestClientOptions = Omit<RestClientOptions, 'baseUrl' | 'head
  *   `/api/webhooks/{id}/{token}`, so `''` executes the webhook
  *
  * `warnings` lists lookups that failed for a user profile; the client still
- * works, with fallback values.
+ * works, with fallback values. `superProperties` is the web client identity a
+ * user profile's headers carry, for the Gateway Identify to send the same.
  *
  * @example
  * const { rest, warnings } = await createProfileRestClient(profile, { clientVersion: '1.0.0' })
@@ -37,10 +38,10 @@ export const createProfileRestClient = async (
         baseUrl: restBaseUrl(profile.apiVersion),
         headers: { Authorization: `Bot ${profile.token.reveal()}`, 'User-Agent': botUserAgent },
       })
-      return { rest, warnings: [] }
+      return { rest, warnings: [], superProperties: undefined }
     }
     case 'user': {
-      const { headers, warnings } = await resolveUserClientHeaders(
+      const { headers, superProperties, warnings } = await resolveUserClientHeaders(
         options.fetch ?? globalThis.fetch,
       )
       const rest = createRestClient({
@@ -48,7 +49,7 @@ export const createProfileRestClient = async (
         baseUrl: restBaseUrl(profile.apiVersion),
         headers: { ...headers, Authorization: profile.token.reveal() },
       })
-      return { rest, warnings }
+      return { rest, warnings, superProperties }
     }
     case 'webhook': {
       const rest = createRestClient({
@@ -56,7 +57,7 @@ export const createProfileRestClient = async (
         baseUrl: `https://discord.com/api/webhooks/${profile.id}/${profile.token.reveal()}`,
         headers: { 'User-Agent': botUserAgent },
       })
-      return { rest, warnings: [] }
+      return { rest, warnings: [], superProperties: undefined }
     }
   }
 }

@@ -7,12 +7,12 @@ const FALLBACK_CHROME_MAJOR_VERSION = 159
 
 /**
  * Looks up the current client build number and Chrome version in parallel and
- * builds the user client headers from them. A failed lookup does not reject:
+ * builds the user client headers and super properties from them. A failed lookup does not reject:
  * the build number is left out, or the Chrome version falls back to a fixed
  * one, and the reason is listed in `warnings` for the caller to report.
  *
  * @example
- * const { headers, warnings } = await resolveUserClientHeaders(fetch)
+ * const { headers, superProperties, warnings } = await resolveUserClientHeaders(fetch)
  * for (const warning of warnings) console.error(warning)
  */
 export const resolveUserClientHeaders = async (fetch: typeof globalThis.fetch) => {
@@ -28,7 +28,7 @@ export const resolveUserClientHeaders = async (fetch: typeof globalThis.fetch) =
       ? [`Using Chrome ${FALLBACK_CHROME_MAJOR_VERSION} in the user agent: ${chromeVersion.reason}`]
       : []),
   ]
-  const headers = createUserClientHeaders({
+  const { headers, superProperties } = createUserClientHeaders({
     clientBuildNumber: buildNumber.status === 'fulfilled' ? buildNumber.value : undefined,
     chromeMajorVersion:
       chromeVersion.status === 'fulfilled' ? chromeVersion.value : FALLBACK_CHROME_MAJOR_VERSION,
@@ -39,5 +39,5 @@ export const resolveUserClientHeaders = async (fetch: typeof globalThis.fetch) =
     },
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   })
-  return { headers, warnings }
+  return { headers, superProperties, warnings }
 }
