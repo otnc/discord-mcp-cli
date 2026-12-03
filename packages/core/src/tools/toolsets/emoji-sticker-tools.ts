@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
 
 const emojiName = z
   .string()
@@ -38,10 +38,7 @@ export const emojiStickerTools = [
     input: {
       guild_id: snowflake('Guild'),
       name: emojiName,
-      image: z
-        .string()
-        .regex(/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/]+=*$/)
-        .describe('The image as a data URI, such as data:image/png;base64,iVBORw0...'),
+      image: imageDataUri,
       roles: emojiRoles,
       reason: auditLogReason,
     },

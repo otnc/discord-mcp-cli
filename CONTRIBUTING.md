@@ -64,6 +64,8 @@ Each MCP tool lists the Discord routes it sends in `routes`, written as in Disco
 
 The `Discord API spec` workflow runs `coverage:check-spec` every week and fails when Discord adds or removes operations. To take the new spec, run `pnpm run coverage:update-spec`, then `pnpm run coverage:docs`, and fix any tool whose route was removed.
 
+Some tools for user profiles send routes of Discord's own client, which the spec leaves out. Each such route goes in `scripts/api-coverage/client-api-operations.json` by hand, named as on [Userdoccers](https://docs.discord.food/), with the Userdoccers commit it was checked against. The coverage test refuses a route listed there that the spec already has or that no tool sends, and `docs/coverage.md` lists these routes in their own section.
+
 ## Pull requests
 
 Keep each change focused and add tests for any new behaviour.

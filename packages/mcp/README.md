@@ -155,6 +155,33 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `voice-state` | `discord_edit_member_voice` | bot, user | write |
 | `voice-state` | `discord_edit_stage_voice_state` | bot, user | write |
 | `audit-log` | `discord_get_audit_log` | bot, user | read |
+| `guild-membership` | `discord_accept_invite` | user | write |
+| `guild-membership` | `discord_leave_guild` | bot, user | destructive |
+| `guild-membership` | `discord_set_my_nickname` | bot, user | write |
+| `guild-membership` | `discord_edit_guild_notifications` | user | write |
+| `join-requests` | `discord_get_member_verification` | bot, user | read |
+| `join-requests` | `discord_list_join_requests` | bot, user | read |
+| `join-requests` | `discord_approve_join_request` | bot, user | write |
+| `join-requests` | `discord_reject_join_request` | bot, user | write |
+| `user-relationships` | `discord_list_relationships` | user | read |
+| `user-relationships` | `discord_send_friend_request` | user | write |
+| `user-relationships` | `discord_add_friend` | user | write |
+| `user-relationships` | `discord_block_user` | user | write |
+| `user-relationships` | `discord_set_friend_nickname` | user | write |
+| `user-relationships` | `discord_remove_relationship` | user | destructive |
+| `user-dms` | `discord_list_dms` | user | read |
+| `user-dms` | `discord_create_group_dm` | user | write |
+| `user-dms` | `discord_add_group_dm_recipient` | user | write |
+| `user-dms` | `discord_remove_group_dm_recipient` | user | destructive |
+| `user-dms` | `discord_accept_message_request` | user | write |
+| `user-dms` | `discord_reject_message_request` | user | destructive |
+| `user-profile` | `discord_get_user_profile` | user | read |
+| `user-profile` | `discord_edit_profile` | user | write |
+| `user-profile` | `discord_get_note` | user | read |
+| `user-profile` | `discord_set_note` | user | write |
+| `user-read-states` | `discord_mark_read` | user | write |
+
+Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
 
 Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
 

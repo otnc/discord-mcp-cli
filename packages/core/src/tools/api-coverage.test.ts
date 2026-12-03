@@ -10,13 +10,18 @@ type PinnedSpec = {
   source: { repository: string; path: string; commit: string }
   operations: Operation[]
 }
+/** Routes of Discord's own client that the OpenAPI spec leaves out, as Userdoccers documents them. */
+type ClientApi = {
+  source: { repository: string; commit: string }
+  operations: { method: string; path: string; name: string }[]
+}
 
-const pinnedSpec: PinnedSpec = JSON.parse(
-  await readFile(
-    new URL('../../../../scripts/api-coverage/discord-api-operations.json', import.meta.url),
-    'utf8',
-  ),
-)
+const readOperations = async (file: string) =>
+  JSON.parse(
+    await readFile(new URL(`../../../../scripts/api-coverage/${file}`, import.meta.url), 'utf8'),
+  )
+const pinnedSpec: PinnedSpec = await readOperations('discord-api-operations.json')
+const clientApi: ClientApi = await readOperations('client-api-operations.json')
 
 const ID = '123456789012345678'
 // The first candidate a required field accepts becomes its sample value.
@@ -36,6 +41,7 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_create_event: [{ channel_id: ID }],
   discord_create_thread: [{}, { message_id: ID }],
   discord_edit_member_voice: [{ mute: true }],
+  discord_edit_profile: [{ bio: 'x' }],
   discord_edit_stage_voice_state: [{}, { user_id: ID }],
   discord_get_voice_state: [{}, { user_id: ID }],
   discord_list_archived_threads: [{}, { private: true }],
@@ -43,7 +49,7 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_list_webhooks: [{ channel_id: ID }, { guild_id: ID }],
 }
 
-const operationKey = ({ method, path }: Operation) => `${method} ${path}`
+const operationKey = ({ method, path }: { method: string; path: string }) => `${method} ${path}`
 
 const sampleInput = (tool: DiscordTool) =>
   Object.fromEntries(
@@ -79,7 +85,11 @@ const sentRequests = async (tool: DiscordTool) => {
 const routePattern = (route: string) =>
   new RegExp(`^${route.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{[^}]+\}/g, '[^/]+')}$`)
 
-const renderCoverage = ({ source, operations }: PinnedSpec, tools: readonly DiscordTool[]) => {
+const renderCoverage = (
+  { source, operations }: PinnedSpec,
+  client: ClientApi,
+  tools: readonly DiscordTool[],
+) => {
   const toolsByRoute = new Map<string, string[]>()
   for (const tool of tools) {
     for (const route of tool.routes) {
@@ -87,6 +97,8 @@ const renderCoverage = ({ source, operations }: PinnedSpec, tools: readonly Disc
     }
   }
   const isCovered = (operation: Operation) => toolsByRoute.has(operationKey(operation))
+  const toolCell = (operation: { method: string; path: string }) =>
+    (toolsByRoute.get(operationKey(operation)) ?? []).map((name) => `\`${name}\``).join(', ')
   const areas = [...Map.groupBy(operations, ({ path }) => path.split('/')[1] ?? '').entries()]
   const specUrl = `https://github.com/${source.repository}/blob/${source.commit}/${source.path}`
   const lines = [
@@ -114,19 +126,41 @@ const renderCoverage = ({ source, operations }: PinnedSpec, tools: readonly Disc
       '| --- | --- | --- | --- |',
     )
     for (const operation of areaOperations) {
-      const names = toolsByRoute.get(operationKey(operation)) ?? []
-      const toolCell = names.map((name) => `\`${name}\``).join(', ')
       lines.push(
-        `| ${operation.method} | \`${operation.path}\` | ${operation.operationId} | ${toolCell} |`,
+        `| ${operation.method} | \`${operation.path}\` | ${operation.operationId} | ${toolCell(operation)} |`,
       )
     }
   }
+  const clientUrl = `https://github.com/${client.source.repository}/tree/${client.source.commit}`
+  lines.push(
+    '',
+    '## Client API',
+    '',
+    `These routes of Discord's own client are not in the OpenAPI spec. Their shapes come from [Userdoccers](${clientUrl}), the unofficial user API documentation. Discord does not support them for third parties and may change them without notice.`,
+    '',
+    '| Method | Path | Operation | Tools |',
+    '| --- | --- | --- | --- |',
+    ...client.operations.map(
+      (operation) =>
+        `| ${operation.method} | \`${operation.path}\` | ${operation.name} | ${toolCell(operation)} |`,
+    ),
+  )
   return `${lines.join('\n')}\n`
 }
 
 describe('API coverage', () => {
-  it('names only operations in the pinned spec', () => {
-    const known = new Set(pinnedSpec.operations.map(operationKey))
+  it('lists only client API routes that a tool sends and the spec leaves out', () => {
+    const inSpec = new Set(pinnedSpec.operations.map(operationKey))
+    const sentByTools = new Set<string>(allTools.flatMap((tool) => tool.routes))
+    expect(
+      clientApi.operations
+        .map(operationKey)
+        .filter((route) => inSpec.has(route) || !sentByTools.has(route)),
+    ).toEqual([])
+  })
+
+  it('names only operations in the pinned spec or the client API list', () => {
+    const known = new Set([...pinnedSpec.operations, ...clientApi.operations].map(operationKey))
     const unknown = allTools.flatMap((tool) =>
       tool.routes.filter((route) => !known.has(route)).map((route) => `${tool.name} ${route}`),
     )
@@ -150,7 +184,7 @@ describe('API coverage', () => {
   )
 
   it('matches docs/coverage.md', async () => {
-    await expect(renderCoverage(pinnedSpec, allTools)).toMatchFileSnapshot(
+    await expect(renderCoverage(pinnedSpec, clientApi, allTools)).toMatchFileSnapshot(
       '../../../../docs/coverage.md',
     )
   })

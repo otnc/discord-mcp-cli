@@ -11,5 +11,11 @@ export const TOOLSETS = [
   'automod',
   'voice-state',
   'audit-log',
+  'guild-membership',
+  'join-requests',
+  'user-relationships',
+  'user-dms',
+  'user-profile',
+  'user-read-states',
 ] as const
 export type Toolset = (typeof TOOLSETS)[number]

@@ -277,6 +277,88 @@ describe('allTools', () => {
     ])
   })
 
+  it('blocks a user with relationship type 2, and befriends with no type', async () => {
+    const { call: block } = await runTool('discord_block_user', { user_id: USER })
+    expect(block).toEqual(['PUT', `/users/@me/relationships/${USER}`, { body: { type: 2 } }])
+    const { call: add } = await runTool('discord_add_friend', { user_id: USER })
+    expect(add).toEqual(['PUT', `/users/@me/relationships/${USER}`, { body: {} }])
+  })
+
+  it('accepts a message request with the ACCEPTED consent status', async () => {
+    const { call } = await runTool('discord_accept_message_request', { channel_id: CHANNEL })
+    expect(call).toEqual([
+      'PUT',
+      `/channels/${CHANNEL}/recipients/@me`,
+      { body: { consent_status: 2 } },
+    ])
+  })
+
+  it('mutes a guild for the given minutes, with the notification level as its number', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-01-01T00:00:00Z') })
+    const { call } = await runTool('discord_edit_guild_notifications', {
+      guild_id: GUILD,
+      muted: true,
+      mute_minutes: 60,
+      notifications: 'mentions',
+    })
+    expect(call).toEqual([
+      'PATCH',
+      `/users/@me/guilds/${GUILD}/settings`,
+      {
+        body: {
+          muted: true,
+          mute_config: { selected_time_window: 3600, end_time: '2026-01-01T01:00:00.000Z' },
+          message_notifications: 1,
+        },
+      },
+    ])
+  })
+
+  it('mutes a guild until unmuted when no minutes are given', async () => {
+    const { call } = await runTool('discord_edit_guild_notifications', {
+      guild_id: GUILD,
+      muted: true,
+    })
+    expect(call?.[2]).toEqual({
+      body: { muted: true, mute_config: { selected_time_window: -1, end_time: null } },
+    })
+  })
+
+  it.each([
+    [
+      'discord_edit_guild_notifications',
+      { guild_id: GUILD, mute_minutes: 5 },
+      'mute_minutes needs muted: true.',
+    ],
+    ['discord_edit_profile', {}, 'Give at least one field to change.'],
+  ])('%s refuses input that cannot work: %j', async (name, input, message) => {
+    await expect(runTool(name, input)).rejects.toThrow(message)
+  })
+
+  it('approves and rejects join requests with the action Discord expects', async () => {
+    const request = { guild_id: GUILD, request_id: USER }
+    const { call: approve } = await runTool('discord_approve_join_request', request)
+    expect(approve).toEqual([
+      'PATCH',
+      `/guilds/${GUILD}/requests/${USER}`,
+      { body: { action: 'APPROVED' } },
+    ])
+    const { call: reject } = await runTool('discord_reject_join_request', {
+      ...request,
+      rejection_reason: 'No answers',
+    })
+    expect(reject?.[2]).toEqual({ body: { action: 'REJECTED', rejection_reason: 'No answers' } })
+  })
+
+  it('marks a channel read up to a message with no ack token', async () => {
+    const { call } = await runTool('discord_mark_read', { channel_id: CHANNEL, message_id: USER })
+    expect(call).toEqual([
+      'POST',
+      `/channels/${CHANNEL}/messages/${USER}/ack`,
+      { body: { token: null } },
+    ])
+  })
+
   it.each([
     [{ kind: 'external', location: 'Tokyo' }, 'An external event needs location and end_time.'],
     [{ kind: 'voice' }, 'A voice event needs channel_id.'],

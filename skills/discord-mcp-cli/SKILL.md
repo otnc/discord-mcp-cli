@@ -35,6 +35,7 @@ The server only exposes tools that work with its default profile type. If a tool
 
 - Do not ask for or print tokens. They live in the config file or environment, never in tool arguments.
 - User profiles automate a personal account, which breaks Discord's Terms of Service and can get it banned. They stay disabled until the user opts in with `acceptUserTokenRisk` or `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1`. Never enable this for the user.
+- Friend requests, group DMs and joining guilds with `discord_accept_invite` are what Discord watches most for spam. Do them only when the user asked, one at a time.
 - A `CaptchaRequiredError` means Discord wants a human. Tell the user to do that action once in the official client. Do not try to solve or bypass the CAPTCHA.
 - Tools marked destructive delete or ban, such as `discord_delete_message`, `discord_ban_member` and `discord_delete_channel`. Confirm the target with the user first, and pass `reason` so it shows in the guild audit log.
 - An error saying a guild or channel is outside the allowlist comes from `allowedGuilds` or `allowedChannels` in the config, or the server's `DISCORD_MCP_ALLOWED_GUILDS` or `DISCORD_MCP_ALLOWED_CHANNELS`. `discord-cli rest` obeys the config lists too. It is the operator's decision, so do not work around it with `discord_rest`.
@@ -84,4 +85,4 @@ discord-cli rest GET /guilds/123456789012345678/integrations --profile bot-main
 
 - `discord-cli doctor` checks the config file, the selected profile and the connection.
 - `discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` prints the snippet that adds the MCP server to a client. Pass `--toolsets`, `--read-only` and the allowlist options as needed.
-- Toolsets beyond `default` are opt-in: `moderation`, `channels-admin`, `roles`, `webhooks-admin`, `invites`, `events`, `emoji-stickers`, `automod`, `voice-state` and `audit-log`. They are enabled with `DISCORD_TOOLSETS`.
+- Toolsets beyond `default` are opt-in: `moderation`, `channels-admin`, `roles`, `webhooks-admin`, `invites`, `events`, `emoji-stickers`, `automod`, `voice-state`, `audit-log`, `guild-membership` and `join-requests`. User profiles also have `user-relationships`, `user-dms`, `user-profile` and `user-read-states`. They are enabled with `DISCORD_TOOLSETS`.

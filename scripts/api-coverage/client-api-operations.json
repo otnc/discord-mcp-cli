@@ -1,0 +1,83 @@
+{
+  "source": {
+    "repository": "discord-userdoccers/discord-userdoccers",
+    "commit": "bbd05352523ca466e8a1b36cea7897aa5e6c941e"
+  },
+  "operations": [
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/recipients/@me",
+      "name": "Update Message Request"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/recipients/@me",
+      "name": "Reject Message Request"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/ack",
+      "name": "Acknowledge Message"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/member-verification",
+      "name": "Get Guild Member Verification"
+    },
+    {
+      "method": "POST",
+      "path": "/invites/{code}",
+      "name": "Accept Invite"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/channels",
+      "name": "List Private Channels"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/guilds/{guild_id}/settings",
+      "name": "Modify User Guild Settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/notes/{user_id}",
+      "name": "Get User Note"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/notes/{user_id}",
+      "name": "Modify User Note"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/relationships",
+      "name": "List Relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/relationships",
+      "name": "Send Friend Request"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/relationships/{user_id}",
+      "name": "Create Relationship"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/relationships/{user_id}",
+      "name": "Modify Relationship"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/relationships/{user_id}",
+      "name": "Remove Relationship"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/profile",
+      "name": "Get User Profile"
+    }
+  ]
+}

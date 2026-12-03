@@ -4,9 +4,15 @@ import { automodTools } from './toolsets/automod-tools'
 import { channelAdminTools } from './toolsets/channel-admin-tools'
 import { emojiStickerTools } from './toolsets/emoji-sticker-tools'
 import { eventTools } from './toolsets/event-tools'
+import { guildMembershipTools } from './toolsets/guild-membership-tools'
 import { inviteTools } from './toolsets/invite-tools'
+import { joinRequestTools } from './toolsets/join-request-tools'
 import { moderationTools } from './toolsets/moderation-tools'
 import { roleTools } from './toolsets/role-tools'
+import { userDmTools } from './toolsets/user-dm-tools'
+import { userProfileTools } from './toolsets/user-profile-tools'
+import { userReadStateTools } from './toolsets/user-read-state-tools'
+import { userRelationshipTools } from './toolsets/user-relationship-tools'
 import { voiceStateTools } from './toolsets/voice-state-tools'
 import { webhookAdminTools } from './toolsets/webhook-admin-tools'
 
@@ -23,4 +29,10 @@ export const allTools = [
   ...automodTools,
   ...voiceStateTools,
   ...auditLogTools,
+  ...guildMembershipTools,
+  ...joinRequestTools,
+  ...userRelationshipTools,
+  ...userDmTools,
+  ...userProfileTools,
+  ...userReadStateTools,
 ]
