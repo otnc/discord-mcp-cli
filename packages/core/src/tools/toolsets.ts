@@ -20,5 +20,6 @@ export const TOOLSETS = [
   'user-billing',
   'user-gifts',
   'user-quests',
+  'user-settings',
 ] as const
 export type Toolset = (typeof TOOLSETS)[number]

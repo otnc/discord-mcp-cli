@@ -397,4 +397,6 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |
 | PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |
 | PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |
+| GET | `/users/@me/settings-proto/{type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` |
+| PATCH | `/users/@me/settings-proto/{type}` | Modify User Settings Proto | `discord_edit_settings` |
 | GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` |

@@ -196,10 +196,14 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `user-quests` | `discord_list_quests` | user | read |
 | `user-quests` | `discord_accept_quest` | user | write, confirmed |
 | `user-quests` | `discord_claim_quest_reward` | user | write, confirmed |
+| `user-settings` | `discord_get_settings` | user | read |
+| `user-settings` | `discord_edit_settings` | user | write |
 
 Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
 
 Tools marked confirmed ask a person before sending anything. The server asks through MCP elicitation, so these tools only work in clients that support it; anywhere else they fail without a request. `discord-cli` asks on the terminal, or needs `--yes` when it is not run interactively. Buying things is not supported yet.
+
+The settings tools read and write the client's protobuf settings as protobuf JSON, with enum values such as `THEME_DARK`, using [`discord-protos`](https://github.com/discord-userdoccers/discord-protos). `discord_edit_settings` reads the current settings first and sends each changed top-level field whole, since Discord resets the parts of a field a request leaves out. It also sends the data version it read, so an edit made elsewhere in the meantime is not overwritten.
 
 Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
 

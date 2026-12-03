@@ -207,6 +207,9 @@ catalogs:
     citty:
       specifier: ^0.2.2
       version: 0.2.2
+    discord-protos:
+      specifier: ^1.2.0
+      version: 1.2.432
     hono:
       specifier: ^4.13.0
       version: 4.13.23
@@ -257,6 +260,9 @@ importers:
       citty:
         specifier: 'catalog:'
         version: 0.2.2
+      discord-protos:
+        specifier: 'catalog:'
+        version: 1.2.432
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
@@ -273,6 +279,9 @@ importers:
 
   packages/core:
     dependencies:
+      discord-protos:
+        specifier: 'catalog:'
+        version: 1.2.432
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
@@ -291,6 +300,9 @@ importers:
       '@modelcontextprotocol/server':
         specifier: 'catalog:'
         version: 2.4.0
+      discord-protos:
+        specifier: 'catalog:'
+        version: 1.2.432
       hono:
         specifier: 'catalog:'
         version: 4.13.23
@@ -440,6 +452,9 @@ packages:
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
+
+  '@protobuf-ts/runtime@2.11.1':
+    resolution: {integrity: sha512-KuDaT1IfHkugM2pyz+FwiY80ejWrkH1pAtOBOZFuR6SXEFTsnb/jiQWQ1rCIrcKx2BtyxnxW6BWwsVSA/Ie+WQ==}
 
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
@@ -769,6 +784,9 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  discord-protos@1.2.432:
+    resolution: {integrity: sha512-SvSP1rqi1Dw3Rs/fyFF/KhORCd4DDv8uOQRLsRqXcaoTmUGbqehQ0JQZNl9PbWlEQUQmeXwBSeeo0VRa9xCLfQ==}
 
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
@@ -1282,6 +1300,8 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
+  '@protobuf-ts/runtime@2.11.1': {}
+
   '@quansync/fs@1.1.0':
     dependencies:
       quansync: 1.0.0
@@ -1481,6 +1501,10 @@ snapshots:
   defu@6.1.7: {}
 
   detect-libc@2.1.2: {}
+
+  discord-protos@1.2.432:
+    dependencies:
+      '@protobuf-ts/runtime': 2.11.1
 
   dts-resolver@3.0.0: {}
 

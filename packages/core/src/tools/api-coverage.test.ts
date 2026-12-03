@@ -34,6 +34,7 @@ const SAMPLE_CANDIDATES = [
   'data:image/png;base64,iVBORw0KGgo=',
   [ID, '223456789012345678'],
   [{}],
+  { appearance: { developerMode: true } },
 ]
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
@@ -73,7 +74,8 @@ const sentRequests = async (tool: DiscordTool) => {
   const prefix = sendsRelativeToWebhook(tool) ? `/webhooks/${ID}/token` : ''
   const request = async (method: string, path: string) => {
     sent.push(`${method} ${prefix}${path}`)
-    return path.endsWith('/messages/search') ? { total_results: 0, messages: [] } : []
+    if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }
+    return path.includes('/settings-proto/') ? { settings: '' } : []
   }
   for (const variant of ROUTE_VARIANTS[tool.name] ?? [{}]) {
     const input = z.object(tool.input).parse({ ...sampleInput(tool), ...variant })

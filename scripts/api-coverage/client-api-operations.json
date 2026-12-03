@@ -156,6 +156,16 @@
     },
     {
       "method": "GET",
+      "path": "/users/@me/settings-proto/{type}",
+      "name": "Get User Settings Proto"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/settings-proto/{type}",
+      "name": "Modify User Settings Proto"
+    },
+    {
+      "method": "GET",
       "path": "/users/{user_id}/profile",
       "name": "Get User Profile"
     }

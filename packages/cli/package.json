@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "citty": "catalog:",
+    "discord-protos": "catalog:",
     "jsonc-parser": "catalog:",
     "zod": "catalog:"
   },

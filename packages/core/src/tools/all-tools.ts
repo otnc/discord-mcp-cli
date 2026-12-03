@@ -16,6 +16,7 @@ import { userProfileTools } from './toolsets/user-profile-tools'
 import { userQuestTools } from './toolsets/user-quest-tools'
 import { userReadStateTools } from './toolsets/user-read-state-tools'
 import { userRelationshipTools } from './toolsets/user-relationship-tools'
+import { userSettingsTools } from './toolsets/user-settings-tools'
 import { voiceStateTools } from './toolsets/voice-state-tools'
 import { webhookAdminTools } from './toolsets/webhook-admin-tools'
 
@@ -41,4 +42,5 @@ export const allTools = [
   ...userBillingTools,
   ...userGiftTools,
   ...userQuestTools,
+  ...userSettingsTools,
 ]
