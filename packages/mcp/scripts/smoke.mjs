@@ -1,13 +1,17 @@
 // Starts the built server over stdio and lists its tools, to catch bundling
 // mistakes that unit tests cannot see. No Discord credentials are needed.
+// It also starts it through `discord-cli serve`, so the CLI must be built too.
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
-const listTools = async (env = {}) => {
+const serverBin = fileURLToPath(new URL('../dist/index.mjs', import.meta.url))
+const cliBin = fileURLToPath(new URL('../../cli/dist/index.mjs', import.meta.url))
+
+const listTools = async (env = {}, args = [serverBin]) => {
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [fileURLToPath(new URL('../dist/index.mjs', import.meta.url))],
+    args,
     env: { PATH: process.env.PATH ?? '', DISCORD_MCP_CLI_CONFIG: 'missing-config.jsonc', ...env },
     stderr: 'ignore',
   })
@@ -30,6 +34,12 @@ console.log(
   `discord-mcp answered over stdio with ${defaults.length} default tools, ${all.length} with every toolset`,
 )
 
+const served = await listTools({}, [cliBin, 'serve', '--toolsets', 'default,moderation'])
+if (!served.includes('discord_ban_member') || served.length >= all.length) {
+  throw new Error(`discord-cli serve --toolsets did not choose the tools: ${served.join(', ')}`)
+}
+console.log(`discord-cli serve answered over stdio with ${served.length} tools for --toolsets`)
+
 // HTTP mode: start the server on a free port and talk to it with the token.
 const { spawn } = await import('node:child_process')
 const { createServer } = await import('node:net')
@@ -44,7 +54,7 @@ const port = await new Promise((resolve) => {
 const token = 'smoke-test-token-that-is-long-enough-0123'
 const server = spawn(
   process.execPath,
-  [fileURLToPath(new URL('../dist/index.mjs', import.meta.url)), '--http', '--port', String(port)],
+  [serverBin, '--http', '--port', String(port)],
   {
     env: {
       PATH: process.env.PATH ?? '',

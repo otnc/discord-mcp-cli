@@ -22,6 +22,10 @@
   "bin": {
     "discord-mcp": "./dist/index.mjs"
   },
+  "exports": {
+    "./run": "./dist/run-discord-mcp.mjs",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "LICENSE-MIT",

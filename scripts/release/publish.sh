@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Only the executables are published; core is private and bundled into each dist.
-for dir in packages/cli packages/mcp; do
+# mcp goes first, because cli depends on the same version of it for `serve`.
+for dir in packages/mcp packages/cli; do
   path=$(node -p "const p = require('./$dir/package.json'); encodeURIComponent(p.name) + '/' + p.version")
   status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 30 "https://registry.npmjs.org/$path")
   case "$status" in

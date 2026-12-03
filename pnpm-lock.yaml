@@ -257,6 +257,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@djsk/discord-mcp':
+        specifier: workspace:*
+        version: link:../mcp
       citty:
         specifier: 'catalog:'
         version: 0.2.2

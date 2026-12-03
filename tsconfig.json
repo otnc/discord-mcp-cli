@@ -11,7 +11,10 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "isolatedModules": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "@djsk/discord-mcp/run": ["./packages/mcp/src/run-discord-mcp.ts"]
+    }
   },
   "include": ["packages/*/src", "packages/*/*.config.ts", "*.config.ts"]
 }

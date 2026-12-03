@@ -37,6 +37,7 @@
     "provenance": true
   },
   "dependencies": {
+    "@djsk/discord-mcp": "workspace:*",
     "citty": "catalog:",
     "discord-protos": "catalog:",
     "jsonc-parser": "catalog:",

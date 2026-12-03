@@ -1,0 +1,68 @@
+import { resolve } from 'node:path'
+import type { ArgsDef, ParsedArgs } from 'citty'
+
+/** Options that set up the discord-mcp server, shared by `serve` and `mcp print-config`. */
+export const serverArgs = {
+  profile: {
+    type: 'string',
+    alias: 'p',
+    valueHint: 'name',
+    description: 'Config profile the server uses',
+  },
+  config: { type: 'string', valueHint: 'path', description: 'Config file the server reads' },
+  toolsets: {
+    type: 'string',
+    valueHint: 'names',
+    description: 'Comma-separated toolsets, or all (default: default)',
+  },
+  'read-only': { type: 'boolean', description: 'Expose only tools that change nothing' },
+  'enable-rest': { type: 'boolean', description: 'Expose discord_rest, which sends any request' },
+  'allowed-guilds': {
+    type: 'string',
+    valueHint: 'ids',
+    description: 'Comma-separated guild IDs tools may act on',
+  },
+  'allowed-channels': {
+    type: 'string',
+    valueHint: 'ids',
+    description: 'Comma-separated channel IDs tools may act on',
+  },
+  'audit-log': {
+    type: 'string',
+    valueHint: 'path',
+    description: 'File that records write tool calls',
+  },
+  'audit-reads': { type: 'boolean', description: 'Record read tool calls in the audit log too' },
+  'accept-user-token-risk': {
+    type: 'boolean',
+    description:
+      "Allow user profiles. Automating a user account breaks Discord's Terms of Service and can get it banned",
+  },
+} as const satisfies ArgsDef
+
+/**
+ * Turns the server options into the environment variables discord-mcp reads.
+ * Options left out are left out of the result, and paths become absolute.
+ *
+ * @example
+ * serverEnvFromArgs({ toolsets: 'moderation', 'read-only': true })
+ * // => { DISCORD_TOOLSETS: 'moderation', DISCORD_MCP_READ_ONLY: '1' }
+ */
+export const serverEnvFromArgs = (args: Partial<ParsedArgs<typeof serverArgs>>) => {
+  const settings: Record<string, string | undefined> = {
+    DISCORD_PROFILE: args.profile,
+    // An MCP client starts the server from its own directory, so relative paths would break.
+    DISCORD_MCP_CLI_CONFIG: args.config === undefined ? undefined : resolve(args.config),
+    DISCORD_TOOLSETS: args.toolsets,
+    DISCORD_MCP_READ_ONLY: args['read-only'] ? '1' : undefined,
+    DISCORD_MCP_ENABLE_REST: args['enable-rest'] ? '1' : undefined,
+    DISCORD_MCP_ALLOWED_GUILDS: args['allowed-guilds'],
+    DISCORD_MCP_ALLOWED_CHANNELS: args['allowed-channels'],
+    DISCORD_MCP_AUDIT_LOG: args['audit-log'] === undefined ? undefined : resolve(args['audit-log']),
+    DISCORD_MCP_AUDIT_READS: args['audit-reads'] ? '1' : undefined,
+    DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: args['accept-user-token-risk'] ? '1' : undefined,
+  }
+  return Object.fromEntries(
+    Object.entries(settings).filter((entry): entry is [string, string] => entry[1] !== undefined),
+  )
+}
