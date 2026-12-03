@@ -9,8 +9,11 @@ import { inviteTools } from './toolsets/invite-tools'
 import { joinRequestTools } from './toolsets/join-request-tools'
 import { moderationTools } from './toolsets/moderation-tools'
 import { roleTools } from './toolsets/role-tools'
+import { userBillingTools } from './toolsets/user-billing-tools'
 import { userDmTools } from './toolsets/user-dm-tools'
+import { userGiftTools } from './toolsets/user-gift-tools'
 import { userProfileTools } from './toolsets/user-profile-tools'
+import { userQuestTools } from './toolsets/user-quest-tools'
 import { userReadStateTools } from './toolsets/user-read-state-tools'
 import { userRelationshipTools } from './toolsets/user-relationship-tools'
 import { voiceStateTools } from './toolsets/voice-state-tools'
@@ -35,4 +38,7 @@ export const allTools = [
   ...userDmTools,
   ...userProfileTools,
   ...userReadStateTools,
+  ...userBillingTools,
+  ...userGiftTools,
+  ...userQuestTools,
 ]

@@ -359,6 +359,38 @@ describe('allTools', () => {
     ])
   })
 
+  it('asks a person before any billing, gift or quest tool changes something', () => {
+    const unconfirmed = allTools
+      .filter((tool) => ['user-billing', 'user-gifts', 'user-quests'].includes(tool.toolset))
+      .filter((tool) => tool.access !== 'read' && tool.confirmation === undefined)
+      .map((tool) => tool.name)
+    expect(unconfirmed).toEqual([])
+  })
+
+  it('boosts a guild with the given slots, and says how many it applies', async () => {
+    const input = { guild_id: GUILD, slot_ids: [USER, CHANNEL] }
+    const { call } = await runTool('discord_boost_guild', input)
+    expect(call).toEqual([
+      'PUT',
+      `/guilds/${GUILD}/premium/subscriptions`,
+      { body: { user_premium_guild_subscription_slot_ids: [USER, CHANNEL] } },
+    ])
+    const tool = allTools.find((candidate) => candidate.name === 'discord_boost_guild')
+    expect(tool?.confirmation?.(input as never)).toBe(`Apply 2 boosts to guild ${GUILD}?`)
+  })
+
+  it('claims a quest reward from the quest card for the chosen platform', async () => {
+    const { call } = await runTool('discord_claim_quest_reward', {
+      quest_id: GUILD,
+      platform: 'xbox',
+    })
+    expect(call).toEqual([
+      'POST',
+      `/quests/${GUILD}/claim-reward`,
+      { body: { location: 2, platform: 1 } },
+    ])
+  })
+
   it.each([
     [{ kind: 'external', location: 'Tokyo' }, 'An external event needs location and end_time.'],
     [{ kind: 'voice' }, 'A voice event needs channel_id.'],

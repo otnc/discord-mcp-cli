@@ -10,10 +10,11 @@ import { describeToolFields, readToolInput, toolFieldArgs } from './tool-fields'
 const toolCommand = (tool: DiscordTool) => {
   const fields = describeToolFields(tool.input)
   const commandName = tool.command.join(' ')
+  const asksFirst = tool.access === 'destructive' || tool.confirmation !== undefined
   const args = {
     ...toolFieldArgs(fields),
     json: { type: 'boolean', description: 'Print the full result as JSON' },
-    ...(tool.access === 'destructive'
+    ...(asksFirst
       ? { yes: { type: 'boolean', alias: 'y', description: 'Run without asking' } }
       : {}),
     ...connectionArgs,
@@ -23,8 +24,11 @@ const toolCommand = (tool: DiscordTool) => {
     args,
     run: async (parsed) => {
       const input = readToolInput(tool.input, fields, parsed)
-      if (tool.access === 'destructive' && parsed.yes !== true) {
-        await confirmOrRequireYes(commandName, `Run ${commandName} ${JSON.stringify(input)}?`)
+      if (asksFirst && parsed.yes !== true) {
+        await confirmOrRequireYes(
+          commandName,
+          tool.confirmation?.(input) ?? `Run ${commandName} ${JSON.stringify(input)}?`,
+        )
       }
       const { config } = await loadCliConfig(parsed)
       const { rest, profileName, profileType } = await connect(parsed, config)
@@ -51,8 +55,8 @@ const toolCommand = (tool: DiscordTool) => {
 /**
  * Builds one subcommand per tool, grouped by noun, such as `message send` for
  * the tool whose `command` is `['message', 'send']`. Each takes the tool's
- * input as options, the profile options, and `--json`; destructive tools ask
- * first, or need `--yes` when nobody can answer.
+ * input as options, the profile options, and `--json`; destructive tools and
+ * tools with a `confirmation` ask first, or need `--yes` when nobody can answer.
  *
  * @example
  * defineCommand({ subCommands: { ...createToolCommands(allTools), rest: restCommand } })

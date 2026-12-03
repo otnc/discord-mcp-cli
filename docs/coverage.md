@@ -367,18 +367,34 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 
 | Method | Path | Operation | Tools |
 | --- | --- | --- | --- |
-| PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |
-| DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |
 | POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |
+| DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |
+| PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |
+| GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |
+| POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` |
+| PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |
+| DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |
 | POST | `/invites/{code}` | Accept Invite | `discord_accept_invite` |
+| GET | `/quests/@me` | List Current User Quests | `discord_list_quests` |
+| POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |
+| POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |
+| GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` |
+| GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` |
+| GET | `/users/@me/billing/subscriptions` | List Subscriptions | `discord_list_subscriptions` |
+| DELETE | `/users/@me/billing/subscriptions/{subscription_id}` | Delete Subscription | `discord_cancel_subscription` |
 | GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` |
+| GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |
+| POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |
+| DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |
+| GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` |
+| GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` |
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |
 | GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |
 | PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |
 | GET | `/users/@me/relationships` | List Relationships | `discord_list_relationships` |
 | POST | `/users/@me/relationships` | Send Friend Request | `discord_send_friend_request` |
-| PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |
-| PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |
 | DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |
+| PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |
+| PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |
 | GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` |

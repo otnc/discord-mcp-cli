@@ -3,11 +3,13 @@ import {
   DiscordApiError,
   type DiscordTool,
   defaultTools,
+  defineTool,
   type RestClient,
 } from '@djsk/discord-mcp-cli-core'
 import { Client } from '@modelcontextprotocol/client'
 import { InMemoryTransport } from '@modelcontextprotocol/server'
 import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import { createDiscordMcpServer } from './create-discord-mcp-server'
 
 const CHANNEL = '123456789012345678'
@@ -18,6 +20,7 @@ const connect = async (
   check: (...args: unknown[]) => Promise<void> = async () => undefined,
   audit?: { record: (entry: Record<string, unknown>) => Promise<void> },
   auditReads = false,
+  answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } },
 ) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
@@ -35,7 +38,15 @@ const connect = async (
   })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
-  const client = new Client({ name: 'test', version: '0.0.0' })
+  const client = new Client(
+    { name: 'test', version: '0.0.0' },
+    answer ? { capabilities: { elicitation: { form: {} } } } : {},
+  )
+  if (answer) {
+    client.setRequestHandler('elicitation/create', async (elicitation) =>
+      answer(elicitation.params.message),
+    )
+  }
   await client.connect(clientTransport)
   return { client, request, get }
 }
@@ -173,6 +184,67 @@ describe('createDiscordMcpServer', () => {
         outcome: 'ok',
       },
     ])
+  })
+
+  describe('a tool that needs confirmation', () => {
+    const redeem = defineTool({
+      name: 'test_redeem',
+      command: ['test', 'redeem'],
+      toolset: 'default',
+      title: 'Redeem',
+      description: 'Redeem a code.',
+      profileTypes: ['user'],
+      access: 'write',
+      routes: ['POST /entitlements/gift-codes/{code}/redeem'],
+      input: { code: z.string() },
+      confirmation: ({ code }) => `Redeem gift code ${code}?`,
+      run: (rest, { code }) => rest.request('POST', `/entitlements/gift-codes/${code}/redeem`),
+    })
+    const call = (client: Client) =>
+      client.callTool({ name: 'test_redeem', arguments: { code: 'abc' } })
+
+    it('asks the person first, and sends the request once they agree', async () => {
+      const answer = vi.fn(() => ({ action: 'accept' as const, content: { confirm: true } }))
+      const { client, request } = await connect(
+        'user',
+        [redeem],
+        undefined,
+        undefined,
+        false,
+        answer,
+      )
+      const result = await call(client)
+      expect(answer).toHaveBeenCalledWith('Redeem gift code abc?')
+      expect(result.isError).toBeFalsy()
+      expect(request).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      ['declines', { action: 'decline' as const }],
+      ['unticks the box', { action: 'accept' as const, content: { confirm: false } }],
+    ])('sends nothing when the person %s, and records the refusal', async (_, reply) => {
+      const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+      const { client, request } = await connect(
+        'user',
+        [redeem],
+        undefined,
+        { record },
+        false,
+        () => reply,
+      )
+      const result = await call(client)
+      expect(result.isError).toBe(true)
+      expect(text(result)).toBe('test_redeem was not confirmed, so nothing was sent.')
+      expect(request).not.toHaveBeenCalled()
+      expect(record.mock.calls.map(([entry]) => entry.outcome)).toEqual(['error'])
+    })
+
+    it('sends nothing when the client cannot ask the person', async () => {
+      const { client, request } = await connect('user', [redeem])
+      const outcome = await call(client).catch((error: unknown) => error)
+      expect(outcome instanceof Error || (outcome as { isError?: boolean }).isError).toBe(true)
+      expect(request).not.toHaveBeenCalled()
+    })
   })
 
   it('reports a Discord error as a tool error', async () => {

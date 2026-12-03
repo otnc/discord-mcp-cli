@@ -5,9 +5,9 @@
   },
   "operations": [
     {
-      "method": "PUT",
-      "path": "/channels/{channel_id}/recipients/@me",
-      "name": "Update Message Request"
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/ack",
+      "name": "Acknowledge Message"
     },
     {
       "method": "DELETE",
@@ -15,14 +15,34 @@
       "name": "Reject Message Request"
     },
     {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/recipients/@me",
+      "name": "Update Message Request"
+    },
+    {
+      "method": "GET",
+      "path": "/entitlements/gift-codes/{code}",
+      "name": "Get Gift Code"
+    },
+    {
       "method": "POST",
-      "path": "/channels/{channel_id}/messages/{message_id}/ack",
-      "name": "Acknowledge Message"
+      "path": "/entitlements/gift-codes/{code}/redeem",
+      "name": "Redeem Gift Code"
     },
     {
       "method": "GET",
       "path": "/guilds/{guild_id}/member-verification",
       "name": "Get Guild Member Verification"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/premium/subscriptions",
+      "name": "Create Premium Guild Subscriptions"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/premium/subscriptions/{subscription_id}",
+      "name": "Delete Premium Guild Subscription"
     },
     {
       "method": "POST",
@@ -31,8 +51,68 @@
     },
     {
       "method": "GET",
+      "path": "/quests/@me",
+      "name": "List Current User Quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/claim-reward",
+      "name": "Claim Quest Reward"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/enroll",
+      "name": "Accept Quest"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payment-sources",
+      "name": "List Payment Sources"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payments",
+      "name": "List Payments"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/subscriptions",
+      "name": "List Subscriptions"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}",
+      "name": "Delete Subscription"
+    },
+    {
+      "method": "GET",
       "path": "/users/@me/channels",
       "name": "List Private Channels"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/entitlements/gift-codes",
+      "name": "List User Gift Codes"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/entitlements/gift-codes",
+      "name": "Create User Gift Code"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/entitlements/gift-codes/{code}",
+      "name": "Revoke User Gift Code"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/entitlements/gifts",
+      "name": "List User Giftable Entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/premium/subscription-slots",
+      "name": "List Premium Guild Subscription Slots"
     },
     {
       "method": "PATCH",
@@ -60,9 +140,9 @@
       "name": "Send Friend Request"
     },
     {
-      "method": "PUT",
+      "method": "DELETE",
       "path": "/users/@me/relationships/{user_id}",
-      "name": "Create Relationship"
+      "name": "Remove Relationship"
     },
     {
       "method": "PATCH",
@@ -70,9 +150,9 @@
       "name": "Modify Relationship"
     },
     {
-      "method": "DELETE",
+      "method": "PUT",
       "path": "/users/@me/relationships/{user_id}",
-      "name": "Remove Relationship"
+      "name": "Create Relationship"
     },
     {
       "method": "GET",

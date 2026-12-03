@@ -85,6 +85,14 @@ describe('createToolCommands', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('asks before a tool that needs confirmation, even when it is not destructive', async () => {
+    const { stderr } = await run('gift', 'redeem', '--gift-code', 'abcdefgh12345678')
+    expect(stderr).toBe(
+      'discord-cli: gift redeem needs --yes when discord-cli is not run interactively\n',
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('runs a destructive tool with --yes', async () => {
     await run('message', 'delete', '--channel-id', CHANNEL, '--message-id', CHANNEL, '--yes')
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE')

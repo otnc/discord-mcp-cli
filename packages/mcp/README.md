@@ -180,8 +180,26 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `user-profile` | `discord_get_note` | user | read |
 | `user-profile` | `discord_set_note` | user | write |
 | `user-read-states` | `discord_mark_read` | user | write |
+| `user-billing` | `discord_list_subscriptions` | user | read |
+| `user-billing` | `discord_cancel_subscription` | user | destructive, confirmed |
+| `user-billing` | `discord_list_payment_sources` | user | read |
+| `user-billing` | `discord_list_payments` | user | read |
+| `user-billing` | `discord_list_boost_slots` | user | read |
+| `user-billing` | `discord_boost_guild` | user | write, confirmed |
+| `user-billing` | `discord_remove_guild_boost` | user | destructive, confirmed |
+| `user-gifts` | `discord_list_giftable_entitlements` | user | read |
+| `user-gifts` | `discord_list_gift_codes` | user | read |
+| `user-gifts` | `discord_get_gift_code` | user | read |
+| `user-gifts` | `discord_create_gift_code` | user | write, confirmed |
+| `user-gifts` | `discord_revoke_gift_code` | user | destructive, confirmed |
+| `user-gifts` | `discord_redeem_gift_code` | user | write, confirmed |
+| `user-quests` | `discord_list_quests` | user | read |
+| `user-quests` | `discord_accept_quest` | user | write, confirmed |
+| `user-quests` | `discord_claim_quest_reward` | user | write, confirmed |
 
 Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
+
+Tools marked confirmed ask a person before sending anything. The server asks through MCP elicitation, so these tools only work in clients that support it; anywhere else they fail without a request. `discord-cli` asks on the terminal, or needs `--yes` when it is not run interactively. Buying things is not supported yet.
 
 Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
 

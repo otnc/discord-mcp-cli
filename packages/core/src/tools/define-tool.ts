@@ -25,6 +25,12 @@ export type DiscordTool<Input extends z.ZodRawShape = z.ZodRawShape> = {
   /** Every route `run` can send. docs/coverage.md is generated from these. */
   routes: readonly ApiRoute[]
   input: Input
+  /**
+   * For tools that spend money or redeem something: the question a person must
+   * answer yes to before the call is sent. The MCP server asks through
+   * elicitation, and the CLI asks like it does for destructive commands.
+   */
+  confirmation?(input: z.infer<z.ZodObject<Input>>): string
   // Method syntax keeps the parameter bivariant, so tools with different inputs fit in one list.
   run(rest: RestClient, input: z.infer<z.ZodObject<Input>>): Promise<unknown>
 }

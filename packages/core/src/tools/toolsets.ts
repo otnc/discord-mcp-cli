@@ -17,5 +17,8 @@ export const TOOLSETS = [
   'user-dms',
   'user-profile',
   'user-read-states',
+  'user-billing',
+  'user-gifts',
+  'user-quests',
 ] as const
 export type Toolset = (typeof TOOLSETS)[number]
