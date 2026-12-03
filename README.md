@@ -17,6 +17,8 @@
 
 Both share a private core that talks to the Discord REST API directly, without a Discord library. The core is bundled into each package and is not published.
 
+[`docs/coverage.md`](./docs/coverage.md) lists which operations of Discord's OpenAPI spec the MCP tools cover. The rest are reachable with `discord-cli rest` and the opt-in `discord_rest` tool.
+
 ## Agent skill
 
 [`skills/discord-mcp-cli`](./skills/discord-mcp-cli/SKILL.md) teaches coding agents how to use both tools safely: which profile can do what, the safety rules, and common recipes. Install it with the [Skills CLI](https://github.com/vercel-labs/skills):

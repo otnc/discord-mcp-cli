@@ -10,6 +10,7 @@ export const guildTools = [
     description: 'Get a guild, with approximate member and presence counts.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /guilds/{guild_id}'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) =>
       rest.request('GET', `/guilds/${guild_id}`, { query: { with_counts: true } }),
@@ -21,6 +22,7 @@ export const guildTools = [
     description: 'List the channels of a guild. Threads are not included.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/channels'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/channels`),
   }),
@@ -31,6 +33,7 @@ export const guildTools = [
     description: 'List the roles of a guild with their permissions and positions.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/roles'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/roles`),
   }),
@@ -41,6 +44,7 @@ export const guildTools = [
     description: 'Get a guild member: nickname, roles and join date.',
     profileTypes: ['bot'],
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/members/{user_id}'],
     input: { guild_id: snowflake('Guild'), user_id: snowflake('User') },
     run: (rest, { guild_id, user_id }) =>
       rest.request('GET', `/guilds/${guild_id}/members/${user_id}`),
@@ -53,6 +57,7 @@ export const guildTools = [
       'List guild members in user ID order, up to 1000 per call. Needs the Server Members intent.',
     profileTypes: ['bot'],
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/members'],
     input: {
       guild_id: snowflake('Guild'),
       limit: z.int().min(1).max(1000).optional().describe('Number of members (default 1)'),
@@ -68,6 +73,7 @@ export const guildTools = [
     description: 'Find guild members whose username or nickname starts with the query.',
     profileTypes: ['bot'],
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/members/search'],
     input: {
       guild_id: snowflake('Guild'),
       query: z.string().min(1).max(100),
@@ -83,6 +89,7 @@ export const guildTools = [
     description: 'List the active (not archived) threads of a guild that the bot can see.',
     profileTypes: ['bot'],
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/threads/active'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/threads/active`),
   }),

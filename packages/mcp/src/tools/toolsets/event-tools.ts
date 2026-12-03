@@ -13,6 +13,7 @@ export const eventTools = [
     description: 'List the scheduled events of a guild with their interested user counts.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/scheduled-events'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) =>
       rest.request('GET', `/guilds/${guild_id}/scheduled-events`, {
@@ -27,6 +28,7 @@ export const eventTools = [
       'Schedule a guild event in a stage or voice channel (give channel_id), or somewhere else (give location and end_time).',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /guilds/{guild_id}/scheduled-events'],
     input: {
       guild_id: snowflake('Guild'),
       name: z.string().min(1).max(100),
@@ -65,6 +67,7 @@ export const eventTools = [
     description: 'Cancel and delete a scheduled event.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}'],
     input: { guild_id: snowflake('Guild'), event_id: snowflake('Event') },
     run: (rest, { guild_id, event_id }) =>
       rest.request('DELETE', `/guilds/${guild_id}/scheduled-events/${event_id}`),

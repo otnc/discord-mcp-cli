@@ -33,6 +33,7 @@ export const roleTools = [
     description: 'Create a role in a guild. Needs the Manage Roles permission.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /guilds/{guild_id}/roles'],
     input: {
       guild_id: snowflake('Guild'),
       name: z.string().min(1).max(100),
@@ -49,6 +50,7 @@ export const roleTools = [
     description: 'Change a role. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/roles/{role_id}'],
     input: {
       guild_id: snowflake('Guild'),
       role_id: snowflake('Role'),
@@ -66,6 +68,7 @@ export const roleTools = [
     description: 'Delete a role, removing it from every member.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /guilds/{guild_id}/roles/{role_id}'],
     input: { guild_id: snowflake('Guild'), role_id: snowflake('Role'), reason: auditLogReason },
     run: (rest, { guild_id, role_id, reason }) =>
       rest.request('DELETE', `/guilds/${guild_id}/roles/${role_id}`, { reason }),
@@ -77,6 +80,7 @@ export const roleTools = [
     description: 'Add a role to a guild member.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id}'],
     input: memberRole,
     run: (rest, { guild_id, user_id, role_id, reason }) =>
       rest.request('PUT', `/guilds/${guild_id}/members/${user_id}/roles/${role_id}`, { reason }),
@@ -88,6 +92,7 @@ export const roleTools = [
     description: 'Remove a role from a guild member.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id}'],
     input: memberRole,
     run: (rest, { guild_id, user_id, role_id, reason }) =>
       rest.request('DELETE', `/guilds/${guild_id}/members/${user_id}/roles/${role_id}`, {

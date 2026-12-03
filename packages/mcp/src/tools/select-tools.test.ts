@@ -10,6 +10,7 @@ const tool = (name: string, overrides: Partial<DiscordTool> = {}) =>
     description: name,
     profileTypes: ['bot', 'user'],
     access: 'read',
+    routes: [],
     input: {},
     run: async () => undefined,
     ...overrides,

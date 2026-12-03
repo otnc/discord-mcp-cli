@@ -34,6 +34,7 @@ export const messageTools = [
       "Search a guild's messages by text, author, channel, mentions or attachments, newest first unless sorted by relevance. Returns total_results and up to 25 messages per call; page with offset. A bot needs the Message Content intent to search by content.",
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/messages/search'],
     input: {
       guild_id: snowflake('Guild'),
       content: z.string().min(1).max(1024).optional().describe('Words to find'),
@@ -74,6 +75,7 @@ export const messageTools = [
       'Get messages in a channel, newest first: the latest ones, or those before or after a message (up to 500, fetched in pages of 100), or up to 100 around a message. Use at most one of before, after and around. Without the Message Content intent, a bot sees empty content in messages that do not mention it.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}/messages'],
     input: {
       channel_id: snowflake('Channel'),
       limit: z
@@ -95,6 +97,7 @@ export const messageTools = [
     description: 'Get one message by channel and message ID.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}/messages/{message_id}'],
     input: { channel_id: snowflake('Channel'), message_id: snowflake('Message') },
     run: (rest, { channel_id, message_id }) =>
       rest.request('GET', `/channels/${channel_id}/messages/${message_id}`),
@@ -107,6 +110,7 @@ export const messageTools = [
       'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds or both. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first and embeds go with the last.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /channels/{channel_id}/messages'],
     input: {
       channel_id: snowflake('Channel'),
       ...messageContent,
@@ -132,6 +136,7 @@ export const messageTools = [
     description: 'Edit a message the account sent. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PATCH /channels/{channel_id}/messages/{message_id}'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
@@ -150,6 +155,7 @@ export const messageTools = [
       "Delete a message. Deleting someone else's message needs the Manage Messages permission.",
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /channels/{channel_id}/messages/{message_id}'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
@@ -165,6 +171,7 @@ export const messageTools = [
     description: 'React to a message as the account.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
@@ -180,6 +187,7 @@ export const messageTools = [
     description: "Remove the account's own reaction from a message.",
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
@@ -195,6 +203,7 @@ export const messageTools = [
     description: 'List the users who reacted to a message with one emoji, up to 100 per call.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),

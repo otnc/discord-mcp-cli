@@ -13,6 +13,7 @@ export const webhookTools = [
     description: 'Get the webhook of the profile: its name, channel and guild.',
     profileTypes: ['webhook'],
     access: 'read',
+    routes: ['GET /webhooks/{webhook_id}/{webhook_token}'],
     input: {},
     run: (rest) => rest.request('GET', ''),
   }),
@@ -24,6 +25,7 @@ export const webhookTools = [
       'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds go with the last.',
     profileTypes: ['webhook'],
     access: 'write',
+    routes: ['POST /webhooks/{webhook_id}/{webhook_token}'],
     input: {
       ...messageContent,
       content: splitContent,
@@ -47,6 +49,7 @@ export const webhookTools = [
     description: 'Get a message that the webhook sent.',
     profileTypes: ['webhook'],
     access: 'read',
+    routes: ['GET /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}'],
     input: { message_id: snowflake('Message'), thread_id: threadId },
     run: (rest, { message_id, thread_id }) =>
       rest.request('GET', `/messages/${message_id}`, { query: { thread_id } }),
@@ -58,6 +61,7 @@ export const webhookTools = [
     description: 'Edit a message that the webhook sent. Fields left out stay as they are.',
     profileTypes: ['webhook'],
     access: 'write',
+    routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}'],
     input: { message_id: snowflake('Message'), thread_id: threadId, ...messageContent },
     run: (rest, { message_id, thread_id, ...body }) =>
       rest.request('PATCH', `/messages/${message_id}`, { query: { thread_id }, body }),
@@ -69,6 +73,7 @@ export const webhookTools = [
     description: 'Delete a message that the webhook sent.',
     profileTypes: ['webhook'],
     access: 'destructive',
+    routes: ['DELETE /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}'],
     input: { message_id: snowflake('Message'), thread_id: threadId },
     run: (rest, { message_id, thread_id }) =>
       rest.request('DELETE', `/messages/${message_id}`, { query: { thread_id } }),

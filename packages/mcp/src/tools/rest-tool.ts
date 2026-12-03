@@ -10,6 +10,8 @@ export const restTool = defineTool({
     'Send a request to any Discord REST API route, for operations no other tool covers. The path is relative to the API base of the profile, such as /channels/123/pins ("" for the webhook itself with a webhook profile).',
   profileTypes: ['bot', 'user', 'webhook'],
   access: 'destructive',
+  // It can send any route, so it counts toward no route's coverage.
+  routes: [],
   input: {
     method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
     path: z.string().describe('Path such as /users/@me; absolute URLs and .. are refused'),

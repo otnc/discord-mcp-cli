@@ -13,6 +13,7 @@ export const channelTools = [
     description: 'Get a channel or thread by ID.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}'],
     input: { channel_id: snowflake('Channel') },
     run: (rest, { channel_id }) => rest.request('GET', `/channels/${channel_id}`),
   }),
@@ -24,6 +25,10 @@ export const channelTools = [
       'Start a thread: from a message when message_id is given, as a forum or media post when content is given, otherwise as an empty public or private thread in a text channel.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: [
+      'POST /channels/{channel_id}/messages/{message_id}/threads',
+      'POST /channels/{channel_id}/threads',
+    ],
     input: {
       channel_id: snowflake('Channel'),
       name: z.string().min(1).max(100),
@@ -64,6 +69,10 @@ export const channelTools = [
       'List archived threads of a channel, newest archived first. Private ones need the Manage Threads permission.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: [
+      'GET /channels/{channel_id}/threads/archived/public',
+      'GET /channels/{channel_id}/threads/archived/private',
+    ],
     input: {
       channel_id: snowflake('Channel'),
       private: z.boolean().optional().describe('List private instead of public threads'),
@@ -87,6 +96,7 @@ export const channelTools = [
     description: 'Add the account to a thread, so it receives the thread messages.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PUT /channels/{channel_id}/thread-members/@me'],
     input: { thread_id: snowflake('Thread') },
     run: (rest, { thread_id }) => rest.request('PUT', `/channels/${thread_id}/thread-members/@me`),
   }),
@@ -98,6 +108,7 @@ export const channelTools = [
       'Get the pinned messages of a channel, most recently pinned first, with has_more for paging.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}/messages/pins'],
     input: {
       channel_id: snowflake('Channel'),
       before: z.iso
@@ -116,6 +127,7 @@ export const channelTools = [
     description: 'Pin a message in its channel. Needs the Pin Messages permission.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PUT /channels/{channel_id}/messages/pins/{message_id}'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
@@ -131,6 +143,7 @@ export const channelTools = [
     description: 'Unpin a message. Needs the Pin Messages permission.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['DELETE /channels/{channel_id}/messages/pins/{message_id}'],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),

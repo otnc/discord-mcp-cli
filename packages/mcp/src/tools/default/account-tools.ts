@@ -10,6 +10,7 @@ export const accountTools = [
     description: 'Get the bot or user account that the profile is signed in as.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /users/@me'],
     input: {},
     run: (rest) => rest.request('GET', '/users/@me'),
   }),
@@ -20,6 +21,7 @@ export const accountTools = [
     description: 'Get the public profile of any user by ID.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /users/{user_id}'],
     input: { user_id: snowflake('User') },
     run: (rest, { user_id }) => rest.request('GET', `/users/${user_id}`),
   }),
@@ -30,6 +32,7 @@ export const accountTools = [
     description: 'List the guilds (servers) the account is a member of, up to 200 per call.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /users/@me/guilds'],
     input: {
       after: snowflake('Guild').optional().describe('Return guilds after this guild ID'),
       limit: z.int().min(1).max(200).optional(),
@@ -45,6 +48,7 @@ export const accountTools = [
       'Get or create the DM channel with a user, to send messages to it with discord_send_message. A bot can only DM users who share a guild with it.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /users/@me/channels'],
     input: { user_id: snowflake('User') },
     run: (rest, { user_id }) =>
       rest.request('POST', '/users/@me/channels', { body: { recipient_id: user_id } }),

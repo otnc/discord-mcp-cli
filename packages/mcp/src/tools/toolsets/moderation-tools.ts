@@ -15,6 +15,7 @@ export const moderationTools = [
       'Stop a member from sending messages, reacting and joining voice for some minutes, up to 28 days. 0 lifts a timeout. Needs the Moderate Members permission.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/members/{user_id}'],
     input: {
       guild_id: snowflake('Guild'),
       user_id: snowflake('User'),
@@ -37,6 +38,7 @@ export const moderationTools = [
     description: 'Remove a member from a guild. They can rejoin with an invite.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /guilds/{guild_id}/members/{user_id}'],
     input: { guild_id: snowflake('Guild'), user_id: snowflake('User'), reason: auditLogReason },
     run: (rest, { guild_id, user_id, reason }) =>
       rest.request('DELETE', `/guilds/${guild_id}/members/${user_id}`, { reason }),
@@ -49,6 +51,7 @@ export const moderationTools = [
       'Ban a user from a guild, optionally deleting their recent messages. Works for users who are not members too.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['PUT /guilds/{guild_id}/bans/{user_id}'],
     input: {
       guild_id: snowflake('Guild'),
       user_id: snowflake('User'),
@@ -73,6 +76,7 @@ export const moderationTools = [
     description: 'Lift the ban of a user.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['DELETE /guilds/{guild_id}/bans/{user_id}'],
     input: { guild_id: snowflake('Guild'), user_id: snowflake('User'), reason: auditLogReason },
     run: (rest, { guild_id, user_id, reason }) =>
       rest.request('DELETE', `/guilds/${guild_id}/bans/${user_id}`, { reason }),
@@ -84,6 +88,7 @@ export const moderationTools = [
     description: 'List the bans of a guild in user ID order, up to 1000 per call.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /guilds/{guild_id}/bans'],
     input: {
       guild_id: snowflake('Guild'),
       limit: z.int().min(1).max(1000).optional().describe('Number of bans (default 1000)'),
@@ -100,6 +105,7 @@ export const moderationTools = [
       'Delete 2 to 100 messages of one channel at once. Messages older than 14 days cannot be bulk deleted. Needs the Manage Messages permission.',
     profileTypes: ['bot'],
     access: 'destructive',
+    routes: ['POST /channels/{channel_id}/messages/bulk-delete'],
     input: {
       channel_id: snowflake('Channel'),
       message_ids: z.array(snowflake('Message')).min(2).max(100),

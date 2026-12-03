@@ -15,6 +15,7 @@ export const inviteTools = [
     description: 'Look up an invite: its guild, channel and approximate member counts.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /invites/{code}'],
     input: { code: inviteCode },
     run: (rest, { code }) =>
       rest.request('GET', `/invites/${code}`, { query: { with_counts: true } }),
@@ -27,6 +28,7 @@ export const inviteTools = [
       'List the invites of a channel, or of a whole guild when guild_id is given instead, with their use counts.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}/invites', 'GET /guilds/{guild_id}/invites'],
     input: {
       channel_id: snowflake('Channel').optional(),
       guild_id: snowflake('Guild').optional(),
@@ -50,6 +52,7 @@ export const inviteTools = [
     description: 'Create an invite to a channel.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /channels/{channel_id}/invites'],
     input: {
       channel_id: snowflake('Channel'),
       max_age: z
@@ -76,6 +79,7 @@ export const inviteTools = [
     description: 'Revoke an invite.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /invites/{code}'],
     input: { code: inviteCode, reason: auditLogReason },
     run: (rest, { code, reason }) => rest.request('DELETE', `/invites/${code}`, { reason }),
   }),

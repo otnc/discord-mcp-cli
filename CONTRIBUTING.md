@@ -33,7 +33,10 @@ Run these from the repository root.
 | `pnpm run build` | Bundle the CLI and MCP packages (ESM only) with tsdown |
 | `pnpm run test` | Run the tests once with vitest (`pnpm run test:watch` to keep them running) |
 | `pnpm run test:coverage` | Run the tests with a coverage report |
-| `pnpm run test:scripts` | Test the release scripts with `node --test` |
+| `pnpm run test:scripts` | Test the release and API coverage scripts with `node --test` |
+| `pnpm run coverage:docs` | Regenerate `docs/coverage.md` from the tools' routes |
+| `pnpm run coverage:check-spec` | Compare the pinned operations with Discord's latest OpenAPI spec |
+| `pnpm run coverage:update-spec` | Pin the operations of Discord's latest OpenAPI spec (pass a commit or branch to pin another) |
 | `pnpm run typecheck` | Type-check every package with `tsc --noEmit` |
 | `pnpm run format` | Format the code, writing the fixes (Biome) |
 | `pnpm run format:check` | Check formatting without writing (Biome) |
@@ -54,6 +57,12 @@ pnpm run ci && pnpm run typecheck && pnpm run test && pnpm run build
 - **Tests live next to the code** as `*.test.ts` and run with vitest.
 - **Comments and docs are in English** and kept brief.
 - **Type-only imports use `import type`** (`verbatimModuleSyntax` is on).
+
+## API coverage
+
+Each MCP tool lists the Discord routes it sends in `routes`, written as in Discord's OpenAPI spec, such as `GET /channels/{channel_id}/messages`. `scripts/api-coverage/discord-api-operations.json` pins the spec's operations at one commit. `packages/mcp/src/tools/api-coverage.test.ts` checks that every route is in the pinned spec, runs each tool against a fake REST client to check that it sends exactly its routes, and compares [`docs/coverage.md`](./docs/coverage.md) with the result. After adding or changing a tool, run `pnpm run coverage:docs`.
+
+The `Discord API spec` workflow runs `coverage:check-spec` every week and fails when Discord adds or removes operations. To take the new spec, run `pnpm run coverage:update-spec`, then `pnpm run coverage:docs`, and fix any tool whose route was removed.
 
 ## Pull requests
 

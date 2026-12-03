@@ -41,6 +41,7 @@ export const channelAdminTools = [
     description: 'Create a channel or category in a guild. Needs the Manage Channels permission.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /guilds/{guild_id}/channels'],
     input: {
       guild_id: snowflake('Guild'),
       name: z.string().min(1).max(100),
@@ -64,6 +65,7 @@ export const channelAdminTools = [
     description: 'Change the name or settings of a channel. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PATCH /channels/{channel_id}'],
     input: {
       channel_id: snowflake('Channel'),
       name: z.string().min(1).max(100).optional(),
@@ -81,6 +83,7 @@ export const channelAdminTools = [
       'Delete a guild channel, category or thread, with all its messages. This cannot be undone.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /channels/{channel_id}'],
     input: { channel_id: snowflake('Channel'), reason: auditLogReason },
     run: (rest, { channel_id, reason }) =>
       rest.request('DELETE', `/channels/${channel_id}`, { reason }),
@@ -93,6 +96,7 @@ export const channelAdminTools = [
       'Allow or deny permissions for a role or member in one channel, replacing the previous overwrite for them.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['PUT /channels/{channel_id}/permissions/{overwrite_id}'],
     input: {
       channel_id: snowflake('Channel'),
       target_id: snowflake('Role or user'),

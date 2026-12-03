@@ -23,7 +23,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:scripts": "node --test scripts/release/next-version.test.js",
+    "test:scripts": "node --test scripts/release/next-version.test.js scripts/api-coverage/discord-operations.test.js",
     "typecheck": "tsc --noEmit",
     "format": "biome format --write",
     "format:check": "biome format",
@@ -31,7 +31,10 @@
     "lint:fix": "biome lint --write",
     "check": "biome check --write",
     "ci": "biome ci",
-    "release:version": "node scripts/release/next-version.js"
+    "release:version": "node scripts/release/next-version.js",
+    "coverage:update-spec": "node scripts/api-coverage/discord-operations.js update",
+    "coverage:check-spec": "node scripts/api-coverage/discord-operations.js check",
+    "coverage:docs": "vitest run packages/mcp/src/tools/api-coverage.test.ts --update"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

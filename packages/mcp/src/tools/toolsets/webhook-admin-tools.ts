@@ -17,6 +17,7 @@ export const webhookAdminTools = [
       'List the webhooks of a channel, or of a whole guild when guild_id is given instead. Tokens and URLs are left out.',
     profileTypes: BOT_OR_USER,
     access: 'read',
+    routes: ['GET /channels/{channel_id}/webhooks', 'GET /guilds/{guild_id}/webhooks'],
     input: {
       channel_id: snowflake('Channel').optional(),
       guild_id: snowflake('Guild').optional(),
@@ -40,6 +41,7 @@ export const webhookAdminTools = [
       'Create a webhook in a channel. The result includes its URL, which lets anyone post to the channel; use it for a webhook profile and do not share it.',
     profileTypes: BOT_OR_USER,
     access: 'write',
+    routes: ['POST /channels/{channel_id}/webhooks'],
     input: {
       channel_id: snowflake('Channel'),
       name: z.string().min(1).max(80),
@@ -55,6 +57,7 @@ export const webhookAdminTools = [
     description: 'Delete a webhook. Anything using its URL stops working.',
     profileTypes: BOT_OR_USER,
     access: 'destructive',
+    routes: ['DELETE /webhooks/{webhook_id}'],
     input: { webhook_id: snowflake('Webhook'), reason: auditLogReason },
     run: (rest, { webhook_id, reason }) =>
       rest.request('DELETE', `/webhooks/${webhook_id}`, { reason }),
