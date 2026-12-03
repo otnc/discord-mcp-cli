@@ -77,10 +77,10 @@ The server exposes the tools of the enabled toolsets that work with the type of 
 | `discord_get_guild` | bot, user | read |
 | `discord_list_channels` | bot, user | read |
 | `discord_list_roles` | bot, user | read |
-| `discord_get_member` | bot | read |
-| `discord_list_members` | bot | read |
-| `discord_search_members` | bot | read |
-| `discord_list_active_threads` | bot | read |
+| `discord_get_member` | bot, user | read |
+| `discord_list_members` | bot, user | read |
+| `discord_search_members` | bot, user | read |
+| `discord_list_active_threads` | bot, user | read |
 | `discord_get_channel` | bot, user | read |
 | `discord_create_thread` | bot, user | write |
 | `discord_list_archived_threads` | bot, user | read |
@@ -103,6 +103,8 @@ The server exposes the tools of the enabled toolsets that work with the type of 
 | `discord_edit_webhook_message` | webhook | write |
 | `discord_delete_webhook_message` | webhook | destructive |
 | `discord_rest` | bot, user, webhook | destructive, opt-in |
+
+The member tools and `discord_list_active_threads` have not been tried with a user token yet. Discord may refuse them for a user account, since the official client gets members over the Gateway.
 
 ### Opt-in toolsets
 

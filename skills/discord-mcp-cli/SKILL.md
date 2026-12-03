@@ -25,7 +25,7 @@ A profile is a bot token, a user token or a webhook URL, named in the config fil
 | Profile | Can do | Cannot do |
 | --- | --- | --- |
 | bot | Act in guilds it was added to, and DM users who share a guild | See message content in others' messages without the Message Content intent; list members without the Server Members intent |
-| user | Everything the account can see | Use member listing tools; many actions trigger CAPTCHAs |
+| user | Everything the account can see | Count on the member tools, which Discord may refuse for user accounts; many actions trigger CAPTCHAs |
 | webhook | Send to its channel, and get, edit or delete its own messages | Read history, react, or do anything else |
 
 The server only exposes tools that work with its default profile type. If a tool is missing, the profile type is the first thing to check.
