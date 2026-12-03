@@ -7,5 +7,9 @@ export const TOOLSETS = [
   'webhooks-admin',
   'invites',
   'events',
+  'emoji-stickers',
+  'automod',
+  'voice-state',
+  'audit-log',
 ] as const
 export type Toolset = (typeof TOOLSETS)[number]

@@ -20,12 +20,24 @@ const pinnedSpec: PinnedSpec = JSON.parse(
 
 const ID = '123456789012345678'
 // The first candidate a required field accepts becomes its sample value.
-const SAMPLE_CANDIDATES = [ID, 'x', 1, true, '2030-01-01T00:00:00Z', [ID, '223456789012345678']]
+const SAMPLE_CANDIDATES = [
+  ID,
+  'x',
+  1,
+  true,
+  '2030-01-01T00:00:00Z',
+  'data:image/png;base64,iVBORw0KGgo=',
+  [ID, '223456789012345678'],
+  [{}],
+]
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
 const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_create_event: [{ channel_id: ID }],
   discord_create_thread: [{}, { message_id: ID }],
+  discord_edit_member_voice: [{ mute: true }],
+  discord_edit_stage_voice_state: [{}, { user_id: ID }],
+  discord_get_voice_state: [{}, { user_id: ID }],
   discord_list_archived_threads: [{}, { private: true }],
   discord_list_invites: [{ channel_id: ID }, { guild_id: ID }],
   discord_list_webhooks: [{ channel_id: ID }, { guild_id: ID }],

@@ -139,6 +139,144 @@ describe('allTools', () => {
     ])
   })
 
+  it('uploads an emoji from a data URI', async () => {
+    const image = 'data:image/png;base64,iVBORw0KGgo='
+    const { call } = await runTool('discord_create_emoji', {
+      guild_id: GUILD,
+      name: 'party_cat',
+      image,
+      reason: 'new emoji',
+    })
+    expect(call).toEqual([
+      'POST',
+      `/guilds/${GUILD}/emojis`,
+      { body: { name: 'party_cat', image }, reason: 'new emoji' },
+    ])
+  })
+
+  it('creates an automod rule with the event and trigger as their type numbers', async () => {
+    const { call } = await runTool('discord_create_automod_rule', {
+      guild_id: GUILD,
+      name: 'No invites',
+      trigger_type: 'keyword',
+      trigger_metadata: { keyword_filter: ['discord.gg'] },
+      actions: [{ type: 1 }],
+    })
+    expect(call).toEqual([
+      'POST',
+      `/guilds/${GUILD}/auto-moderation/rules`,
+      {
+        body: {
+          name: 'No invites',
+          event_type: 1,
+          trigger_type: 1,
+          trigger_metadata: { keyword_filter: ['discord.gg'] },
+          actions: [{ type: 1 }],
+        },
+      },
+    ])
+  })
+
+  it('reads your own voice state unless a user is named', async () => {
+    const { call: own } = await runTool('discord_get_voice_state', { guild_id: GUILD })
+    expect(own?.[1]).toBe(`/guilds/${GUILD}/voice-states/@me`)
+    const { call: member } = await runTool('discord_get_voice_state', {
+      guild_id: GUILD,
+      user_id: USER,
+    })
+    expect(member?.[1]).toBe(`/guilds/${GUILD}/voice-states/${USER}`)
+  })
+
+  it('moves a member to a voice channel, or disconnects them', async () => {
+    const { call: move } = await runTool('discord_edit_member_voice', {
+      guild_id: GUILD,
+      user_id: USER,
+      channel_id: CHANNEL,
+      mute: true,
+    })
+    expect(move).toEqual([
+      'PATCH',
+      `/guilds/${GUILD}/members/${USER}`,
+      { body: { channel_id: CHANNEL, mute: true } },
+    ])
+    const { call: disconnect } = await runTool('discord_edit_member_voice', {
+      guild_id: GUILD,
+      user_id: USER,
+      disconnect: true,
+    })
+    expect(disconnect?.[2]).toEqual({ body: { channel_id: null } })
+  })
+
+  it.each([
+    [{}, 'Give channel_id, disconnect, mute or deaf.'],
+    [{ channel_id: CHANNEL, disconnect: true }, 'Give either channel_id or disconnect, not both.'],
+  ])(
+    'refuses a voice edit that changes nothing or contradicts itself: %j',
+    async (input, message) => {
+      await expect(
+        runTool('discord_edit_member_voice', { guild_id: GUILD, user_id: USER, ...input }),
+      ).rejects.toThrow(message)
+    },
+  )
+
+  it('raises your hand on a stage with the current time, and lowers it with null', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-01-01T00:00:00Z') })
+    const { call: raise } = await runTool('discord_edit_stage_voice_state', {
+      guild_id: GUILD,
+      channel_id: CHANNEL,
+      request_to_speak: true,
+    })
+    expect(raise).toEqual([
+      'PATCH',
+      `/guilds/${GUILD}/voice-states/@me`,
+      {
+        body: { channel_id: CHANNEL, request_to_speak_timestamp: '2026-01-01T00:00:00.000Z' },
+      },
+    ])
+    const { call: lower } = await runTool('discord_edit_stage_voice_state', {
+      guild_id: GUILD,
+      channel_id: CHANNEL,
+      request_to_speak: false,
+    })
+    expect(lower?.[2]).toEqual({ body: { channel_id: CHANNEL, request_to_speak_timestamp: null } })
+  })
+
+  it('invites another member to speak on a stage, but cannot raise their hand', async () => {
+    const { call } = await runTool('discord_edit_stage_voice_state', {
+      guild_id: GUILD,
+      channel_id: CHANNEL,
+      user_id: USER,
+      suppress: false,
+    })
+    expect(call).toEqual([
+      'PATCH',
+      `/guilds/${GUILD}/voice-states/${USER}`,
+      { body: { channel_id: CHANNEL, suppress: false } },
+    ])
+    await expect(
+      runTool('discord_edit_stage_voice_state', {
+        guild_id: GUILD,
+        channel_id: CHANNEL,
+        user_id: USER,
+        request_to_speak: true,
+      }),
+    ).rejects.toThrow('request_to_speak works only for yourself; leave out user_id.')
+  })
+
+  it('filters the audit log by the given fields', async () => {
+    const { call } = await runTool('discord_get_audit_log', {
+      guild_id: GUILD,
+      user_id: USER,
+      action_type: 22,
+      limit: 10,
+    })
+    expect(call).toEqual([
+      'GET',
+      `/guilds/${GUILD}/audit-logs`,
+      { query: { user_id: USER, action_type: 22, limit: 10 } },
+    ])
+  })
+
   it.each([
     [{ kind: 'external', location: 'Tokyo' }, 'An external event needs location and end_time.'],
     [{ kind: 'voice' }, 'A voice event needs channel_id.'],

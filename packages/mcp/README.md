@@ -139,8 +139,26 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `events` | `discord_list_events` | bot, user | read |
 | `events` | `discord_create_event` | bot, user | write |
 | `events` | `discord_delete_event` | bot, user | destructive |
+| `emoji-stickers` | `discord_list_emojis` | bot, user | read |
+| `emoji-stickers` | `discord_create_emoji` | bot, user | write |
+| `emoji-stickers` | `discord_edit_emoji` | bot, user | write |
+| `emoji-stickers` | `discord_delete_emoji` | bot, user | destructive |
+| `emoji-stickers` | `discord_list_stickers` | bot, user | read |
+| `emoji-stickers` | `discord_edit_sticker` | bot, user | write |
+| `emoji-stickers` | `discord_delete_sticker` | bot, user | destructive |
+| `automod` | `discord_list_automod_rules` | bot, user | read |
+| `automod` | `discord_get_automod_rule` | bot, user | read |
+| `automod` | `discord_create_automod_rule` | bot, user | write |
+| `automod` | `discord_edit_automod_rule` | bot, user | write |
+| `automod` | `discord_delete_automod_rule` | bot, user | destructive |
+| `voice-state` | `discord_get_voice_state` | bot, user | read |
+| `voice-state` | `discord_edit_member_voice` | bot, user | write |
+| `voice-state` | `discord_edit_stage_voice_state` | bot, user | write |
+| `audit-log` | `discord_get_audit_log` | bot, user | read |
 
 Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
+
+`discord_create_emoji` takes the image as a data URI, such as `data:image/png;base64,...`. Uploading a sticker is not supported yet: Discord wants its fields as form parts, which neither the tools nor `discord-cli rest` send. AutoMod triggers and actions are given as JSON objects in the form the Discord API defines.
 
 ### Long messages
 

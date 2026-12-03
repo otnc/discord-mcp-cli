@@ -1,6 +1,6 @@
 ---
 name: discord-mcp-cli
-description: Operate Discord through the discord-mcp MCP server or the discord-cli command, with bot, user or webhook profiles. Use when reading or sending Discord messages, managing threads, pins, members, roles, channels, invites, events or webhooks, moderating a guild, or setting up either tool.
+description: Operate Discord through the discord-mcp MCP server or the discord-cli command, with bot, user or webhook profiles. Use when reading or sending Discord messages, managing threads, pins, members, roles, channels, invites, events, webhooks, emojis, stickers, AutoMod rules or voice, reading the audit log, moderating a guild, or setting up either tool.
 ---
 
 # discord-mcp-cli
@@ -70,14 +70,18 @@ Time out a member (`moderation` toolset):
 
 1. Call `discord_timeout_member` with `guild_id`, `user_id`, `minutes` and `reason`. Passing `minutes: 0` lifts the timeout.
 
+Find who did something in a guild (`audit-log` toolset):
+
+1. Call `discord_get_audit_log` with `guild_id`, and `action_type` or `user_id` to narrow it, such as `action_type: 72` for deleted messages. Entries name users by ID; the `users` list in the same result has their names.
+
 Call a route no tool covers, from the command line:
 
 ```sh
-discord-cli rest GET /guilds/123456789012345678/audit-logs --query 'limit=10' --profile bot-main
+discord-cli rest GET /guilds/123456789012345678/integrations --profile bot-main
 ```
 
 ## Setup
 
 - `discord-cli doctor` checks the config file, the selected profile and the connection.
 - `discord-cli mcp print-config --client <claude-code|claude-desktop|cursor|vscode|codex>` prints the snippet that adds the MCP server to a client. Pass `--toolsets`, `--read-only` and the allowlist options as needed.
-- Toolsets beyond `default` are opt-in: `moderation`, `channels-admin`, `roles`, `webhooks-admin`, `invites` and `events`. They are enabled with `DISCORD_TOOLSETS`.
+- Toolsets beyond `default` are opt-in: `moderation`, `channels-admin`, `roles`, `webhooks-admin`, `invites`, `events`, `emoji-stickers`, `automod`, `voice-state` and `audit-log`. They are enabled with `DISCORD_TOOLSETS`.

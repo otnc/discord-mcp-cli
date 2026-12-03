@@ -90,6 +90,23 @@ describe('createToolCommands', () => {
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE')
   })
 
+  it('leaves out boolean options that were not given, so they change nothing', async () => {
+    await run(
+      'voice',
+      'edit-member',
+      '--guild-id',
+      CHANNEL,
+      '--user-id',
+      CHANNEL,
+      '--channel-id',
+      CHANNEL,
+    )
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ channel_id: CHANNEL })
+    fetchMock.mockClear()
+    await run('voice', 'edit-member', '--guild-id', CHANNEL, '--user-id', CHANNEL, '--no-mute')
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ mute: false })
+  })
+
   it('reports invalid options by name, before any request', async () => {
     const { stderr } = await run('message', 'list', '--channel-id', 'general')
     expect(stderr).toMatch(/^discord-cli: --channel-id: /)
