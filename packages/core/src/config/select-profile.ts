@@ -29,10 +29,19 @@ export type ProfileSelection = {
   env: NodeJS.ProcessEnv
 }
 
-const USER_TOKEN_RISK = [
-  "Automating a user account breaks Discord's Terms of Service and can get the account banned.",
-  'To use a user profile anyway, set "acceptUserTokenRisk": true in the config or pass --accept-user-token-risk.',
-].join(' ')
+/**
+ * A user profile was selected without accepting the risk of automating a user
+ * account. The message states the risk; each tool adds how to accept it.
+ */
+export class UserTokenRiskNotAcceptedError extends Error {
+  override name = 'UserTokenRiskNotAcceptedError'
+
+  constructor(readonly profileName: string) {
+    super(
+      `Profile ${profileName} uses a user token. Automating a user account breaks Discord's Terms of Service and can get the account banned.`,
+    )
+  }
+}
 
 const profileFromCredential = (
   tokenType: NonNullable<ProfileSelection['tokenType']>,
@@ -95,7 +104,7 @@ export const selectProfile = (selection: ProfileSelection) => {
   const selected: { name: string; profile: Profile } = pickProfile(selection)
   const riskAccepted = selection.acceptUserTokenRisk || selection.config?.acceptUserTokenRisk
   if (selected.profile.type === 'user' && !riskAccepted) {
-    throw new Error(`Profile ${selected.name} uses a user token. ${USER_TOKEN_RISK}`)
+    throw new UserTokenRiskNotAcceptedError(selected.name)
   }
   return selected
 }

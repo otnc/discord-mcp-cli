@@ -4,13 +4,19 @@ import {
   NoProfileSelectedError,
   resolveProfile,
   selectProfile,
+  UserTokenRiskNotAcceptedError,
 } from '@djsk/discord-mcp-cli-core'
 
-/** Says how to choose a profile for the MCP server, which takes no command line options. */
-export const describeProfileError = (error: unknown) =>
-  error instanceof NoProfileSelectedError
-    ? `${error.message} Set DISCORD_PROFILE or DISCORD_BOT_TOKEN in the server environment, or defaultProfile in the config.`
-    : (error as Error).message
+/** Says how to fix a profile selection for the MCP server, which takes no command line options. */
+export const describeProfileError = (error: unknown) => {
+  if (error instanceof NoProfileSelectedError) {
+    return `${error.message} Set DISCORD_PROFILE or DISCORD_BOT_TOKEN in the server environment, or defaultProfile in the config.`
+  }
+  if (error instanceof UserTokenRiskNotAcceptedError) {
+    return `${error.message} To use it anyway, set "acceptUserTokenRisk": true in the config or DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1 in the server environment.`
+  }
+  return (error as Error).message
+}
 
 export type ProfileClientsOptions = {
   config: Config | undefined

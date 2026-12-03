@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { parseConfig } from './parse-config'
-import { NoProfileSelectedError, selectProfile } from './select-profile'
+import {
+  NoProfileSelectedError,
+  selectProfile,
+  UserTokenRiskNotAcceptedError,
+} from './select-profile'
 
 const config = parseConfig(`{
   "defaultProfile": "default-bot",
@@ -88,7 +92,7 @@ describe('selectProfile', () => {
       )
       expect(() =>
         selectProfile({ token: 't', tokenType: 'user', config: undefined, env: {} }),
-      ).toThrow(/uses a user token/)
+      ).toThrow(UserTokenRiskNotAcceptedError)
     })
 
     it.each([

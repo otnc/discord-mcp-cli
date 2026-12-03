@@ -1,3 +1,4 @@
+import { parseConfig } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
 import { createProfileClients } from './create-profile-clients'
 
@@ -14,6 +15,15 @@ describe('createProfileClients', () => {
     await expect(createProfileClients(options).get()).rejects.toThrow(
       'No profile selected: no token or profile was given, DISCORD_BOT_TOKEN is not set, and the config has no defaultProfile. Set DISCORD_PROFILE or DISCORD_BOT_TOKEN in the server environment, or defaultProfile in the config.',
     )
+  })
+
+  it('says how to accept the user token risk for the MCP server', async () => {
+    const config = parseConfig(
+      '{ "profiles": { "me": { "type": "user", "token": { "env": "T" } } } }',
+    )
+    await expect(
+      createProfileClients({ ...options, config, env: { T: 'x' } }).get('me'),
+    ).rejects.toThrow(/DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1 in the server environment.$/)
   })
 
   it('keeps other selection errors as they are', async () => {

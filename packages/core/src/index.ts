@@ -17,7 +17,11 @@ export { parseWebhookUrl } from './config/parse-webhook-url'
 export type { ResolvedProfile } from './config/resolve-profile'
 export { resolveProfile } from './config/resolve-profile'
 export type { ProfileSelection } from './config/select-profile'
-export { NoProfileSelectedError, selectProfile } from './config/select-profile'
+export {
+  NoProfileSelectedError,
+  selectProfile,
+  UserTokenRiskNotAcceptedError,
+} from './config/select-profile'
 export type { FetchMessagesOptions } from './message/fetch-messages'
 export { fetchMessages } from './message/fetch-messages'
 export type { SearchGuildMessagesOptions } from './message/search-guild-messages'

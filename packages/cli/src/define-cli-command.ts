@@ -1,4 +1,8 @@
-import { DiscordApiError, NoProfileSelectedError } from '@djsk/discord-mcp-cli-core'
+import {
+  DiscordApiError,
+  NoProfileSelectedError,
+  UserTokenRiskNotAcceptedError,
+} from '@djsk/discord-mcp-cli-core'
 import { type ArgsDef, type CommandMeta, defineCommand, type ParsedArgs } from 'citty'
 import { assertKnownArgs } from './assert-known-args'
 
@@ -6,6 +10,9 @@ const describeError = (error: unknown) => {
   if (!(error instanceof Error)) return String(error)
   if (error instanceof NoProfileSelectedError) {
     return `${error.message} Pass --profile, --token or --token-env.`
+  }
+  if (error instanceof UserTokenRiskNotAcceptedError) {
+    return `${error.message} To use it anyway, set "acceptUserTokenRisk": true in the config or pass --accept-user-token-risk.`
   }
   if (error instanceof DiscordApiError && error.errors !== undefined) {
     return `${error.message}\n${JSON.stringify(error.errors, null, 2)}`
