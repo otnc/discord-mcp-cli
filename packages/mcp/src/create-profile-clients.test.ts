@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest'
+import { createProfileClients } from './create-profile-clients'
+
+const options = {
+  config: undefined,
+  env: {},
+  defaultProfileName: undefined,
+  acceptUserTokenRisk: false,
+  clientVersion: '0.0.0',
+}
+
+describe('createProfileClients', () => {
+  it('says how to choose a profile for the MCP server when none is selected', async () => {
+    await expect(createProfileClients(options).get()).rejects.toThrow(
+      'No profile selected: no token or profile was given, DISCORD_BOT_TOKEN is not set, and the config has no defaultProfile. Set DISCORD_PROFILE or DISCORD_BOT_TOKEN in the server environment, or defaultProfile in the config.',
+    )
+  })
+
+  it('keeps other selection errors as they are', async () => {
+    await expect(createProfileClients(options).get('missing')).rejects.toThrow(
+      'Profile missing is not in the config',
+    )
+  })
+
+  it('tries again after a failure, once the environment is fixed', async () => {
+    const env: NodeJS.ProcessEnv = {}
+    const clients = createProfileClients({ ...options, env })
+    await expect(clients.get()).rejects.toThrow(/No profile selected/)
+    env.DISCORD_BOT_TOKEN = 'bot-token'
+    await expect(clients.get()).resolves.toMatchObject({ profileType: 'bot' })
+  })
+})

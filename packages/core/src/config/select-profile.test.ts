@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseConfig } from './parse-config'
-import { selectProfile } from './select-profile'
+import { NoProfileSelectedError, selectProfile } from './select-profile'
 
 const config = parseConfig(`{
   "defaultProfile": "default-bot",
@@ -69,7 +69,7 @@ describe('selectProfile', () => {
   })
 
   it('fails when nothing selects a profile', () => {
-    expect(() => selectProfile({ config: undefined, env: {} })).toThrow(/^No profile selected/)
+    expect(() => selectProfile({ config: undefined, env: {} })).toThrow(NoProfileSelectedError)
   })
 
   it.each([

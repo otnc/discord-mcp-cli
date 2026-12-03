@@ -1,9 +1,16 @@
 import {
   type Config,
   createProfileRestClient,
+  NoProfileSelectedError,
   resolveProfile,
   selectProfile,
 } from '@djsk/discord-mcp-cli-core'
+
+/** Says how to choose a profile for the MCP server, which takes no command line options. */
+export const describeProfileError = (error: unknown) =>
+  error instanceof NoProfileSelectedError
+    ? `${error.message} Set DISCORD_PROFILE or DISCORD_BOT_TOKEN in the server environment, or defaultProfile in the config.`
+    : (error as Error).message
 
 export type ProfileClientsOptions = {
   config: Config | undefined
@@ -29,7 +36,13 @@ export const createProfileClients = ({
   const clients = new Map<string, ReturnType<typeof connect>>()
 
   const connect = async (profileName: string | undefined) => {
-    const { name, profile } = selectProfile({ profileName, acceptUserTokenRisk, config, env })
+    const { name, profile } = (() => {
+      try {
+        return selectProfile({ profileName, acceptUserTokenRisk, config, env })
+      } catch (error) {
+        throw new Error(describeProfileError(error), { cause: error })
+      }
+    })()
     const { rest, warnings } = await createProfileRestClient(resolveProfile(profile, env), {
       clientVersion,
     })

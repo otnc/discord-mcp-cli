@@ -1,5 +1,19 @@
 import { type Config, type Profile, ProfileSchema } from './config-schema'
 
+/**
+ * No token, profile name, `DISCORD_BOT_TOKEN` or `defaultProfile` chose a
+ * profile. The message states what was missing; each tool adds how to pass one.
+ */
+export class NoProfileSelectedError extends Error {
+  override name = 'NoProfileSelectedError'
+
+  constructor() {
+    super(
+      'No profile selected: no token or profile was given, DISCORD_BOT_TOKEN is not set, and the config has no defaultProfile.',
+    )
+  }
+}
+
 export type ProfileSelection = {
   /** A token given directly, such as with `--token`. */
   token?: string
@@ -61,9 +75,7 @@ const pickProfile = ({
   if (config?.defaultProfile !== undefined) {
     return { name: config.defaultProfile, profile: config.profiles[config.defaultProfile] }
   }
-  throw new Error(
-    'No profile selected. Pass --profile, --token or --token-env, set DISCORD_BOT_TOKEN, or set defaultProfile in the config.',
-  )
+  throw new NoProfileSelectedError()
 }
 
 /**

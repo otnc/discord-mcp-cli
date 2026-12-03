@@ -11,7 +11,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
 import { createHttpApp } from './create-http-app'
-import { createProfileClients } from './create-profile-clients'
+import { createProfileClients, describeProfileError } from './create-profile-clients'
 import { createTargetGuard } from './create-target-guard'
 import { parseLaunchOptions } from './parse-launch-options'
 import { parseSettings } from './settings'
@@ -49,7 +49,7 @@ try {
         env: process.env,
       }).profile.type
     } catch (error) {
-      log(`${(error as Error).message} Tool calls will fail until this is fixed.`)
+      log(`${describeProfileError(error)} Tool calls will fail until this is fixed.`)
       return 'bot'
     }
   })()
