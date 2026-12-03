@@ -196,6 +196,18 @@ describe('createGatewayClient', () => {
     expect(errors.map(({ message }) => message)).toEqual([expect.stringContaining(reason)])
   })
 
+  it('ignores what a connection it gave up on still sends', () => {
+    const { latest, sockets, dispatched } = startSession()
+    latest().receive({ op: 7, d: null })
+    vi.advanceTimersByTime(1000)
+    const count = dispatched.length
+    sockets[0]?.receive({ op: 0, s: 9, t: 'MESSAGE_CREATE', d: {} })
+    sockets[0]?.closeFromServer(4000)
+    expect(dispatched).toHaveLength(count)
+    vi.advanceTimersByTime(60_000)
+    expect(sockets).toHaveLength(2)
+  })
+
   it('reconnects after a payload it cannot read', () => {
     const { latest, sockets } = startSession()
     latest().receiveRaw('not json')

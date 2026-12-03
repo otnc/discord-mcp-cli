@@ -143,8 +143,9 @@ describe('interaction tools', () => {
         options: [{ name: 'sides', type: 4, value: 6 }],
       },
       {
+        // A user context menu command of the same name is not a slash command.
         [`GET /guilds/${GUILD}/application-command-index`]: {
-          application_commands: [command(BOT)],
+          application_commands: [{ ...command(OTHER_BOT), type: 2 }, command(BOT)],
         },
       },
     )

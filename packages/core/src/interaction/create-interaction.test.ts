@@ -31,6 +31,8 @@ const setUp = ({ connected = true } = {}) => {
   const answerWith = (event?: { t: string; d: (nonce: string) => object }) => {
     const request = vi.fn(async (_method: string, _path: string, { body }: { body: never }) => {
       bodies.push(body)
+      // Another interaction's outcome arrives first, and must not be taken for this one.
+      writer.record({ t: 'INTERACTION_FAILURE', s: 3, d: { id: '2', nonce: 'other' } }, AT)
       if (event)
         writer.record({ t: event.t, s: 3, d: event.d((body as { nonce: string }).nonce) }, AT)
     })
