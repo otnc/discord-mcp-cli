@@ -141,8 +141,23 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /guilds/{guild_id}/members": {
+      "tool": "discord_list_members",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/members/search": {
+      "tool": "discord_search_members",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /guilds/{guild_id}/members/{user_id}": {
       "tool": "discord_get_member",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/messages/search": {
+      "tool": "discord_search_messages",
       "profile": "bot",
       "verified": "2026-12-04"
     },

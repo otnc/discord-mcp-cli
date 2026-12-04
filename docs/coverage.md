@@ -6,7 +6,7 @@ The curated MCP tools cover 87 of the 250 operations in Discord's OpenAPI spec, 
 
 Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
 
-The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 65 of the spec operations and 7 of the client API routes below have been.
+The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 68 of the spec operations and 7 of the client API routes below have been.
 
 | Area | Covered |
 | --- | --- |
@@ -158,16 +158,16 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/guilds/{guild_id}/integrations` | list_guild_integrations |  |  |
 | DELETE | `/guilds/{guild_id}/integrations/{integration_id}` | delete_guild_integration |  |  |
 | GET | `/guilds/{guild_id}/invites` | list_guild_invites | `discord_list_invites` | 2026-12-04 |
-| GET | `/guilds/{guild_id}/members` | list_guild_members | `discord_list_members` |  |
+| GET | `/guilds/{guild_id}/members` | list_guild_members | `discord_list_members` | 2026-12-04 |
 | PATCH | `/guilds/{guild_id}/members/@me` | update_my_guild_member | `discord_set_my_nickname` | 2026-12-04 |
-| GET | `/guilds/{guild_id}/members/search` | search_guild_members | `discord_search_members` |  |
+| GET | `/guilds/{guild_id}/members/search` | search_guild_members | `discord_search_members` | 2026-12-04 |
 | GET | `/guilds/{guild_id}/members/{user_id}` | get_guild_member | `discord_get_member` | 2026-12-04 |
 | PUT | `/guilds/{guild_id}/members/{user_id}` | add_guild_member |  |  |
 | PATCH | `/guilds/{guild_id}/members/{user_id}` | update_guild_member | `discord_timeout_member`, `discord_edit_member_voice` | 2026-12-04 |
 | DELETE | `/guilds/{guild_id}/members/{user_id}` | delete_guild_member | `discord_kick_member` |  |
 | PUT | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | add_guild_member_role | `discord_add_member_role` | 2026-12-04 |
 | DELETE | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | delete_guild_member_role | `discord_remove_member_role` | 2026-12-04 |
-| GET | `/guilds/{guild_id}/messages/search` | guild_search | `discord_search_messages` |  |
+| GET | `/guilds/{guild_id}/messages/search` | guild_search | `discord_search_messages` | 2026-12-04 |
 | GET | `/guilds/{guild_id}/new-member-welcome` | get_guild_new_member_welcome |  |  |
 | GET | `/guilds/{guild_id}/onboarding` | get_guilds_onboarding |  |  |
 | PUT | `/guilds/{guild_id}/onboarding` | put_guilds_onboarding |  |  |
