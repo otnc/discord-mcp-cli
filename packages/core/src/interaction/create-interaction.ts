@@ -6,15 +6,37 @@ const DISCORD_EPOCH_MS = 1_420_070_400_000n
 const OUTCOME_TIMEOUT_MS = 10_000
 const POLL_INTERVAL_MS = 250
 
-const OutcomeSchema = z.object({
-  id: z.string(),
-  nonce: z.string().nullish(),
-  reason_code: z.int().optional(),
-})
+const nonce = z.string().nullish()
+const OutcomeEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('INTERACTION_SUCCESS'),
+    data: z.looseObject({ id: z.string(), nonce }),
+  }),
+  z.object({
+    type: z.literal('INTERACTION_FAILURE'),
+    data: z.looseObject({ id: z.string(), nonce, reason_code: z.int().optional() }),
+  }),
+  z.object({
+    type: z.literal('INTERACTION_MODAL_CREATE'),
+    data: z.looseObject({
+      id: z.string(),
+      custom_id: z.string(),
+      title: z.string(),
+      application: z.looseObject({ id: z.string() }),
+      components: z.array(z.unknown()),
+      nonce,
+    }),
+  }),
+  z.object({
+    type: z.literal('APPLICATION_COMMAND_AUTOCOMPLETE_RESPONSE'),
+    data: z.looseObject({ choices: z.array(z.unknown()), nonce }),
+  }),
+])
+const OUTCOME_EVENTS = OutcomeEventSchema.options.map((option) => option.shape.type.value)
 
 export type InteractionOptions = {
-  /** 2 for an application command, 3 for a message component. */
-  type: 2 | 3
+  /** 2 runs an application command, 3 uses a component, 4 asks for autocomplete, 5 submits a modal. */
+  type: 2 | 3 | 4 | 5
   applicationId: string
   guildId: string | undefined
   channelId: string
@@ -58,7 +80,7 @@ export const createInteraction = async (
     )
   }
   // The client sends a snowflake of the current time, which Discord echoes in the outcome events.
-  const nonce = String((BigInt(Date.now()) - DISCORD_EPOCH_MS) << 22n)
+  const sentNonce = String((BigInt(Date.now()) - DISCORD_EPOCH_MS) << 22n)
   const { cursor } = store.events({ limit: 1 })
   await rest.request('POST', '/interactions', {
     body: {
@@ -69,21 +91,44 @@ export const createInteraction = async (
       message_id: options.messageId,
       message_flags: options.messageFlags,
       session_id: sessionId,
-      nonce,
+      nonce: sentNonce,
       data: options.data,
     },
   })
   const deadline = Date.now() + OUTCOME_TIMEOUT_MS
   for (;;) {
-    const outcome = store
-      .events({ types: ['INTERACTION_SUCCESS', 'INTERACTION_FAILURE'], after: cursor, limit: 100 })
-      .events.map(({ type, data }) => ({ type, ...OutcomeSchema.parse(data) }))
-      .find((event) => event.nonce === nonce)
-    if (outcome?.type === 'INTERACTION_SUCCESS') {
-      return { outcome: 'succeeded', interaction_id: outcome.id }
+    const answers = store
+      .events({ types: OUTCOME_EVENTS, after: cursor, limit: 100 })
+      .events.map((event) => OutcomeEventSchema.parse(event))
+      .filter((event) => event.data.nonce === sentNonce)
+    const find = <Type extends (typeof OUTCOME_EVENTS)[number]>(type: Type) =>
+      answers.find((event): event is Extract<typeof event, { type: Type }> => event.type === type)
+    const choices = find('APPLICATION_COMMAND_AUTOCOMPLETE_RESPONSE')
+    if (choices) return { outcome: 'succeeded', choices: choices.data.choices }
+    const failure = find('INTERACTION_FAILURE')
+    if (failure) {
+      return {
+        outcome: 'failed',
+        interaction_id: failure.data.id,
+        reason_code: failure.data.reason_code,
+      }
     }
-    if (outcome) {
-      return { outcome: 'failed', interaction_id: outcome.id, reason_code: outcome.reason_code }
+    const modalEvent = find('INTERACTION_MODAL_CREATE')
+    const modal = modalEvent && {
+      id: modalEvent.data.id,
+      custom_id: modalEvent.data.custom_id,
+      title: modalEvent.data.title,
+      application_id: modalEvent.data.application.id,
+      components: modalEvent.data.components,
+    }
+    // Opening a modal is the bot's answer, so it counts as success on its own.
+    const success = find('INTERACTION_SUCCESS')
+    if (success || modal) {
+      return {
+        outcome: 'succeeded',
+        interaction_id: success?.data.id ?? modal?.id,
+        ...(modal && { modal }),
+      }
     }
     if (Date.now() >= deadline) return { outcome: 'unknown' }
     await sleep(POLL_INTERVAL_MS)

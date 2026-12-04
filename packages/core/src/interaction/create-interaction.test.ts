@@ -42,13 +42,14 @@ const setUp = (daemon: Daemon = 'connected') => {
     AT,
   )
   const bodies: { nonce: string; [key: string]: unknown }[] = []
-  const answerWith = (event?: { t: string; d: (nonce: string) => object }) => {
+  const answerWith = (...events: { t: string; d: (nonce: string) => object }[]) => {
     const request = vi.fn(async (_method: string, _path: string, { body }: { body: never }) => {
       bodies.push(body)
       // Another interaction's outcome arrives first, and must not be taken for this one.
       writer.record({ t: 'INTERACTION_FAILURE', s: 3, d: { id: '2', nonce: 'other' } }, AT)
-      if (event)
+      for (const event of events) {
         writer.record({ t: event.t, s: 3, d: event.d((body as { nonce: string }).nonce) }, AT)
+      }
     })
     return { request } as unknown as RestClient
   }
@@ -80,6 +81,53 @@ describe('createInteraction', () => {
         data: { component_type: 2, custom_id: 'confirm' },
       },
     ])
+  })
+
+  const modal = (nonce: string) => ({
+    id: '900',
+    channel_id: '10',
+    custom_id: 'feedback',
+    title: 'Feedback',
+    application: { id: '300', name: 'Bot' },
+    components: [{ type: 18, label: 'Text', component: { type: 4, custom_id: 'text' } }],
+    nonce,
+  })
+  const expectedModal = {
+    id: '900',
+    custom_id: 'feedback',
+    title: 'Feedback',
+    application_id: '300',
+    components: [{ type: 18, label: 'Text', component: { type: 4, custom_id: 'text' } }],
+  }
+
+  it.each([
+    ['before', ['INTERACTION_MODAL_CREATE', 'INTERACTION_SUCCESS']],
+    ['after', ['INTERACTION_SUCCESS', 'INTERACTION_MODAL_CREATE']],
+  ])('reports the modal the bot opened, arriving %s the success', async (_, order) => {
+    const { store, answerWith } = setUp()
+    const rest = answerWith(
+      ...order.map((t) => ({
+        t,
+        d: t === 'INTERACTION_SUCCESS' ? (nonce: string) => ({ id: '900', nonce }) : modal,
+      })),
+    )
+    await expect(createInteraction(rest, store, options)).resolves.toEqual({
+      outcome: 'succeeded',
+      interaction_id: '900',
+      modal: expectedModal,
+    })
+  })
+
+  it('returns the choices a bot offers for autocomplete', async () => {
+    const { store, answerWith } = setUp()
+    const rest = answerWith({
+      t: 'APPLICATION_COMMAND_AUTOCOMPLETE_RESPONSE',
+      d: (nonce) => ({ choices: [{ name: 'Tokyo', value: 'tokyo' }], nonce }),
+    })
+    await expect(createInteraction(rest, store, { ...options, type: 4 })).resolves.toEqual({
+      outcome: 'succeeded',
+      choices: [{ name: 'Tokyo', value: 'tokyo' }],
+    })
   })
 
   it('reports a failure with its reason code', async () => {

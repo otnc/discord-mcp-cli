@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { createInteraction } from '../../interaction/create-interaction'
 import { findComponent } from '../../interaction/find-component'
+import { modalSubmission } from '../../interaction/modal-submission'
 import type { RestClient } from '../../rest/rest-client'
 import { defineTool } from '../define-tool'
 import { snowflake, USER_ONLY } from '../fields'
@@ -23,6 +24,13 @@ const CommandIndexSchema = z.object({
       type: z.int().default(1),
     }),
   ),
+})
+
+const ModalSchema = z.looseObject({
+  id: z.string(),
+  custom_id: z.string(),
+  application: z.looseObject({ id: z.string() }),
+  components: z.array(z.unknown()),
 })
 
 const COMPONENT_TYPE = { BUTTON: 2 } as const
@@ -80,13 +88,81 @@ const useComponent = async (
   })
 }
 
+const findSlashCommand = async (
+  rest: RestClient,
+  input: { channel_id: string; name: string; application_id?: string },
+  guildId: string | undefined,
+) => {
+  // Apps the user installed to their own account answer everywhere, so their commands come from a second index.
+  const indexes = await Promise.all([
+    rest.request(
+      'GET',
+      guildId === undefined
+        ? `/channels/${input.channel_id}/application-command-index`
+        : `/guilds/${guildId}/application-command-index`,
+    ),
+    rest.request('GET', '/users/@me/application-command-index'),
+  ])
+  const commands = new Map(
+    indexes
+      .flatMap((index) => CommandIndexSchema.parse(index).application_commands)
+      .map((command) => [command.id, command]),
+  )
+  const matches = [...commands.values()].filter(
+    (command) =>
+      command.name === input.name &&
+      command.type === CHAT_INPUT &&
+      (input.application_id === undefined || command.application_id === input.application_id),
+  )
+  const [command] = matches
+  if (!command) throw new Error(`No slash command named ${input.name} is available here`)
+  if (matches.length > 1) {
+    throw new Error(
+      `Several bots have a command named ${input.name}; pass application_id, one of ${matches.map(({ application_id }) => application_id).join(', ')}`,
+    )
+  }
+  return command
+}
+
+const COMMAND_ROUTES = [
+  'GET /channels/{channel_id}',
+  'GET /guilds/{guild_id}/application-command-index',
+  'GET /channels/{channel_id}/application-command-index',
+  'GET /users/@me/application-command-index',
+  'POST /interactions',
+] as const
+
+const commandInput = (optionsDescription: string) => ({
+  ...location,
+  name: z.string().min(1).max(32).describe('Command name, without the slash'),
+  application_id: snowflake('Application')
+    .optional()
+    .describe(
+      'Application ID (snowflake) of the bot, when several bots have a command of that name',
+    ),
+  options: z.array(z.record(z.string(), z.unknown())).optional().describe(optionsDescription),
+})
+
+const commandData = (
+  command: Awaited<ReturnType<typeof findSlashCommand>>,
+  options: readonly Record<string, unknown>[] | undefined,
+) => ({
+  version: command.version,
+  id: command.id,
+  name: command.name,
+  type: CHAT_INPUT,
+  options: options ?? [],
+  application_command: command,
+  attachments: [],
+})
+
 export const interactionTools = [
   defineTool({
     name: 'discord_click_button',
     toolset: 'interactions',
     command: ['interaction', 'click'],
     title: 'Click a button',
-    description: `Click a button on a bot's message, as a person would in the client. The button is named by its custom_id, from the message's components. ${STORE_NOTE}`,
+    description: `Click a button on a bot's message, as a person would in the client. The button is named by its custom_id, from the message's components. When the bot answers with a modal, the result holds it; fill it in with discord_submit_modal. ${STORE_NOTE}`,
     profileTypes: USER_ONLY,
     access: 'write',
     routes: [
@@ -112,7 +188,7 @@ export const interactionTools = [
     toolset: 'interactions',
     command: ['interaction', 'select'],
     title: 'Choose in a select menu',
-    description: `Choose values in a select menu on a bot's message. Values are the option values of a string select, or user, role or channel IDs for those selects. ${STORE_NOTE}`,
+    description: `Choose values in a select menu on a bot's message. Values are the option values of a string select, or user, role or channel IDs for those selects. When the bot answers with a modal, the result holds it; fill it in with discord_submit_modal. ${STORE_NOTE}`,
     profileTypes: USER_ONLY,
     access: 'write',
     routes: [
@@ -139,65 +215,94 @@ export const interactionTools = [
     toolset: 'interactions',
     command: ['interaction', 'command'],
     title: 'Run a slash command',
-    description: `Run a bot's slash command in a channel, as typing it in the client would. Options go in Discord's form, with subcommands as options of type 1 or 2 holding their own options. ${STORE_NOTE}`,
+    description: `Run a bot's slash command in a channel, as typing it in the client would, including commands of apps the user installed to their account. Options go in Discord's form, with subcommands as options of type 1 or 2 holding their own options. When the bot answers with a modal, the result holds it; fill it in with discord_submit_modal. ${STORE_NOTE}`,
     profileTypes: USER_ONLY,
     access: 'write',
-    routes: [
-      'GET /channels/{channel_id}',
-      'GET /guilds/{guild_id}/application-command-index',
-      'GET /channels/{channel_id}/application-command-index',
-      'POST /interactions',
-    ],
-    input: {
-      ...location,
-      name: z.string().min(1).max(32).describe('Command name, without the slash'),
-      application_id: snowflake('Application')
-        .optional()
-        .describe(
-          'Application ID (snowflake) of the bot, when several bots have a command of that name',
-        ),
-      options: z
-        .array(z.record(z.string(), z.unknown()))
-        .optional()
-        .describe('Options such as [{"name":"text","type":3,"value":"hi"}]'),
-    },
+    routes: COMMAND_ROUTES,
+    input: commandInput('Options such as [{"name":"text","type":3,"value":"hi"}]'),
     run: async (rest, input, context) => {
       const store = context.gatewayStore()
       const guildId = await guildIdOf(rest, input.channel_id, input.guild_id)
-      const index = CommandIndexSchema.parse(
-        await rest.request(
-          'GET',
-          guildId === undefined
-            ? `/channels/${input.channel_id}/application-command-index`
-            : `/guilds/${guildId}/application-command-index`,
-        ),
-      )
-      const matches = index.application_commands.filter(
-        (command) =>
-          command.name === input.name &&
-          command.type === CHAT_INPUT &&
-          (input.application_id === undefined || command.application_id === input.application_id),
-      )
-      const [command] = matches
-      if (!command) throw new Error(`No slash command named ${input.name} is available here`)
-      if (matches.length > 1) {
-        throw new Error(
-          `Several bots have a command named ${input.name}; pass application_id, one of ${matches.map(({ application_id }) => application_id).join(', ')}`,
-        )
-      }
+      const command = await findSlashCommand(rest, input, guildId)
       return createInteraction(rest, store, {
         type: 2,
         applicationId: command.application_id,
         guildId,
         channelId: input.channel_id,
+        data: commandData(command, input.options),
+      })
+    },
+  }),
+  defineTool({
+    name: 'discord_autocomplete_command',
+    toolset: 'interactions',
+    command: ['interaction', 'autocomplete'],
+    title: 'Get autocomplete choices',
+    description: `Ask a bot for the choices it suggests while an option of its slash command is being typed. Pass the options typed so far, with focused: true on the one being typed and its partial text as a string value. Returns the choices; run the command with discord_run_slash_command. ${STORE_NOTE}`,
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: COMMAND_ROUTES,
+    input: commandInput(
+      'Options typed so far, such as [{"name":"city","type":3,"value":"Tok","focused":true}]',
+    ),
+    run: async (rest, input, context) => {
+      const store = context.gatewayStore()
+      const guildId = await guildIdOf(rest, input.channel_id, input.guild_id)
+      const command = await findSlashCommand(rest, input, guildId)
+      return createInteraction(rest, store, {
+        type: 4,
+        applicationId: command.application_id,
+        guildId,
+        channelId: input.channel_id,
+        data: commandData(command, input.options),
+      })
+    },
+  }),
+  defineTool({
+    name: 'discord_submit_modal',
+    toolset: 'interactions',
+    command: ['interaction', 'submit-modal'],
+    title: 'Submit a modal',
+    description: `Fill in and submit the modal a bot last opened in a channel, after a button, select or slash command. Values are keyed by the custom_id of each input, from the modal's components: a string for a text input or radio group, a list for selects and checkbox groups, true or false for a checkbox. Inputs left out are sent empty. ${STORE_NOTE}`,
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['GET /channels/{channel_id}', 'POST /interactions'],
+    input: {
+      ...location,
+      modal_custom_id: z
+        .string()
+        .min(1)
+        .max(100)
+        .optional()
+        .describe("The modal's custom_id, to pick an older modal than the last one"),
+      values: z
+        .record(z.string(), z.union([z.string(), z.array(z.string()), z.boolean()]))
+        .default({})
+        .describe('Answers by input custom_id, such as {"reason":"Spam","agree":true}'),
+    },
+    run: async (rest, input, context) => {
+      const store = context.gatewayStore()
+      const modal = store
+        .events({ types: ['INTERACTION_MODAL_CREATE'], channelId: input.channel_id, limit: 50 })
+        .events.map(({ data }) => ModalSchema.parse(data))
+        .findLast(
+          (candidate) =>
+            input.modal_custom_id === undefined || candidate.custom_id === input.modal_custom_id,
+        )
+      if (!modal) {
+        throw new Error(
+          `No modal${input.modal_custom_id === undefined ? '' : ` ${input.modal_custom_id}`} was opened in channel ${input.channel_id} while the Gateway daemon was running`,
+        )
+      }
+      return createInteraction(rest, store, {
+        type: 5,
+        applicationId: modal.application.id,
+        guildId: await guildIdOf(rest, input.channel_id, input.guild_id),
+        channelId: input.channel_id,
         data: {
-          version: command.version,
-          id: command.id,
-          name: command.name,
-          type: CHAT_INPUT,
-          options: input.options ?? [],
-          application_command: command,
-          attachments: [],
+          id: modal.id,
+          custom_id: modal.custom_id,
+          components: modalSubmission(modal.components, input.values),
         },
       })
     },

@@ -239,6 +239,8 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `interactions` | `discord_click_button` | user | write |
 | `interactions` | `discord_choose_select_options` | user | write |
 | `interactions` | `discord_run_slash_command` | user | write |
+| `interactions` | `discord_autocomplete_command` | user | write |
+| `interactions` | `discord_submit_modal` | user | write |
 
 Tools for user profiles only, and `discord_get_member_verification`, send routes of Discord's own client that its OpenAPI spec leaves out. They follow the unofficial [Userdoccers](https://docs.discord.food/) documentation, have not been tried against the live API, and may break when Discord changes its client. [`docs/coverage.md`](../../docs/coverage.md#client-api) lists these routes.
 

@@ -58,11 +58,13 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_list_archived_threads: [{}, { private: true }],
   discord_list_invites: [{ channel_id: ID }, { guild_id: ID }],
   discord_list_webhooks: [{ channel_id: ID }, { guild_id: ID }],
+  discord_autocomplete_command: [{}, { guild_id: ID }],
   discord_run_slash_command: [{}, { guild_id: ID }],
+  discord_submit_modal: [{}, { guild_id: ID }],
 }
 
 // What the interaction tools read back: a message with the sample custom_id,
-// a command with the sample name, and the outcome of the interaction just sent.
+// a command with the sample name, a modal the bot opened, and the outcome of the interaction just sent.
 const fakeResponse = (path: string, query: unknown) => {
   if (/^\/channels\/\d+$/.test(path)) return {}
   if (path.endsWith('/messages') && query !== undefined && 'around' in (query as object)) {
@@ -94,12 +96,26 @@ const fakeResponse = (path: string, query: unknown) => {
 const fakeContext = (sentNonces: string[]): ToolContext => ({
   gatewayStore: () => ({
     messages: () => ({ messages: [], cursor: 0 }),
-    events: () => ({
-      events: sentNonces.map((nonce) => ({
-        type: 'INTERACTION_SUCCESS',
-        received_at: '2026-12-01T00:00:00.000Z',
-        data: { id: ID, nonce },
-      })),
+    events: ({ types }) => ({
+      events: types?.join() === 'INTERACTION_MODAL_CREATE'
+        ? [
+            {
+              type: 'INTERACTION_MODAL_CREATE',
+              received_at: '2026-12-01T00:00:00.000Z',
+              data: {
+                id: ID,
+                custom_id: 'modal',
+                title: 'Modal',
+                application: { id: ID },
+                components: [],
+              },
+            },
+          ]
+        : sentNonces.map((nonce): { type: string; received_at: string; data: unknown } => ({
+            type: 'INTERACTION_SUCCESS',
+            received_at: '2026-12-01T00:00:00.000Z',
+            data: { id: ID, nonce },
+          })),
       cursor: 0,
     }),
     session: () => ({ session_id: 'session', status: 'connected' }),

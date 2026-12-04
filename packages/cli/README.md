@@ -57,7 +57,7 @@ Every MCP tool has a command named by a noun and a verb, such as `message send` 
 
 Both reconnect on their own, resuming the session where Discord allows, and stop with an error when reconnecting cannot help, such as for a rejected token. A bot identifies with the guilds, guild message, DM and reaction intents and message content, or with `--intents`. Message content is privileged: switch on Message Content Intent in the Developer Portal, or pass intents without it. A user profile identifies like the web client in Chrome.
 
-The interaction commands, for user profiles, click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. Discord ties an interaction to a Gateway session, so they refuse to send unless the daemon is connected.
+The interaction commands, for user profiles, click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. `interaction autocomplete` asks a bot for the choices it suggests for an option being typed, and `interaction submit-modal` fills in and submits the modal a bot last opened in a channel. Discord ties an interaction to a Gateway session, so they refuse to send unless the daemon is connected.
 
 ## Profiles
 

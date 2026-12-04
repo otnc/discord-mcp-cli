@@ -36,24 +36,38 @@ const command = (applicationId: string) => ({
   type: 1,
 })
 
-/** Runs a tool against fake REST answers; every interaction it sends succeeds. */
+type Dispatch = { t: string; d: Record<string, unknown> }
+
+/**
+ * Runs a tool against fake REST answers, after the daemon stored `earlier`.
+ * Every interaction it sends succeeds, unless `outcome` answers otherwise.
+ */
 const run = async (
   name: string,
   input: Record<string, unknown>,
   answers: Record<string, unknown>,
+  {
+    earlier = [],
+    outcome = (nonce) => ({ t: 'INTERACTION_SUCCESS', d: { id: '9', nonce } }),
+  }: { earlier?: Dispatch[]; outcome?: (nonce: string) => Dispatch } = {},
 ) => {
   const db = new DatabaseSync(':memory:')
   const writer = createGatewayStoreWriter(db)
   writer.record({ t: 'READY', s: 1, d: { session_id: 'session-1', user: { id: '1' } } }, AT)
   writer.setStatus('connected', new Date().toISOString())
+  for (const event of earlier) writer.record({ ...event, s: 2 }, AT)
+  const allAnswers: Record<string, unknown> = {
+    'GET /users/@me/application-command-index': { application_commands: [] },
+    ...answers,
+  }
   const request = vi.fn(async (method: string, path: string, options?: { body?: unknown }) => {
     if (path === '/interactions') {
       const { nonce } = z.object({ nonce: z.string() }).parse(options?.body)
-      writer.record({ t: 'INTERACTION_SUCCESS', s: 2, d: { id: '9', nonce } }, AT)
+      writer.record({ ...outcome(nonce), s: 3 }, AT)
       return undefined
     }
-    if (!(`${method} ${path}` in answers)) throw new Error(`Unexpected ${method} ${path}`)
-    return answers[`${method} ${path}`]
+    if (!(`${method} ${path}` in allAnswers)) throw new Error(`Unexpected ${method} ${path}`)
+    return allAnswers[`${method} ${path}`]
   })
   const tool: DiscordTool | undefined = interactionTools.find(
     (candidate) => candidate.name === name,
@@ -212,5 +226,112 @@ describe('interaction tools', () => {
         },
       ),
     ).rejects.toThrow('No slash command named nope is available here')
+  })
+
+  it('runs a command of an app the user installed, listed once though both indexes have it', async () => {
+    const { interaction } = await run(
+      'discord_run_slash_command',
+      { channel_id: CHANNEL, guild_id: GUILD, name: 'roll' },
+      {
+        [`GET /guilds/${GUILD}/application-command-index`]: {
+          application_commands: [command(BOT)],
+        },
+        'GET /users/@me/application-command-index': {
+          application_commands: [command(BOT)],
+        },
+      },
+    )
+    expect(interaction).toMatchObject({ type: 2, application_id: BOT })
+  })
+
+  it('finds a command only the user index has', async () => {
+    const { interaction } = await run(
+      'discord_run_slash_command',
+      { channel_id: CHANNEL, guild_id: GUILD, name: 'roll' },
+      {
+        [`GET /guilds/${GUILD}/application-command-index`]: { application_commands: [] },
+        'GET /users/@me/application-command-index': {
+          application_commands: [command(OTHER_BOT)],
+        },
+      },
+    )
+    expect(interaction).toMatchObject({ application_id: OTHER_BOT })
+  })
+
+  it('returns the choices the bot suggests for the focused option', async () => {
+    const options = [{ name: 'city', type: 3, value: 'Tok', focused: true }]
+    const choices = [{ name: 'Tokyo', value: 'tokyo' }]
+    const { result, interaction } = await run(
+      'discord_autocomplete_command',
+      { channel_id: CHANNEL, guild_id: GUILD, name: 'roll', options },
+      {
+        [`GET /guilds/${GUILD}/application-command-index`]: {
+          application_commands: [command(BOT)],
+        },
+      },
+      {
+        outcome: (nonce) => ({
+          t: 'APPLICATION_COMMAND_AUTOCOMPLETE_RESPONSE',
+          d: { choices, nonce },
+        }),
+      },
+    )
+    expect(interaction).toMatchObject({ type: 4, application_id: BOT, data: { options } })
+    expect(result).toEqual({ outcome: 'succeeded', choices })
+  })
+
+  describe('submitting a modal', () => {
+    const modal = (id: string, customId: string, channelId = CHANNEL) => ({
+      t: 'INTERACTION_MODAL_CREATE',
+      d: {
+        id,
+        channel_id: channelId,
+        custom_id: customId,
+        title: 'Report',
+        application: { id: BOT },
+        components: [{ type: 18, id: 1, component: { type: 4, id: 2, custom_id: 'reason' } }],
+      },
+    })
+    const where = { channel_id: CHANNEL, guild_id: GUILD }
+
+    it('answers the last modal opened in the channel', async () => {
+      const { interaction } = await run(
+        'discord_submit_modal',
+        { ...where, values: { reason: 'Spam' } },
+        {},
+        {
+          earlier: [modal('700', 'old'), modal('701', 'report'), modal('702', 'other', '1')],
+        },
+      )
+      expect(interaction).toMatchObject({
+        type: 5,
+        application_id: BOT,
+        guild_id: GUILD,
+        channel_id: CHANNEL,
+        data: {
+          id: '701',
+          custom_id: 'report',
+          components: [
+            { type: 18, id: 1, component: { type: 4, id: 2, custom_id: 'reason', value: 'Spam' } },
+          ],
+        },
+      })
+    })
+
+    it('answers an older modal named by its custom_id', async () => {
+      const { interaction } = await run(
+        'discord_submit_modal',
+        { ...where, modal_custom_id: 'old' },
+        {},
+        { earlier: [modal('700', 'old'), modal('701', 'report')] },
+      )
+      expect(interaction).toMatchObject({ data: { id: '700', custom_id: 'old' } })
+    })
+
+    it('refuses when no modal was opened in the channel', async () => {
+      await expect(
+        run('discord_submit_modal', where, {}, { earlier: [modal('702', 'other', '1')] }),
+      ).rejects.toThrow(`No modal was opened in channel ${CHANNEL}`)
+    })
   })
 })
