@@ -97,25 +97,26 @@ const fakeContext = (sentNonces: string[]): ToolContext => ({
   gatewayStore: () => ({
     messages: () => ({ messages: [], cursor: 0 }),
     events: ({ types }) => ({
-      events: types?.join() === 'INTERACTION_MODAL_CREATE'
-        ? [
-            {
-              type: 'INTERACTION_MODAL_CREATE',
-              received_at: '2026-12-01T00:00:00.000Z',
-              data: {
-                id: ID,
-                custom_id: 'modal',
-                title: 'Modal',
-                application: { id: ID },
-                components: [],
+      events:
+        types?.join() === 'INTERACTION_MODAL_CREATE'
+          ? [
+              {
+                type: 'INTERACTION_MODAL_CREATE',
+                received_at: '2026-12-01T00:00:00.000Z',
+                data: {
+                  id: ID,
+                  custom_id: 'modal',
+                  title: 'Modal',
+                  application: { id: ID },
+                  components: [],
+                },
               },
-            },
-          ]
-        : sentNonces.map((nonce): { type: string; received_at: string; data: unknown } => ({
-            type: 'INTERACTION_SUCCESS',
-            received_at: '2026-12-01T00:00:00.000Z',
-            data: { id: ID, nonce },
-          })),
+            ]
+          : sentNonces.map((nonce): { type: string; received_at: string; data: unknown } => ({
+              type: 'INTERACTION_SUCCESS',
+              received_at: '2026-12-01T00:00:00.000Z',
+              data: { id: ID, nonce },
+            })),
       cursor: 0,
     }),
     session: () => ({ session_id: 'session', status: 'connected' }),
