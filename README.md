@@ -19,7 +19,7 @@ Both share a private core that talks to the Discord REST API directly, without a
 
 [`examples`](./examples) has minimal projects that host the MCP server on [Cloudflare Workers](./examples/cloudflare-workers) and [Vercel](./examples/vercel).
 
-[`docs/coverage.md`](./docs/coverage.md) lists which operations of Discord's OpenAPI spec the MCP tools cover. The rest are reachable with `discord-cli rest` and the opt-in `discord_rest` tool.
+[`docs/tools.md`](./docs/tools.md) lists every tool by toolset. [`docs/coverage.md`](./docs/coverage.md) lists which operations of Discord's OpenAPI spec the MCP tools cover. The rest are reachable with `discord-cli rest` and the opt-in `discord_rest` tool.
 
 ## Agent skill
 

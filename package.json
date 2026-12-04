@@ -37,7 +37,7 @@
     "release:version": "node scripts/release/next-version.js",
     "coverage:update-spec": "node scripts/api-coverage/discord-operations.js update",
     "coverage:check-spec": "node scripts/api-coverage/discord-operations.js check",
-    "coverage:docs": "vitest run packages/core/src/tools/api-coverage.test.ts --update"
+    "coverage:docs": "vitest run packages/core/src/tools/api-coverage.test.ts packages/core/src/tools/tool-docs.test.ts --update"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
