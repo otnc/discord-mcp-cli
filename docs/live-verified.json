@@ -1,6 +1,16 @@
 {
   "$comment": "Written by pnpm run test:live. Each route was sent by the named tool to the live API, and Discord answered with 2xx on that date.",
   "routes": {
+    "DELETE /applications/{application_id}/emojis/{emoji_id}": {
+      "tool": "discord_delete_application_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /applications/{application_id}/guilds/{guild_id}/commands/{command_id}": {
+      "tool": "discord_delete_command",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "DELETE /channels/{channel_id}": {
       "tool": "discord_delete_channel",
       "profile": "bot",
@@ -91,6 +101,56 @@
       "profile": "webhook",
       "verified": "2026-12-04"
     },
+    "GET /applications/@me": {
+      "tool": "discord_get_application",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}": {
+      "tool": "discord_get_application",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/commands": {
+      "tool": "discord_list_commands",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/emojis": {
+      "tool": "discord_list_application_emojis",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/emojis/{emoji_id}": {
+      "tool": "discord_list_application_emojis",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/entitlements": {
+      "tool": "discord_list_entitlements",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/guilds/{guild_id}/commands": {
+      "tool": "discord_list_commands",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/guilds/{guild_id}/commands/permissions": {
+      "tool": "discord_get_command_permissions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/guilds/{guild_id}/commands/{command_id}": {
+      "tool": "discord_get_command",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /applications/{application_id}/role-connections/metadata": {
+      "tool": "discord_get_role_connection_metadata",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /channels/{channel_id}": {
       "tool": "discord_get_channel",
       "profile": "bot",
@@ -158,6 +218,16 @@
     },
     "GET /channels/{channel_id}/webhooks": {
       "tool": "discord_list_webhooks",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /gateway": {
+      "tool": "discord_get_gateway",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /gateway/bot": {
+      "tool": "discord_get_gateway",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -341,6 +411,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /oauth2/applications/@me": {
+      "tool": "discord_get_oauth2_application",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /quests/@me": {
       "tool": "discord_list_quests",
       "profile": "user",
@@ -426,6 +501,26 @@
       "profile": "webhook",
       "verified": "2026-12-04"
     },
+    "PATCH /applications/@me": {
+      "tool": "discord_edit_application",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /applications/{application_id}": {
+      "tool": "discord_edit_application",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /applications/{application_id}/emojis/{emoji_id}": {
+      "tool": "discord_edit_application_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /applications/{application_id}/guilds/{guild_id}/commands/{command_id}": {
+      "tool": "discord_edit_command",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "PATCH /channels/{channel_id}": {
       "tool": "discord_edit_channel",
       "profile": "bot",
@@ -484,6 +579,16 @@
     "PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}": {
       "tool": "discord_edit_webhook_message",
       "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "POST /applications/{application_id}/emojis": {
+      "tool": "discord_create_application_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /applications/{application_id}/guilds/{guild_id}/commands": {
+      "tool": "discord_create_command",
+      "profile": "bot",
       "verified": "2026-12-04"
     },
     "POST /channels/{channel_id}/invites": {
@@ -554,6 +659,11 @@
     "POST /webhooks/{webhook_id}/{webhook_token}": {
       "tool": "discord_execute_webhook",
       "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "PUT /applications/{application_id}/guilds/{guild_id}/commands": {
+      "tool": "discord_set_commands",
+      "profile": "bot",
       "verified": "2026-12-04"
     },
     "PUT /channels/{channel_id}/messages/pins/{message_id}": {

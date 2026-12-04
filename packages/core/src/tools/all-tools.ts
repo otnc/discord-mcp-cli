@@ -1,4 +1,5 @@
 import { defaultTools } from './default-tools'
+import { applicationTools } from './toolsets/application-tools'
 import { auditLogTools } from './toolsets/audit-log-tools'
 import { automodTools } from './toolsets/automod-tools'
 import { channelAdminTools } from './toolsets/channel-admin-tools'
@@ -7,11 +8,13 @@ import { eventTools } from './toolsets/event-tools'
 import { guildAdminTools } from './toolsets/guild-admin-tools'
 import { guildMembershipTools } from './toolsets/guild-membership-tools'
 import { inboxTools } from './toolsets/inbox-tools'
+import { interactionResponseTools } from './toolsets/interaction-response-tools'
 import { interactionTools } from './toolsets/interaction-tools'
 import { inviteTools } from './toolsets/invite-tools'
 import { joinRequestTools } from './toolsets/join-request-tools'
 import { messageExtraTools } from './toolsets/message-extra-tools'
 import { moderationTools } from './toolsets/moderation-tools'
+import { monetizationTools } from './toolsets/monetization-tools'
 import { roleTools } from './toolsets/role-tools'
 import { soundboardTools } from './toolsets/soundboard-tools'
 import { threadTools } from './toolsets/thread-tools'
@@ -59,6 +62,9 @@ export const allTools = [
   ...userSavedMessageTools,
   ...userConnectionTools,
   ...userSessionTools,
+  ...applicationTools,
+  ...monetizationTools,
+  ...interactionResponseTools,
   ...inboxTools,
   ...interactionTools,
 ]

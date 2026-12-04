@@ -34,6 +34,9 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | [`user-saved-messages`](#user-saved-messages) | 3 |
 | [`user-connections`](#user-connections) | 3 |
 | [`user-sessions`](#user-sessions) | 2 |
+| [`applications`](#applications) | 20 |
+| [`monetization`](#monetization) | 5 |
+| [`interaction-responses`](#interaction-responses) | 4 |
 | [`inbox`](#inbox) | 3 |
 | [`interactions`](#interactions) | 5 |
 
@@ -368,6 +371,50 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | --- | --- | --- | --- | --- |
 | `discord_list_sessions` | `discord-cli session list` | user | read | List logged-in sessions |
 | `discord_log_out_sessions` | `discord-cli session log-out` | user | destructive | Log out sessions |
+
+## applications
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_get_application` | `discord-cli app get` | bot | read | Get an application |
+| `discord_edit_application` | `discord-cli app edit` | bot | write | Edit an application |
+| `discord_get_activity_instance` | `discord-cli app activity-instance` | bot | read | Get an Activity instance |
+| `discord_upload_application_attachment` | `discord-cli app upload-attachment` | bot | write | Upload an application attachment |
+| `discord_list_commands` | `discord-cli app-command list` | bot | read | List application commands |
+| `discord_get_command` | `discord-cli app-command get` | bot | read | Get an application command |
+| `discord_create_command` | `discord-cli app-command create` | bot | write | Create an application command |
+| `discord_edit_command` | `discord-cli app-command edit` | bot | write | Edit an application command |
+| `discord_delete_command` | `discord-cli app-command delete` | bot | destructive | Delete an application command |
+| `discord_set_commands` | `discord-cli app-command set-all` | bot | destructive | Replace all application commands |
+| `discord_get_command_permissions` | `discord-cli app-command permissions` | bot | read | Get command permissions |
+| `discord_set_command_permissions` | `discord-cli app-command set-permissions` | bot | write | Set command permissions |
+| `discord_list_application_emojis` | `discord-cli app-emoji list` | bot | read | List application emojis |
+| `discord_create_application_emoji` | `discord-cli app-emoji create` | bot | write | Upload an application emoji |
+| `discord_edit_application_emoji` | `discord-cli app-emoji edit` | bot | write | Rename an application emoji |
+| `discord_delete_application_emoji` | `discord-cli app-emoji delete` | bot | destructive | Delete an application emoji |
+| `discord_get_role_connection_metadata` | `discord-cli app role-connection-metadata` | bot | read | Get role connection metadata |
+| `discord_set_role_connection_metadata` | `discord-cli app set-role-connection-metadata` | bot | write | Set role connection metadata |
+| `discord_get_gateway` | `discord-cli app gateway` | bot | read | Get the Gateway URL |
+| `discord_get_oauth2_application` | `discord-cli app oauth-app` | bot | read | Get the bot's OAuth2 application |
+
+## monetization
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_list_entitlements` | `discord-cli entitlement list` | bot | read | List entitlements |
+| `discord_create_test_entitlement` | `discord-cli entitlement create-test` | bot | write | Grant a test entitlement |
+| `discord_delete_test_entitlement` | `discord-cli entitlement delete-test` | bot | destructive | Delete a test entitlement |
+| `discord_consume_entitlement` | `discord-cli entitlement consume` | bot | destructive | Consume an entitlement |
+| `discord_list_sku_subscriptions` | `discord-cli sku subscriptions` | bot | read | List SKU subscriptions |
+
+## interaction-responses
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_respond_to_interaction` | `discord-cli interaction-response send` | bot | write | Respond to an interaction |
+| `discord_get_interaction_response` | `discord-cli interaction-response get` | bot | read | Get an interaction response |
+| `discord_edit_interaction_response` | `discord-cli interaction-response edit` | bot | write | Edit an interaction response |
+| `discord_delete_interaction_response` | `discord-cli interaction-response delete` | bot | destructive | Delete an interaction response |
 
 ## inbox
 

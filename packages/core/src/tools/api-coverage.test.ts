@@ -43,11 +43,26 @@ const SAMPLE_CANDIDATES = [
   [ID, '223456789012345678'],
   [{}],
   [{ id: ID, position: 1 }],
+  [{ type: 1, key: 'x', name: 'x', description: 'x' }],
+  [],
   { appearance: { developerMode: true } },
 ]
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
 const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
+  discord_create_command: [{}, { guild_id: ID }],
+  discord_delete_command: [{}, { guild_id: ID }],
+  discord_edit_application: [{}, { application_id: ID }],
+  discord_edit_command: [{}, { guild_id: ID }],
+  discord_get_application: [{}, { application_id: ID }],
+  discord_get_command: [{}, { guild_id: ID }],
+  discord_get_command_permissions: [{}, { command_id: ID }],
+  discord_get_gateway: [{}, { shards: false }],
+  discord_list_application_emojis: [{}, { emoji_id: ID }],
+  discord_list_commands: [{}, { guild_id: ID }],
+  discord_list_entitlements: [{}, { entitlement_id: ID }],
+  discord_list_sku_subscriptions: [{}, { subscription_id: ID }],
+  discord_set_commands: [{}, { guild_id: ID }],
   discord_get_guild_permissions: [{ target_type: 'member' }, { target_type: 'role' }],
   discord_get_sticker: [{}, { guild_id: ID }],
   discord_get_widget: [{}, { image_style: 'shield' }],

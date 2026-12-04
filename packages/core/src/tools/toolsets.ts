@@ -28,6 +28,9 @@ export const TOOLSETS = [
   'user-saved-messages',
   'user-connections',
   'user-sessions',
+  'applications',
+  'monetization',
+  'interaction-responses',
   'inbox',
   'interactions',
 ] as const

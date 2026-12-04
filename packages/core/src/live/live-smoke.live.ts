@@ -94,6 +94,7 @@ const state = {
   eventId: '',
   emojiId: '',
   ruleId: '',
+  applicationId: '',
 }
 
 afterAll(async () => {
@@ -405,6 +406,67 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_edit_automod_rule', { ...rule, name: 'dmc live edited' })
     await run('discord_delete_automod_rule', rule)
     cleanups.delete('automod rule')
+  })
+
+  it('reads its application, the Gateway and entitlements', async () => {
+    const app = z
+      .object({ id: z.string(), description: z.string() })
+      .parse(await run('discord_get_application'))
+    state.applicationId = app.id
+    await run('discord_get_application', { application_id: app.id })
+    // Writing back the description it has changes nothing.
+    await run('discord_edit_application', { description: app.description })
+    await run('discord_get_oauth2_application')
+    await run('discord_get_gateway')
+    await run('discord_get_gateway', { shards: false })
+    await run('discord_list_commands', { application_id: app.id })
+    await run('discord_get_role_connection_metadata', { application_id: app.id })
+    await run('discord_list_entitlements', { application_id: app.id, limit: 5 })
+  })
+
+  it('creates, edits and deletes a guild command', async () => {
+    const scope = { application_id: state.applicationId, guild_id: guildId }
+    const existing = z
+      .array(z.record(z.string(), z.unknown()))
+      .parse(await run('discord_list_commands', scope))
+    const command = {
+      ...scope,
+      command_id: idOf(
+        await run('discord_create_command', {
+          ...scope,
+          name: 'dmc-live',
+          description: 'discord-mcp-cli live smoke test',
+        }),
+      ),
+    }
+    cleanups.set('command', () => run('discord_delete_command', command))
+    await run('discord_get_command', command)
+    await run('discord_edit_command', { ...command, description: 'edited' })
+    await run('discord_list_commands', scope)
+    await run('discord_get_command_permissions', scope)
+    await run('discord_delete_command', command)
+    cleanups.delete('command')
+    // Writing back the commands the guild had leaves them as they were.
+    await run('discord_set_commands', { ...scope, commands: existing })
+  })
+
+  it('creates, renames and deletes an application emoji', async () => {
+    const emoji = {
+      application_id: state.applicationId,
+      emoji_id: idOf(
+        await run('discord_create_application_emoji', {
+          application_id: state.applicationId,
+          name: `dmc_live_${Date.now()}`,
+          image: PIXEL_PNG,
+        }),
+      ),
+    }
+    cleanups.set('application emoji', () => run('discord_delete_application_emoji', emoji))
+    await run('discord_list_application_emojis', { application_id: state.applicationId })
+    await run('discord_list_application_emojis', emoji)
+    await run('discord_edit_application_emoji', { ...emoji, name: 'dmc_live_edited' })
+    await run('discord_delete_application_emoji', emoji)
+    cleanups.delete('application emoji')
   })
 
   it('sets and clears its own nickname', async () => {
