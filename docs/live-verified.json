@@ -1,4 +1,365 @@
 {
   "$comment": "Written by pnpm run test:live. Each route was sent by the named tool to the live API, and Discord answered with 2xx on that date.",
-  "routes": {}
+  "routes": {
+    "DELETE /channels/{channel_id}": {
+      "tool": "discord_delete_channel",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /channels/{channel_id}/messages/pins/{message_id}": {
+      "tool": "discord_unpin_message",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /channels/{channel_id}/messages/{message_id}": {
+      "tool": "discord_delete_message",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me": {
+      "tool": "discord_remove_reaction",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /guilds/{guild_id}/auto-moderation/rules/{rule_id}": {
+      "tool": "discord_delete_automod_rule",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /guilds/{guild_id}/emojis/{emoji_id}": {
+      "tool": "discord_delete_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id}": {
+      "tool": "discord_remove_member_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /guilds/{guild_id}/roles/{role_id}": {
+      "tool": "discord_delete_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}": {
+      "tool": "discord_delete_event",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /invites/{code}": {
+      "tool": "discord_delete_invite",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /webhooks/{webhook_id}": {
+      "tool": "discord_delete_webhook",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}": {
+      "tool": "discord_delete_webhook_message",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}": {
+      "tool": "discord_get_channel",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/invites": {
+      "tool": "discord_list_invites",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/messages": {
+      "tool": "discord_get_messages",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/messages/pins": {
+      "tool": "discord_get_pins",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/messages/{message_id}": {
+      "tool": "discord_get_message",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}": {
+      "tool": "discord_get_reactions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/threads/archived/public": {
+      "tool": "discord_list_archived_threads",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /channels/{channel_id}/webhooks": {
+      "tool": "discord_list_webhooks",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}": {
+      "tool": "discord_get_guild",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/audit-logs": {
+      "tool": "discord_get_audit_log",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/auto-moderation/rules": {
+      "tool": "discord_list_automod_rules",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/auto-moderation/rules/{rule_id}": {
+      "tool": "discord_get_automod_rule",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/bans": {
+      "tool": "discord_list_bans",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/channels": {
+      "tool": "discord_list_channels",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/emojis": {
+      "tool": "discord_list_emojis",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/invites": {
+      "tool": "discord_list_invites",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/members/{user_id}": {
+      "tool": "discord_get_member",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/roles": {
+      "tool": "discord_list_roles",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/scheduled-events": {
+      "tool": "discord_list_events",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/stickers": {
+      "tool": "discord_list_stickers",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/threads/active": {
+      "tool": "discord_list_active_threads",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/webhooks": {
+      "tool": "discord_list_webhooks",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /invites/{code}": {
+      "tool": "discord_get_invite",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /quests/@me": {
+      "tool": "discord_list_quests",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me": {
+      "tool": "discord_get_current_user",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/billing/subscriptions": {
+      "tool": "discord_list_subscriptions",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/channels": {
+      "tool": "discord_list_dms",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/guilds": {
+      "tool": "discord_list_guilds",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/guilds/premium/subscription-slots": {
+      "tool": "discord_list_boost_slots",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/relationships": {
+      "tool": "discord_list_relationships",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/settings-proto/{type}": {
+      "tool": "discord_get_settings",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/{user_id}": {
+      "tool": "discord_get_user",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /users/{user_id}/profile": {
+      "tool": "discord_get_user_profile",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /webhooks/{webhook_id}/{webhook_token}": {
+      "tool": "discord_get_webhook",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "GET /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}": {
+      "tool": "discord_get_webhook_message",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "PATCH /channels/{channel_id}": {
+      "tool": "discord_edit_channel",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /channels/{channel_id}/messages/{message_id}": {
+      "tool": "discord_edit_message",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/auto-moderation/rules/{rule_id}": {
+      "tool": "discord_edit_automod_rule",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/emojis/{emoji_id}": {
+      "tool": "discord_edit_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/members/@me": {
+      "tool": "discord_set_my_nickname",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/members/{user_id}": {
+      "tool": "discord_timeout_member",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/roles/{role_id}": {
+      "tool": "discord_edit_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}": {
+      "tool": "discord_edit_webhook_message",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "POST /channels/{channel_id}/invites": {
+      "tool": "discord_create_invite",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /channels/{channel_id}/messages": {
+      "tool": "discord_send_message",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /channels/{channel_id}/messages/bulk-delete": {
+      "tool": "discord_bulk_delete_messages",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /channels/{channel_id}/messages/{message_id}/threads": {
+      "tool": "discord_create_thread",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /channels/{channel_id}/webhooks": {
+      "tool": "discord_create_webhook",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /guilds/{guild_id}/auto-moderation/rules": {
+      "tool": "discord_create_automod_rule",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /guilds/{guild_id}/channels": {
+      "tool": "discord_create_channel",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /guilds/{guild_id}/emojis": {
+      "tool": "discord_create_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /guilds/{guild_id}/roles": {
+      "tool": "discord_create_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /guilds/{guild_id}/scheduled-events": {
+      "tool": "discord_create_event",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /users/@me/channels": {
+      "tool": "discord_open_dm",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "POST /webhooks/{webhook_id}/{webhook_token}": {
+      "tool": "discord_execute_webhook",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "PUT /channels/{channel_id}/messages/pins/{message_id}": {
+      "tool": "discord_pin_message",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me": {
+      "tool": "discord_add_reaction",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PUT /channels/{channel_id}/permissions/{overwrite_id}": {
+      "tool": "discord_set_channel_permissions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PUT /channels/{channel_id}/thread-members/@me": {
+      "tool": "discord_join_thread",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id}": {
+      "tool": "discord_add_member_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    }
+  }
 }
