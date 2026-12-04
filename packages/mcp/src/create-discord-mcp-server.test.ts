@@ -1,7 +1,6 @@
 import {
   allTools,
   DiscordApiError,
-  type DiscordTool,
   defaultTools,
   defineTool,
   type RestClient,

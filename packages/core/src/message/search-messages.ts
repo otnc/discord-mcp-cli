@@ -17,33 +17,40 @@ const SearchResultsSchema = z.looseObject({
   messages: z.array(z.array(z.unknown())),
 })
 
-export type SearchGuildMessagesOptions = {
+/** A guild, or a DM or group DM, which only user accounts can search. */
+export type SearchScope = { guildId: string } | { channelId: string }
+
+export type SearchMessagesOptions = {
   sleep?: (ms: number) => Promise<unknown>
 }
 
 /**
- * Searches a guild's messages with Discord's search filters, given as query
- * parameters such as `content`, `author_id` or `channel_id`. While the guild
- * is not yet indexed, Discord answers 202 with a `retry_after`; this waits and
+ * Searches the messages of a guild, or of a DM or group DM, with Discord's
+ * search filters, given as query parameters such as `content`, `author_id` or
+ * `channel_id`. While they are not yet indexed, Discord answers 202 with a `retry_after`; this waits and
  * asks again a few times, at most 10 seconds each, before giving up. The
  * `messages` field, an array of one-message arrays, is flattened.
  *
  * @example
- * const { total_results, messages } = await searchGuildMessages(rest, guildId, {
+ * const { total_results, messages } = await searchMessages(rest, { guildId }, {
  *   content: 'release notes',
  *   channel_id: [channelId],
  * })
  */
-export const searchGuildMessages = async (
+export const searchMessages = async (
   rest: RestClient,
-  guildId: string,
+  scope: SearchScope,
   query: Record<string, QueryValue | undefined>,
   {
     sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
-  }: SearchGuildMessagesOptions = {},
+  }: SearchMessagesOptions = {},
 ) => {
+  const [path, what] =
+    'guildId' in scope
+      ? [`/guilds/${scope.guildId}/messages/search`, 'guild']
+      : [`/channels/${scope.channelId}/messages/search`, 'channel']
   for (let attempt = 1; ; attempt++) {
-    const response = await rest.request('GET', `/guilds/${guildId}/messages/search`, { query })
+    const response = await rest.request('GET', path, { query })
     const notReady = IndexNotReadySchema.safeParse(response)
     if (!notReady.success) {
       const results = SearchResultsSchema.parse(response)
@@ -52,7 +59,7 @@ export const searchGuildMessages = async (
     if (attempt === MAX_ATTEMPTS) {
       const seconds = Math.max(1, Math.ceil(notReady.data.retry_after))
       throw new DiscordRestError(
-        `Discord is still indexing this guild for search. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.`,
+        `Discord is still indexing this ${what} for search. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.`,
       )
     }
     await sleep(Math.min(MAX_WAIT_MS, Math.max(MIN_WAIT_MS, notReady.data.retry_after * 1000)))

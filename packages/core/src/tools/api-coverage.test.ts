@@ -50,6 +50,7 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_click_button: [{}, { guild_id: ID }],
   discord_create_event: [{ channel_id: ID }],
   discord_create_thread: [{}, { message_id: ID }],
+  discord_edit_connection: [{ visibility: 1 }],
   discord_edit_member_voice: [{ mute: true }],
   discord_edit_profile: [{ bio: 'x' }],
   discord_edit_stage_voice_state: [{}, { user_id: ID }],

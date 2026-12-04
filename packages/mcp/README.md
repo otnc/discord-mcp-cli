@@ -198,10 +198,13 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `user-dms` | `discord_remove_group_dm_recipient` | user | destructive |
 | `user-dms` | `discord_accept_message_request` | user | write |
 | `user-dms` | `discord_reject_message_request` | user | destructive |
+| `user-dms` | `discord_search_dm_messages` | user | read |
 | `user-profile` | `discord_get_user_profile` | user | read |
 | `user-profile` | `discord_edit_profile` | user | write |
 | `user-profile` | `discord_get_note` | user | read |
 | `user-profile` | `discord_set_note` | user | write |
+| `user-profile` | `discord_join_hypesquad` | user | write |
+| `user-profile` | `discord_leave_hypesquad` | user | write |
 | `user-read-states` | `discord_mark_read` | user | write |
 | `user-billing` | `discord_list_subscriptions` | user | read |
 | `user-billing` | `discord_cancel_subscription` | user | destructive, confirmed |
@@ -221,6 +224,14 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `user-quests` | `discord_claim_quest_reward` | user | write, confirmed |
 | `user-settings` | `discord_get_settings` | user | read |
 | `user-settings` | `discord_edit_settings` | user | write |
+| `user-saved-messages` | `discord_list_saved_messages` | user | read |
+| `user-saved-messages` | `discord_save_message` | user | write |
+| `user-saved-messages` | `discord_unsave_message` | user | write |
+| `user-connections` | `discord_list_connections` | user | read |
+| `user-connections` | `discord_edit_connection` | user | write |
+| `user-connections` | `discord_remove_connection` | user | destructive |
+| `user-sessions` | `discord_list_sessions` | user | read |
+| `user-sessions` | `discord_log_out_sessions` | user | destructive |
 | `inbox` | `discord_inbox_messages` | bot, user | read |
 | `inbox` | `discord_inbox_events` | bot, user | read |
 | `inbox` | `discord_gateway_status` | bot, user | read |

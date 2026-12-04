@@ -6,8 +6,23 @@
   "operations": [
     {
       "method": "GET",
+      "path": "/auth/sessions",
+      "name": "Get Auth Sessions"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/sessions/logout",
+      "name": "Logout Auth Sessions"
+    },
+    {
+      "method": "GET",
       "path": "/channels/{channel_id}/application-command-index",
       "name": "Get Channel Application Command Index"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/search",
+      "name": "Search Channel Messages"
     },
     {
       "method": "POST",
@@ -53,6 +68,16 @@
       "method": "DELETE",
       "path": "/guilds/{guild_id}/premium/subscriptions/{subscription_id}",
       "name": "Delete Premium Guild Subscription"
+    },
+    {
+      "method": "DELETE",
+      "path": "/hypesquad/online",
+      "name": "Leave HypeSquad Online"
+    },
+    {
+      "method": "POST",
+      "path": "/hypesquad/online",
+      "name": "Join HypeSquad Online"
     },
     {
       "method": "POST",
@@ -103,6 +128,16 @@
       "method": "GET",
       "path": "/users/@me/channels",
       "name": "List Private Channels"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/connections/{connection_type}/{connection_id}",
+      "name": "Delete User Connection"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/connections/{connection_type}/{connection_id}",
+      "name": "Modify User Connection"
     },
     {
       "method": "GET",
@@ -168,6 +203,21 @@
       "method": "PUT",
       "path": "/users/@me/relationships/{user_id}",
       "name": "Create Relationship"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/saved-messages",
+      "name": "List Saved Messages"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/saved-messages/{channel_id}/{message_id}",
+      "name": "Unsave Message"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/saved-messages/{channel_id}/{message_id}",
+      "name": "Save Message"
     },
     {
       "method": "GET",

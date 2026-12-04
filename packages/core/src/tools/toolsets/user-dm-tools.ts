@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import { searchMessages } from '../../message/search-messages'
 import { defineTool } from '../define-tool'
 import { snowflake, USER_ONLY } from '../fields'
+import { searchFilters, searchQuery } from '../search-filters'
 
 const ACCEPTED = 2
 
@@ -85,5 +87,19 @@ export const userDmTools = [
     routes: ['DELETE /channels/{channel_id}/recipients/@me'],
     input: { channel_id: snowflake('Channel') },
     run: (rest, { channel_id }) => rest.request('DELETE', recipientPath(channel_id, '@me')),
+  }),
+  defineTool({
+    name: 'discord_search_dm_messages',
+    toolset: 'user-dms',
+    command: ['dm', 'search'],
+    title: 'Search a DM',
+    description:
+      'Search the messages of a DM or group DM by text, author, mentions or attachments, newest first unless sorted by relevance. Returns total_results and up to 25 messages per call; page with offset. For guild channels, use discord_search_messages.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /channels/{channel_id}/messages/search'],
+    input: { channel_id: snowflake('DM or group DM channel'), ...searchFilters },
+    run: (rest, { channel_id, ...filters }) =>
+      searchMessages(rest, { channelId: channel_id }, searchQuery(filters)),
   }),
 ]

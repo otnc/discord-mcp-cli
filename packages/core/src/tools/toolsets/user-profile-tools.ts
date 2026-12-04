@@ -2,6 +2,17 @@ import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import { imageDataUri, snowflake, USER_ONLY } from '../fields'
 
+const houseId = (house: 'bravery' | 'brilliance' | 'balance') => {
+  switch (house) {
+    case 'bravery':
+      return 1
+    case 'brilliance':
+      return 2
+    case 'balance':
+      return 3
+  }
+}
+
 export const userProfileTools = [
   defineTool({
     name: 'discord_get_user_profile',
@@ -71,5 +82,35 @@ export const userProfileTools = [
     input: { user_id: snowflake('User'), note: z.string().max(256).nullable() },
     run: (rest, { user_id, note }) =>
       rest.request('PUT', `/users/@me/notes/${user_id}`, { body: { note } }),
+  }),
+  defineTool({
+    name: 'discord_join_hypesquad',
+    toolset: 'user-profile',
+    command: ['hypesquad', 'join'],
+    title: 'Join a HypeSquad house',
+    description:
+      'Join a HypeSquad house, which shows its badge on your profile, replacing any other house.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['POST /hypesquad/online'],
+    input: {
+      house: z.enum(['bravery', 'brilliance', 'balance']),
+    },
+    run: (rest, { house }) =>
+      rest.request('POST', '/hypesquad/online', {
+        body: { house_id: houseId(house) },
+      }),
+  }),
+  defineTool({
+    name: 'discord_leave_hypesquad',
+    toolset: 'user-profile',
+    command: ['hypesquad', 'leave'],
+    title: 'Leave HypeSquad',
+    description: 'Leave your HypeSquad house and remove its badge.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['DELETE /hypesquad/online'],
+    input: {},
+    run: (rest) => rest.request('DELETE', '/hypesquad/online'),
   }),
 ]

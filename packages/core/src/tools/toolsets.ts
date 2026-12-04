@@ -21,6 +21,9 @@ export const TOOLSETS = [
   'user-gifts',
   'user-quests',
   'user-settings',
+  'user-saved-messages',
+  'user-connections',
+  'user-sessions',
   'inbox',
   'interactions',
 ] as const
