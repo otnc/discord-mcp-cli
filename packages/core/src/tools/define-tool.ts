@@ -3,7 +3,7 @@ import type { GatewayStoreReader } from '../gateway-store/create-gateway-store-r
 import type { RestClient } from '../rest/rest-client'
 import type { Toolset } from './toolsets'
 
-export type ProfileType = 'bot' | 'user' | 'webhook'
+export type ProfileType = 'bot' | 'user' | 'webhook' | 'oauth'
 
 /**
  * An operation as Discord's OpenAPI spec writes it, such as

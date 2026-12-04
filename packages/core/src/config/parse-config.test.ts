@@ -13,6 +13,17 @@ describe('parseConfig', () => {
     expect(config.profiles['user-main']).toMatchObject({ apiVersion: 9, gatewayVersion: 9 })
   })
 
+  it('defaults OAuth2 profiles to API v10', () => {
+    const config = parseConfig(`{
+      "profiles": { "oauth-main": { "type": "oauth", "token": { "env": "DISCORD_OAUTH_TOKEN" } } }
+    }`)
+    expect(config.profiles['oauth-main']).toEqual({
+      type: 'oauth',
+      token: { from: 'env', name: 'DISCORD_OAUTH_TOKEN' },
+      apiVersion: 10,
+    })
+  })
+
   it('reads the allowlists into sets, and leaves them unset when absent', () => {
     const config = parseConfig(`{
       "allowedGuilds": ["100000000000000001", "100000000000000001"],
@@ -76,7 +87,7 @@ describe('parseConfig', () => {
       'an unknown key next to env',
       '{ "profiles": { "b": { "type": "bot", "token": { "env": "X", "x": 1 } } } }',
     ],
-    ['an unknown profile type', '{ "profiles": { "b": { "type": "oauth", "token": "t" } } }'],
+    ['an unknown profile type', '{ "profiles": { "b": { "type": "client", "token": "t" } } }'],
     [
       'a webhook profile with a token',
       '{ "profiles": { "w": { "type": "webhook", "token": "t" } } }',

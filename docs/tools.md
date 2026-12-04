@@ -39,6 +39,7 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | [`monetization`](#monetization) | 5 |
 | [`interaction-responses`](#interaction-responses) | 4 |
 | [`social-sdk`](#social-sdk) | 16 |
+| [`oauth2`](#oauth2) | 8 |
 | [`inbox`](#inbox) | 3 |
 | [`interactions`](#interactions) | 5 |
 
@@ -46,9 +47,9 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
-| `discord_get_current_user` | `discord-cli user me` | bot, user | read | Get the current user |
+| `discord_get_current_user` | `discord-cli user me` | bot, user, oauth | read | Get the current user |
 | `discord_get_user` | `discord-cli user get` | bot, user | read | Get a user |
-| `discord_list_guilds` | `discord-cli guild list` | bot, user | read | List guilds |
+| `discord_list_guilds` | `discord-cli guild list` | bot, user, oauth | read | List guilds |
 | `discord_open_dm` | `discord-cli dm open` | bot, user | write | Open a DM channel |
 | `discord_get_guild` | `discord-cli guild get` | bot, user | read | Get a guild |
 | `discord_list_channels` | `discord-cli channel list` | bot, user | read | List channels |
@@ -382,7 +383,7 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
-| `discord_list_connections` | `discord-cli connection list` | user | read | List connected accounts |
+| `discord_list_connections` | `discord-cli connection list` | user, oauth | read | List connected accounts |
 | `discord_edit_connection` | `discord-cli connection edit` | user | write | Edit a connected account |
 | `discord_remove_connection` | `discord-cli connection remove` | user | destructive | Remove a connected account |
 
@@ -457,6 +458,19 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_set_message_moderation_metadata` | `discord-cli lobby moderate-message` | bot | write | Attach moderation metadata to a message |
 | `discord_get_provisional_token` | `discord-cli provisional-account token` | bot | write | Get a provisional account token |
 | `discord_unmerge_provisional_account` | `discord-cli provisional-account unmerge` | bot | destructive | Unmerge a provisional account |
+
+## oauth2
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_get_oauth2_authorization` | `discord-cli oauth authorization` | oauth | read | Get the current authorization |
+| `discord_get_oauth2_public_keys` | `discord-cli oauth keys` | bot, user, oauth | read | Get the OAuth2 public keys |
+| `discord_get_openid_userinfo` | `discord-cli oauth userinfo` | oauth | read | Get the OpenID Connect user info |
+| `discord_get_my_member` | `discord-cli oauth member` | oauth | read | Get your member in a guild |
+| `discord_list_my_entitlements` | `discord-cli oauth entitlements` | oauth | read | List your entitlements to an application |
+| `discord_get_my_role_connection` | `discord-cli oauth role-connection` | oauth | read | Get your role connection |
+| `discord_set_my_role_connection` | `discord-cli oauth set-role-connection` | oauth | write | Set your role connection |
+| `discord_delete_my_role_connection` | `discord-cli oauth delete-role-connection` | oauth | destructive | Delete your role connection |
 
 ## inbox
 

@@ -19,8 +19,8 @@ export type ProfileSelection = {
   token?: string
   /** The name of an environment variable that holds the token, such as with `--token-env`. */
   tokenEnv?: string
-  /** What `token` or `tokenEnv` holds: a bot or user token, or a webhook URL. */
-  tokenType?: 'bot' | 'user' | 'webhook'
+  /** What `token` or `tokenEnv` holds: a bot or user token, a webhook URL or an OAuth2 access token. */
+  tokenType?: Profile['type']
   /** A profile name from the config, such as with `--profile`. */
   profileName?: string
   /** Accepts the user token risk for this run, on top of the config setting. */
@@ -91,7 +91,7 @@ const pickProfile = ({
  * Chooses the profile for a run, in this order: a direct token, a token
  * environment variable, a named config profile, `DISCORD_BOT_TOKEN`, and the
  * config's `defaultProfile`. A direct token is a bot token unless `tokenType`
- * says it is a user token or a webhook URL.
+ * says it is a user token, a webhook URL or an OAuth2 access token.
  *
  * Throws when nothing selects a profile, when a named profile is missing, or
  * when the chosen profile is a user profile and neither the config nor

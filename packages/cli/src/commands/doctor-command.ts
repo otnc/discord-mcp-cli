@@ -15,6 +15,12 @@ const IdentitySchema = z.object({
   name: z.string().optional(),
 })
 
+const AuthorizationSchema = z.object({
+  application: z.object({ id: z.string(), name: z.string() }),
+  scopes: z.array(z.string()),
+  expires: z.string(),
+})
+
 type Check = { name: string; ok: boolean; detail: string }
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
@@ -55,16 +61,30 @@ const runChecks = async (args: ParsedArgs<typeof doctorArgs>) => {
   )
   if (!connection) return checks
 
-  // A webhook token can only read its own webhook; other profiles read their account.
-  const identityPath = connection.profileType === 'webhook' ? '' : '/users/@me'
-  await connection.rest.request('GET', identityPath).then(
-    (body) => {
-      const identity = IdentitySchema.parse(body)
-      checks.push({
-        name: 'discord',
-        ok: true,
-        detail: `authenticated as ${identity.username ?? identity.name ?? 'unknown'} (${identity.id})`,
-      })
+  const describeIdentity = async () => {
+    switch (connection.profileType) {
+      case 'bot':
+      case 'user': {
+        const user = IdentitySchema.parse(await connection.rest.request('GET', '/users/@me'))
+        return `authenticated as ${user.username ?? 'unknown'} (${user.id})`
+      }
+      // A webhook token can only read its own webhook.
+      case 'webhook': {
+        const webhook = IdentitySchema.parse(await connection.rest.request('GET', ''))
+        return `authenticated as ${webhook.name ?? 'unknown'} (${webhook.id})`
+      }
+      // /users/@me needs the identify scope; /oauth2/@me works with any scope.
+      case 'oauth': {
+        const { application, scopes, expires } = AuthorizationSchema.parse(
+          await connection.rest.request('GET', '/oauth2/@me'),
+        )
+        return `authorized for ${application.name} (${application.id}) with ${scopes.join(' ')}, until ${expires}`
+      }
+    }
+  }
+  await describeIdentity().then(
+    (detail) => {
+      checks.push({ name: 'discord', ok: true, detail })
     },
     (error: unknown) => {
       checks.push({ name: 'discord', ok: false, detail: errorMessage(error) })

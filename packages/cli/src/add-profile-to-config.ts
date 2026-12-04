@@ -5,7 +5,7 @@ import { applyEdits, type JSONPath, modify } from 'jsonc-parser'
 export type CredentialSource = string | { env: string }
 
 export type NewProfile =
-  | { type: 'bot' | 'user'; token: CredentialSource }
+  | { type: 'bot' | 'user' | 'oauth'; token: CredentialSource }
   | { type: 'webhook'; url: CredentialSource }
 
 export type AddProfileOptions = {

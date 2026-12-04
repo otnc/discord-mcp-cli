@@ -2,7 +2,7 @@
   "name": "discord-mcp-cli",
   "version": "0.0.0",
   "private": true,
-  "description": "Discord operations from the command line and MCP, with bot, user and webhook auth",
+  "description": "Discord operations from the command line and MCP, with bot, user, webhook and OAuth2 auth",
   "homepage": "https://github.com/otnc/discord-mcp-cli#readme",
   "bugs": {
     "url": "https://github.com/otnc/discord-mcp-cli/issues"

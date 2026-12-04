@@ -26,29 +26,32 @@ export const openGateway = async (
   config: Awaited<ReturnType<typeof loadCliConfig>>['config'],
 ) => {
   const { profile, profileName, superProperties } = await connect(args, config)
-  const identify = (() => {
+  const { identify, version } = (() => {
     switch (profile.type) {
       case 'bot':
-        return identifyPayload({
-          type: 'bot',
-          token: profile.token,
-          intents:
-            args.intents === undefined ? DEFAULT_BOT_INTENTS : IntentsSchema.parse(args.intents),
-          os: process.platform,
-        })
+        return {
+          identify: identifyPayload({
+            type: 'bot',
+            token: profile.token,
+            intents:
+              args.intents === undefined ? DEFAULT_BOT_INTENTS : IntentsSchema.parse(args.intents),
+            os: process.platform,
+          }),
+          version: profile.gatewayVersion,
+        }
       case 'user':
         if (superProperties === undefined) throw new Error('A user profile has super properties')
-        return identifyPayload({ type: 'user', token: profile.token, superProperties })
+        return {
+          identify: identifyPayload({ type: 'user', token: profile.token, superProperties }),
+          version: profile.gatewayVersion,
+        }
       case 'webhook':
+      case 'oauth':
         throw new Error(
-          `${profileName} is a webhook profile, which cannot connect to the Gateway. Use a bot or user profile.`,
+          `${profileName} is a ${profile.type} profile, which cannot connect to the Gateway. Use a bot or user profile.`,
         )
     }
   })()
-  const gateway = createGatewayClient({
-    url: GATEWAY_URL,
-    version: profile.gatewayVersion,
-    identify,
-  })
+  const gateway = createGatewayClient({ url: GATEWAY_URL, version, identify })
   return { gateway, profileName, profileType: profile.type }
 }

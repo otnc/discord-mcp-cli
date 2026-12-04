@@ -81,6 +81,7 @@ Set up a guild with nothing in it you care about, and a bot in it with the Admin
 | `DISCORD_LIVE_GUILD_ID` | The test guild |
 | `DISCORD_LIVE_TARGET_USER_ID` | Optional. A second account in the guild, which the bot times out for a minute and sends a DM |
 | `DISCORD_LIVE_SOCIAL_SDK` | Optional. `1` to create, use and delete a Social SDK lobby, which needs the Social SDK turned on for the bot's application in the Developer Portal |
+| `DISCORD_LIVE_OAUTH_TOKEN` | Optional. An OAuth2 access token, used as an OAuth2 profile to read what its scopes allow, such as the member object in the test guild with `guilds.members.read`. The client credentials grant (`POST /oauth2/token` with the application's ID and secret and `grant_type=client_credentials`) gives one for the application's owner |
 | `DISCORD_LIVE_WEBHOOK_URL` | Optional. A webhook URL in the test guild, used as a webhook profile to send, edit and delete a message. The bot steps also try webhooks, with one they create |
 | `DISCORD_LIVE_USER_TOKEN` | Optional. A user token for the user profile steps, which only read |
 | `DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK` | `1` to run the user profile steps. Automating a user account breaks Discord's Terms of Service; use an account you can lose |

@@ -12,7 +12,7 @@ import { ask, askHidden } from '../ask'
 import { confirm } from '../confirm'
 import { defineCliCommand } from '../define-cli-command'
 
-const PROFILE_TYPES = ['bot', 'user', 'webhook'] as const
+const PROFILE_TYPES = ['bot', 'user', 'webhook', 'oauth'] as const
 type ProfileType = (typeof PROFILE_TYPES)[number]
 
 const setupArgs = {
@@ -31,7 +31,8 @@ const setupArgs = {
   type: {
     type: 'enum',
     options: [...PROFILE_TYPES],
-    description: 'What the profile holds: a bot or user token, or a webhook URL',
+    description:
+      'What the profile holds: a bot or user token, a webhook URL, or an OAuth2 access token (oauth)',
   },
   'token-env': {
     type: 'string',
@@ -57,6 +58,7 @@ const DEFAULT_ENV_NAMES = {
   bot: 'DISCORD_BOT_TOKEN',
   user: 'DISCORD_USER_TOKEN',
   webhook: 'DISCORD_WEBHOOK_URL',
+  oauth: 'DISCORD_OAUTH_TOKEN',
 } as const satisfies Record<ProfileType, string>
 
 const parseProfileType = (answer: string) => {

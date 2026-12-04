@@ -43,6 +43,12 @@ describe('createProfileRestClient', () => {
     expect(warnings).toEqual([])
   })
 
+  it('authenticates an OAuth2 access token with the Bearer prefix', async () => {
+    const { url, headers } = await send({ type: 'oauth', token: 'access-token' }, '/oauth2/@me')
+    expect(url).toBe('https://discord.com/api/v10/oauth2/@me')
+    expect(headers.get('authorization')).toBe('Bearer access-token')
+  })
+
   it('authenticates a user with the bare token and the web client headers', async () => {
     const { url, headers, warnings } = await send(
       { type: 'user', token: 'user-token' },

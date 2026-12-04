@@ -20,6 +20,7 @@ const botToken = env.DISCORD_LIVE_BOT_TOKEN
 const targetUserId = env.DISCORD_LIVE_TARGET_USER_ID
 const webhookUrl = env.DISCORD_LIVE_WEBHOOK_URL
 const socialSdk = env.DISCORD_LIVE_SOCIAL_SDK === '1'
+const oauthToken = env.DISCORD_LIVE_OAUTH_TOKEN
 const userToken =
   env.DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK === '1' ? env.DISCORD_LIVE_USER_TOKEN : undefined
 
@@ -455,6 +456,7 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     // Writing back the description it has changes nothing.
     await run('discord_edit_application', { description: app.description })
     await run('discord_get_oauth2_application')
+    await run('discord_get_oauth2_public_keys')
     await run('discord_get_gateway')
     await run('discord_get_gateway', { shards: false })
     await run('discord_list_commands', { application_id: app.id })
@@ -563,6 +565,32 @@ describe.skipIf(webhookUrl === undefined)('webhook profile', () => {
     await run('discord_get_webhook_message', { message_id })
     await run('discord_edit_webhook_message', { message_id, content: 'live, edited' })
     await run('discord_delete_webhook_message', { message_id })
+  })
+})
+
+describe.skipIf(oauthToken === undefined)('OAuth2 profile, reading only', () => {
+  const run = connectOnFirstRun(() => ProfileSchema.parse({ type: 'oauth', token: oauthToken }))
+
+  it('reads what the scopes of the token allow', async () => {
+    const { application, scopes } = z
+      .object({ application: IdSchema, scopes: z.array(z.string()) })
+      .parse(await run('discord_get_oauth2_authorization'))
+    await run('discord_get_oauth2_public_keys')
+    const granted = new Set(scopes)
+    const application_id = application.id
+    if (granted.has('identify')) await run('discord_get_current_user')
+    if (granted.has('guilds')) await run('discord_list_guilds')
+    if (granted.has('connections')) await run('discord_list_connections')
+    if (granted.has('openid')) await run('discord_get_openid_userinfo')
+    if (granted.has('guilds.members.read') && guildId !== '') {
+      await run('discord_get_my_member', { guild_id: guildId })
+    }
+    if (granted.has('applications.entitlements')) {
+      await run('discord_list_my_entitlements', { application_id })
+    }
+    if (granted.has('role_connections.write')) {
+      await run('discord_get_my_role_connection', { application_id })
+    }
   })
 })
 

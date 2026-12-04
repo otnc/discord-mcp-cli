@@ -15,6 +15,7 @@ export type ProfileRestClientOptions = Omit<RestClientOptions, 'baseUrl' | 'head
  * - user: `Authorization: <token>` against `/api/v{apiVersion}`, plus the web
  *   client headers, after looking up the current client build number and
  *   Chrome version (see `resolveUserClientHeaders`)
+ * - oauth: `Authorization: Bearer <access token>` against `/api/v{apiVersion}`
  * - webhook: no `Authorization`; paths are relative to the unversioned
  *   `/api/webhooks/{id}/{token}`, so `''` executes the webhook
  *
@@ -50,6 +51,14 @@ export const createProfileRestClient = async (
         headers: { ...headers, Authorization: profile.token.reveal() },
       })
       return { rest, warnings, superProperties }
+    }
+    case 'oauth': {
+      const rest = createRestClient({
+        ...options,
+        baseUrl: restBaseUrl(profile.apiVersion),
+        headers: { Authorization: `Bearer ${profile.token.reveal()}`, 'User-Agent': botUserAgent },
+      })
+      return { rest, warnings: [], superProperties: undefined }
     }
     case 'webhook': {
       const rest = createRestClient({

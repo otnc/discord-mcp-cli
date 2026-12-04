@@ -15,6 +15,7 @@ import { joinRequestTools } from './toolsets/join-request-tools'
 import { messageExtraTools } from './toolsets/message-extra-tools'
 import { moderationTools } from './toolsets/moderation-tools'
 import { monetizationTools } from './toolsets/monetization-tools'
+import { oauth2Tools } from './toolsets/oauth2-tools'
 import { roleTools } from './toolsets/role-tools'
 import { socialSdkTools } from './toolsets/social-sdk-tools'
 import { soundboardTools } from './toolsets/soundboard-tools'
@@ -69,6 +70,7 @@ export const allTools = [
   ...monetizationTools,
   ...interactionResponseTools,
   ...socialSdkTools,
+  ...oauth2Tools,
   ...inboxTools,
   ...interactionTools,
 ]

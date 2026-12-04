@@ -181,7 +181,7 @@ describe('discord-cli setup in a terminal', () => {
     expect(
       vi.mocked(ask).mock.calls.map(([question, , defaultAnswer]) => [question, defaultAnswer]),
     ).toEqual([
-      ['Profile type (bot, user, webhook)', 'bot'],
+      ['Profile type (bot, user, webhook, oauth)', 'bot'],
       ['Profile name', 'bot-main'],
       [expect.stringContaining('Read the token from an environment variable'), 'env'],
       ['Environment variable', 'DISCORD_BOT_TOKEN'],

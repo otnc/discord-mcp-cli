@@ -1,6 +1,6 @@
 # @djsk/discord-cli
 
-> Discord operations from the command line, with bot, user and webhook auth.
+> Discord operations from the command line, with bot, user, webhook and OAuth2 auth.
 
 > [!WARNING]
 > This package is under early development. Nothing is published to npm yet.
@@ -63,7 +63,7 @@ The interaction commands, for user profiles, click a button (`interaction click`
 
 The profile is chosen in this order:
 
-1. `--token <token>`, a bot token unless `--token-type` is `user` (a user token) or `webhook` (a webhook URL). The token stays in shell history and is visible in process lists, so prefer the options below.
+1. `--token <token>`, a bot token unless `--token-type` is `user` (a user token), `webhook` (a webhook URL) or `oauth` (an OAuth2 access token). The token stays in shell history and is visible in process lists, so prefer the options below.
 2. `--token-env <NAME>`, an environment variable that holds the token.
 3. `--profile <name>`, a profile from the config file.
 4. The `DISCORD_BOT_TOKEN` environment variable.
@@ -82,6 +82,8 @@ The config file is `$DISCORD_MCP_CLI_CONFIG`, or `discord-mcp-cli/config.jsonc` 
 ```
 
 A token can also be written inline (`"token": "..."`). Outside Windows, the file must then be mode 600.
+
+An `oauth` profile holds an OAuth2 access token and sends it as `Authorization: Bearer`. It acts for the user who authorized the token, within the scopes granted, and has the commands of the `oauth2` toolset, such as `oauth member` and `oauth role-connection`, plus `user me`, `guild list` and `connection list`. Access tokens expire, usually after a week, and the profile does not refresh them: `doctor` shows the expiry, and a new token replaces the old one. An `oauth` profile cannot connect to the Gateway.
 
 `"allowedGuilds"` and `"allowedChannels"` list the guild and channel IDs that may be reached. With either set, `rest` checks the path before sending it: `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths must point inside the lists, and other paths are refused. A channel also allows its threads, and a category allows its channels. Webhook profiles are not checked. The MCP server reads the same lists.
 

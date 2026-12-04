@@ -431,6 +431,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /oauth2/keys": {
+      "tool": "discord_get_oauth2_public_keys",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /quests/@me": {
       "tool": "discord_list_quests",
       "profile": "user",

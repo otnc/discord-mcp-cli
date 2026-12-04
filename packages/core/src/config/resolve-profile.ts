@@ -44,6 +44,12 @@ export const resolveProfile = (profile: Profile, env: NodeJS.ProcessEnv) => {
       }
     case 'webhook':
       return { type: profile.type, ...parseWebhookUrl(readSecret(profile.url, env)) }
+    case 'oauth':
+      return {
+        type: profile.type,
+        token: createSecret(readSecret(profile.token, env)),
+        apiVersion: profile.apiVersion,
+      }
   }
 }
 

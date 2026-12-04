@@ -25,8 +25,8 @@ export const userConnectionTools = [
     command: ['connection', 'list'],
     title: 'List connected accounts',
     description:
-      'List the accounts on other services connected to your Discord account, such as Steam or GitHub, with whether each shows on your profile.',
-    profileTypes: USER_ONLY,
+      'List the accounts on other services connected to your Discord account, such as Steam or GitHub, with whether each shows on your profile. An OAuth2 profile needs the connections scope.',
+    profileTypes: ['user', 'oauth'],
     access: 'read',
     routes: ['GET /users/@me/connections'],
     input: {},

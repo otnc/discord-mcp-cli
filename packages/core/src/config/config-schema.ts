@@ -39,10 +39,18 @@ export const WebhookProfileSchema = z.strictObject({
   url: SecretSourceSchema,
 })
 
+/** An OAuth2 access token, sent as `Authorization: Bearer`. It cannot connect to the Gateway. */
+export const OAuthProfileSchema = z.strictObject({
+  type: z.literal('oauth'),
+  token: SecretSourceSchema,
+  apiVersion: versionSchema(10),
+})
+
 export const ProfileSchema = z.discriminatedUnion('type', [
   BotProfileSchema,
   UserProfileSchema,
   WebhookProfileSchema,
+  OAuthProfileSchema,
 ])
 
 export const ConfigSchema = z

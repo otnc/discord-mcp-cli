@@ -8,8 +8,9 @@ export const accountTools = [
     toolset: 'default',
     command: ['user', 'me'],
     title: 'Get the current user',
-    description: 'Get the bot or user account that the profile is signed in as.',
-    profileTypes: BOT_OR_USER,
+    description:
+      'Get the account the profile is signed in as: the bot, the user, or for an OAuth2 profile the user who authorized the token (identify scope).',
+    profileTypes: ['bot', 'user', 'oauth'],
     access: 'read',
     routes: ['GET /users/@me'],
     input: {},
@@ -32,8 +33,9 @@ export const accountTools = [
     toolset: 'default',
     command: ['guild', 'list'],
     title: 'List guilds',
-    description: 'List the guilds (servers) the account is a member of, up to 200 per call.',
-    profileTypes: BOT_OR_USER,
+    description:
+      'List the guilds (servers) the account is a member of, up to 200 per call. An OAuth2 profile needs the guilds scope.',
+    profileTypes: ['bot', 'user', 'oauth'],
     access: 'read',
     routes: ['GET /users/@me/guilds'],
     input: {

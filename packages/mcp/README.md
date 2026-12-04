@@ -1,6 +1,6 @@
 # @djsk/discord-mcp
 
-> MCP server for Discord operations, with bot, user and webhook auth.
+> MCP server for Discord operations, with bot, user, webhook and OAuth2 auth.
 
 > [!WARNING]
 > This package is under early development.
@@ -83,7 +83,7 @@ Set these in the `env` of the MCP client config.
 
 Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops the server, so a typo does not silently turn a safety switch off.
 
-The allowlists can also be set as `"allowedGuilds"` and `"allowedChannels"` arrays in the config file, which `discord-cli rest` reads too; each variable that is set replaces the matching config list. With an allowlist set, a bot or user call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only a guild allowlist, DM channels are refused. With a channel allowlist, `discord_search_messages` needs `channel_ids` within the list. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
+The allowlists can also be set as `"allowedGuilds"` and `"allowedChannels"` arrays in the config file, which `discord-cli rest` reads too; each variable that is set replaces the matching config list. With an allowlist set, a bot, user or OAuth2 call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only a guild allowlist, DM channels are refused. With a channel allowlist, `discord_search_messages` needs `channel_ids` within the list. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
 
 With `DISCORD_MCP_CONFIRM=elicit`, the server asks the person through the MCP client before a destructive call, naming the tool and its arguments, and sends nothing unless they agree. `discord_rest` asks for every method except `GET`. Over HTTP the server is stateless, so only clients that speak protocol revision 2026-07-28 can be asked; with older clients those calls are refused. `flag` adds a `confirm` argument to those tools instead, and refuses calls without `confirm: true`, so the model has to ask and the person sees the argument when they approve the call. Over stdio, clients usually ask before every tool call themselves, so the default is `off`. Tools that spend money or redeem a gift always ask, whatever the mode. A call that is not confirmed is recorded in the audit log as an error.
 

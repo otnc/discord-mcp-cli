@@ -9,7 +9,7 @@ export const LiveRecordsSchema = z.strictObject({
     z.string(),
     z.strictObject({
       tool: z.string(),
-      profile: z.enum(['bot', 'user', 'webhook']),
+      profile: z.enum(['bot', 'user', 'webhook', 'oauth']),
       verified: z.iso.date(),
     }),
   ),

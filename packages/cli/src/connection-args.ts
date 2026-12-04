@@ -27,9 +27,9 @@ export const connectionArgs = {
   },
   'token-type': {
     type: 'enum',
-    options: ['bot', 'user', 'webhook'],
+    options: ['bot', 'user', 'webhook', 'oauth'],
     description:
-      'What --token or --token-env holds: a bot or user token, or a webhook URL (default: bot)',
+      'What --token or --token-env holds: a bot or user token, a webhook URL, or an OAuth2 access token (oauth) (default: bot)',
   },
   'accept-user-token-risk': {
     type: 'boolean',

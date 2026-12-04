@@ -19,7 +19,7 @@ export const restTool = {
   title: 'Send any Discord API request',
   description:
     'Send a request to any Discord REST API route, for operations no other tool covers. The path is relative to the API base of the profile, such as /channels/123/pins ("" for the webhook itself with a webhook profile).',
-  profileTypes: ['bot', 'user', 'webhook'],
+  profileTypes: ['bot', 'user', 'webhook', 'oauth'],
   access: 'destructive',
   input: restInput,
   accessOf: ({ method }) => (method === 'GET' ? 'read' : 'destructive'),
