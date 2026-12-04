@@ -10,13 +10,24 @@ describe('createCircuitBreaker', () => {
     vi.useRealTimers()
   })
 
-  it('opens on the first 401', () => {
+  it.each([
+    ['code 0', 0],
+    ['no error code', undefined],
+  ])('opens on the first 401 with %s, which rejects the token', (_, code) => {
     const breaker = createCircuitBreaker()
     breaker.record(200, null)
     breaker.assertClosed()
-    breaker.record(401, null)
+    breaker.record(401, null, code)
     expect(() => breaker.assertClosed()).toThrow(CircuitOpenError)
     expect(() => breaker.assertClosed()).toThrow(/401/)
+  })
+
+  it('counts a 401 with another code, which refuses one route, toward the limit', () => {
+    const breaker = createCircuitBreaker({ invalidRequestLimit: 2 })
+    breaker.record(401, null, 50001)
+    expect(() => breaker.assertClosed()).not.toThrow()
+    breaker.record(401, null, 50001)
+    expect(() => breaker.assertClosed()).toThrow(/2 requests were rejected/)
   })
 
   it('opens when 403 and 429 responses reach the limit', () => {

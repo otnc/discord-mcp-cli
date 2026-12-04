@@ -16,6 +16,17 @@ const CaptchaBodySchema = z.object({
   captcha_service: z.string().default('unknown'),
 })
 
+// Cloned, since the caller reads the body afterwards.
+const readErrorCode = async (response: Response) => {
+  const body = ErrorBodySchema.safeParse(
+    await response
+      .clone()
+      .json()
+      .catch(() => undefined),
+  )
+  return body.success ? body.data.code : undefined
+}
+
 export type QueryValue = string | number | boolean | readonly (string | number | boolean)[]
 
 export type FileAttachment = {
@@ -149,7 +160,11 @@ export const createRestClient = ({
         body,
         signal: requestOptions.signal,
       })
-      breaker.record(sent.status, sent.headers.get('x-ratelimit-scope'))
+      breaker.record(
+        sent.status,
+        sent.headers.get('x-ratelimit-scope'),
+        sent.status === 401 ? await readErrorCode(sent) : undefined,
+      )
       return sent
     })
 

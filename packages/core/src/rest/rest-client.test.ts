@@ -187,6 +187,16 @@ describe('createRestClient', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('keeps sending after a 401 that refuses one route to the token', async () => {
+    const fetch = createFetch(
+      json({ code: 50001, message: 'Missing Access' }, { status: 401 }),
+      json({ id: '1' }),
+    )
+    const rest = client(fetch)
+    await expect(rest.request('GET', '/oauth2/@me')).rejects.toThrow('Missing Access')
+    await expect(rest.request('GET', '/users/@me')).resolves.toEqual({ id: '1' })
+  })
+
   it('stops sending after a 401', async () => {
     const fetch = createFetch(json({ code: 0, message: '401: Unauthorized' }, { status: 401 }))
     const rest = client(fetch)
