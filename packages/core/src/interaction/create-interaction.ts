@@ -31,8 +31,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
  * it succeeded. `outcome` is `unknown` when the daemon saw no answer in time;
  * the bot may still answer later, which `discord_inbox_events` then shows.
  *
- * Throws when the daemon has not connected, since Discord ties interactions
- * to a Gateway session.
+ * Throws unless the daemon is connected, since Discord ties interactions to
+ * a live Gateway session.
  *
  * @example
  * await createInteraction(rest, store, {
@@ -46,10 +46,15 @@ export const createInteraction = async (
   store: GatewayStoreReader,
   options: InteractionOptions,
 ) => {
-  const sessionId = store.session().session_id
+  const { session_id: sessionId, status } = store.session(new Date())
   if (sessionId === undefined) {
     throw new Error(
       'The Gateway daemon has not connected for this profile yet. Start discord-cli gateway and wait for it to connect.',
+    )
+  }
+  if (status !== 'connected') {
+    throw new Error(
+      `The Gateway daemon is ${status}, and Discord only accepts interactions on a connected session. Run discord-cli gateway for this profile and wait for it to connect.`,
     )
   }
   // The client sends a snowflake of the current time, which Discord echoes in the outcome events.

@@ -45,6 +45,7 @@ const run = async (
   const db = new DatabaseSync(':memory:')
   const writer = createGatewayStoreWriter(db)
   writer.record({ t: 'READY', s: 1, d: { session_id: 'session-1', user: { id: '1' } } }, AT)
+  writer.setStatus('connected', new Date().toISOString())
   const request = vi.fn(async (method: string, path: string, options?: { body?: unknown }) => {
     if (path === '/interactions') {
       const { nonce } = z.object({ nonce: z.string() }).parse(options?.body)

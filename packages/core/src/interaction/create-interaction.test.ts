@@ -16,11 +16,24 @@ const options = {
   data: { component_type: 2, custom_id: 'confirm' },
 }
 
-const setUp = ({ connected = true } = {}) => {
+type Daemon = 'connected' | 'never connected' | 'reconnecting' | 'stopped' | 'silent'
+
+const setUp = (daemon: Daemon = 'connected') => {
   const db = new DatabaseSync(':memory:')
   const writer = createGatewayStoreWriter(db)
-  if (connected) {
+  if (daemon !== 'never connected') {
     writer.record({ t: 'READY', s: 1, d: { session_id: 'session-1', user: { id: '100' } } }, AT)
+    const now = Date.now()
+    switch (daemon) {
+      case 'connected':
+      case 'reconnecting':
+      case 'stopped':
+        writer.setStatus(daemon, new Date(now).toISOString())
+        break
+      case 'silent':
+        writer.setStatus('connected', new Date(now - 120_000).toISOString())
+        break
+    }
   }
   // An outcome of an earlier interaction, which must not be taken for this one.
   writer.record(
@@ -92,9 +105,22 @@ describe('createInteraction', () => {
   })
 
   it('refuses to send before the daemon has a session', async () => {
-    const { store, bodies, answerWith } = setUp({ connected: false })
+    const { store, bodies, answerWith } = setUp('never connected')
     await expect(createInteraction(answerWith(), store, options)).rejects.toThrow(
       /Gateway daemon has not connected/,
+    )
+    expect(bodies).toEqual([])
+  })
+
+  // Discord rejects a session that is gone, so sending would only wait 10 seconds for nothing.
+  it.each([
+    ['reconnecting', 'reconnecting'],
+    ['stopped', 'stopped'],
+    ['silent', 'stopped'],
+  ] as const)('refuses to send while the daemon is %s', async (daemon, status) => {
+    const { store, bodies, answerWith } = setUp(daemon)
+    await expect(createInteraction(answerWith(), store, options)).rejects.toThrow(
+      `The Gateway daemon is ${status}`,
     )
     expect(bodies).toEqual([])
   })

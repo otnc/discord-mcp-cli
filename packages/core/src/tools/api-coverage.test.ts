@@ -101,7 +101,7 @@ const fakeContext = (sentNonces: string[]): ToolContext => ({
       })),
       cursor: 0,
     }),
-    session: () => ({ session_id: 'session' }),
+    session: () => ({ session_id: 'session', status: 'connected' }),
   }),
 })
 

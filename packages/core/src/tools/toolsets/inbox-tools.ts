@@ -78,11 +78,11 @@ export const inboxTools = [
     toolset: 'inbox',
     command: ['inbox', 'status'],
     title: 'Gateway daemon status',
-    description: `Show whether the Gateway daemon is connected, since when, and as which user ID. ${STORE_NOTE}`,
+    description: `Show whether the Gateway daemon is connected, since when, and as which user ID. A daemon silent for 90 seconds is reported as stopped. ${STORE_NOTE}`,
     profileTypes: BOT_OR_USER,
     access: 'read',
     routes: [],
     input: {},
-    run: async (_rest, _input, context) => context.gatewayStore().session(),
+    run: async (_rest, _input, context) => context.gatewayStore().session(new Date()),
   }),
 ]

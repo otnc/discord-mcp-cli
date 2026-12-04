@@ -36,6 +36,9 @@ const MessageDeleteBulkSchema = z.object({ ids: z.array(z.string()) })
 
 export type GatewayStatus = 'connected' | 'reconnecting' | 'stopped'
 
+/** How often a running daemon calls `markAlive`; readers allow three missed marks. */
+export const GATEWAY_ALIVE_INTERVAL_MS = 30_000
+
 /**
  * Writes what a Gateway connection receives into the store, creating its
  * tables first. `record` takes every dispatched event: it remembers the
@@ -124,11 +127,20 @@ export const createGatewayStoreWriter = (db: DatabaseSync) => {
     )
   }
 
+  /**
+   * Records that the daemon still runs. A daemon that is killed cannot record
+   * that it stopped, so readers take a long silence for a stop instead.
+   */
+  const markAlive = (at: string) => {
+    setValue.run('alive_at', at)
+  }
+
   /** Records how the connection is doing, for `discord_gateway_status` to report. */
   const setStatus = (status: GatewayStatus, at: string, detail = '') => {
     setValue.run('status', status)
     setValue.run('status_at', at)
     setValue.run('status_detail', detail)
+    markAlive(at)
   }
 
   /** Deletes events and messages received before `before`, an ISO timestamp. */
@@ -137,5 +149,5 @@ export const createGatewayStoreWriter = (db: DatabaseSync) => {
     pruneMessages.run(before)
   }
 
-  return { record, setStatus, prune }
+  return { record, markAlive, setStatus, prune }
 }

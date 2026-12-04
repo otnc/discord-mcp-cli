@@ -1,4 +1,7 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite'
+import { GATEWAY_ALIVE_INTERVAL_MS } from './create-gateway-store-writer'
+
+const SILENT_DAEMON_MS = 3 * GATEWAY_ALIVE_INTERVAL_MS
 
 export type MessageQuery = {
   channelId?: string
@@ -112,15 +115,34 @@ export const createGatewayStoreReader = (db: DatabaseSync) => {
     }
   }
 
-  /** What the daemon last recorded about its connection; `{}` before it first connects. */
-  const session = () =>
-    Object.fromEntries(
+  /**
+   * What the daemon last recorded about its connection, as of `now`; `{}`
+   * before it first connects. A daemon still connected or reconnecting that
+   * has not marked itself alive for 90 seconds is reported as stopped.
+   */
+  const session = (now: Date) => {
+    const values = Object.fromEntries(
       (db.prepare('SELECT key, value FROM session').all() as { key: string; value: string }[]).map(
         ({ key, value }) => [key, value],
       ),
     ) as Partial<
-      Record<'user_id' | 'session_id' | 'status' | 'status_at' | 'status_detail', string>
+      Record<
+        'user_id' | 'session_id' | 'status' | 'status_at' | 'status_detail' | 'alive_at',
+        string
+      >
     >
+    const running = values.status === 'connected' || values.status === 'reconnecting'
+    const silent =
+      values.alive_at === undefined ||
+      now.getTime() - Date.parse(values.alive_at) > SILENT_DAEMON_MS
+    return running && silent
+      ? {
+          ...values,
+          status: 'stopped',
+          status_detail: `The daemon has not written since ${values.alive_at}; it exited without recording why`,
+        }
+      : values
+  }
 
   return { messages, events, session }
 }

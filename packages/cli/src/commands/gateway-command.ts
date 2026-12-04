@@ -1,5 +1,9 @@
 import { appendFileSync } from 'node:fs'
-import { type GatewayDispatch, openGatewayStoreWriter } from '@djsk/discord-mcp-cli-core'
+import {
+  GATEWAY_ALIVE_INTERVAL_MS,
+  type GatewayDispatch,
+  openGatewayStoreWriter,
+} from '@djsk/discord-mcp-cli-core'
 import type { ArgsDef } from 'citty'
 import { z } from 'zod'
 import { loadCliConfig } from '../connect'
@@ -56,6 +60,7 @@ export const gatewayCommand = defineCliCommand({
     const prune = () => store.prune(new Date(Date.now() - retentionMs).toISOString())
     prune()
     const pruneTimer = setInterval(prune, PRUNE_INTERVAL_MS)
+    const aliveTimer = setInterval(() => store.markAlive(now()), GATEWAY_ALIVE_INTERVAL_MS)
     log(`Storing Gateway events of ${profileName} in ${path}`)
 
     // One event that cannot be stored must not stop the daemon, so each is handled on its own.
@@ -83,6 +88,7 @@ export const gatewayCommand = defineCliCommand({
       throw error
     } finally {
       clearInterval(pruneTimer)
+      clearInterval(aliveTimer)
       close()
     }
   },

@@ -53,11 +53,11 @@ Every MCP tool has a command named by a noun and a verb, such as `message send` 
 
 `listen` connects to the Gateway and prints each event as one JSON line, `{"t":"MESSAGE_CREATE","s":2,"d":{...}}`, until Ctrl-C. `--events` keeps only the given types. `READY` is cut down to the session and user IDs, because a user session's `READY` carries tokens and the account's email address.
 
-`gateway` stays connected and stores what the profile receives in a SQLite file: messages with edits and deletions applied, and other events except presence, typing and `READY`. The file is `discord-mcp-cli/gateway/<profile>.sqlite` under `%LOCALAPPDATA%` on Windows or `$XDG_STATE_HOME` (`~/.local/state`) elsewhere. The `inbox` and `interaction` commands and their MCP tools read it, so keep the daemon running for the same profile while you use them. Rows older than `--retention-days` (7) are deleted, and `--jsonl <path>` also appends every event to a file.
+`gateway` stays connected and stores what the profile receives in a SQLite file: messages with edits and deletions applied, and other events except presence, typing and `READY`. The file is `discord-mcp-cli/gateway/<profile>.sqlite` under `%LOCALAPPDATA%` on Windows or `$XDG_STATE_HOME` (`~/.local/state`) elsewhere. The `inbox` and `interaction` commands and their MCP tools read it, so keep the daemon running for the same profile while you use them. Rows older than `--retention-days` (7) are deleted, and `--jsonl <path>` also appends every event to a file. `inbox status` shows whether the daemon is connected; a daemon that has written nothing for 90 seconds, for example because it was killed, shows as stopped.
 
 Both reconnect on their own, resuming the session where Discord allows, and stop with an error when reconnecting cannot help, such as for a rejected token. A bot identifies with the guilds, guild message, DM and reaction intents and message content, or with `--intents`. Message content is privileged: switch on Message Content Intent in the Developer Portal, or pass intents without it. A user profile identifies like the web client in Chrome.
 
-The interaction commands, for user profiles, click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. Discord ties an interaction to a Gateway session, so they need the daemon connected.
+The interaction commands, for user profiles, click a button (`interaction click`), choose in a select menu (`interaction select`) and run a slash command (`interaction command`) on a bot's message or in a channel. Discord ties an interaction to a Gateway session, so they refuse to send unless the daemon is connected.
 
 ## Profiles
 

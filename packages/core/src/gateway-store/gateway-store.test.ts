@@ -38,7 +38,7 @@ const created = (data: object, receivedAt = AT) =>
 describe('Gateway store', () => {
   it('remembers the session from READY without storing READY itself', () => {
     const { reader } = openStore()
-    expect(reader.session()).toMatchObject({ user_id: ME, session_id: 'session-1' })
+    expect(reader.session(new Date(AT))).toMatchObject({ user_id: ME, session_id: 'session-1' })
     expect(reader.events({ limit: 10 }).events).toEqual([])
   })
 
@@ -140,12 +140,53 @@ describe('Gateway store', () => {
   it('reports the connection status', () => {
     const { writer, reader } = openStore()
     writer.setStatus('reconnecting', AT, 'Discord asked to reconnect')
-    expect(reader.session()).toEqual({
+    expect(reader.session(new Date(AT))).toEqual({
       user_id: ME,
       session_id: 'session-1',
       status: 'reconnecting',
       status_at: AT,
       status_detail: 'Discord asked to reconnect',
+      alive_at: AT,
+    })
+  })
+
+  describe('when the daemon stops writing', () => {
+    const SECOND = 1000
+    const later = (ms: number) => new Date(Date.parse(AT) + ms)
+
+    it.each(['connected', 'reconnecting'] as const)(
+      'still reports %s 90 seconds after the daemon last wrote',
+      (status) => {
+        const { writer, reader } = openStore()
+        writer.setStatus(status, AT)
+        expect(reader.session(later(90 * SECOND)).status).toBe(status)
+      },
+    )
+
+    it.each(['connected', 'reconnecting'] as const)(
+      'reports %s as stopped once the daemon has been silent for longer',
+      (status) => {
+        const { writer, reader } = openStore()
+        writer.setStatus(status, AT)
+        expect(reader.session(later(91 * SECOND))).toMatchObject({
+          status: 'stopped',
+          status_at: AT,
+          status_detail: `The daemon has not written since ${AT}; it exited without recording why`,
+        })
+      },
+    )
+
+    it('counts from the last time the daemon marked itself alive', () => {
+      const { writer, reader } = openStore()
+      writer.setStatus('connected', AT)
+      writer.markAlive(later(60 * SECOND).toISOString())
+      expect(reader.session(later(120 * SECOND)).status).toBe('connected')
+    })
+
+    it('keeps the reason of a daemon that recorded its stop', () => {
+      const { writer, reader } = openStore()
+      writer.setStatus('stopped', AT, 'Stopped by the user')
+      expect(reader.session(later(3600 * SECOND)).status_detail).toBe('Stopped by the user')
     })
   })
 })

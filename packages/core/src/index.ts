@@ -40,7 +40,10 @@ export type {
 } from './gateway-store/create-gateway-store-reader'
 export { createGatewayStoreReader } from './gateway-store/create-gateway-store-reader'
 export type { GatewayStatus } from './gateway-store/create-gateway-store-writer'
-export { createGatewayStoreWriter } from './gateway-store/create-gateway-store-writer'
+export {
+  createGatewayStoreWriter,
+  GATEWAY_ALIVE_INTERVAL_MS,
+} from './gateway-store/create-gateway-store-writer'
 export type { DefaultGatewayStorePathOptions } from './gateway-store/default-gateway-store-path'
 export { defaultGatewayStorePath } from './gateway-store/default-gateway-store-path'
 export { gatewayStoreContext } from './gateway-store/gateway-store-context'
