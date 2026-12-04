@@ -16,7 +16,7 @@ const options = {
   data: { component_type: 2, custom_id: 'confirm' },
 }
 
-type Daemon = 'connected' | 'never connected' | 'reconnecting' | 'stopped' | 'silent'
+type Daemon = 'connected' | 'never connected' | 'connecting' | 'reconnecting' | 'stopped' | 'silent'
 
 const setUp = (daemon: Daemon = 'connected') => {
   const db = new DatabaseSync(':memory:')
@@ -26,6 +26,7 @@ const setUp = (daemon: Daemon = 'connected') => {
     const now = Date.now()
     switch (daemon) {
       case 'connected':
+      case 'connecting':
       case 'reconnecting':
       case 'stopped':
         writer.setStatus(daemon, new Date(now).toISOString())
@@ -114,6 +115,8 @@ describe('createInteraction', () => {
 
   // Discord rejects a session that is gone, so sending would only wait 10 seconds for nothing.
   it.each([
+    // A restarted daemon still holds the session of the run before it until READY.
+    ['connecting', 'connecting'],
     ['reconnecting', 'reconnecting'],
     ['stopped', 'stopped'],
     ['silent', 'stopped'],

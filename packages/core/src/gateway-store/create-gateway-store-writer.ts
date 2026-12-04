@@ -34,7 +34,7 @@ const MessageUpdateSchema = z.object({ id: z.string() })
 const MessageDeleteSchema = z.object({ id: z.string() })
 const MessageDeleteBulkSchema = z.object({ ids: z.array(z.string()) })
 
-export type GatewayStatus = 'connected' | 'reconnecting' | 'stopped'
+export type GatewayStatus = 'connecting' | 'connected' | 'reconnecting' | 'stopped'
 
 /** How often a running daemon calls `markAlive`; readers allow three missed marks. */
 export const GATEWAY_ALIVE_INTERVAL_MS = 30_000

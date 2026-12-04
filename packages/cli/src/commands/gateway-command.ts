@@ -57,6 +57,8 @@ export const gatewayCommand = defineCliCommand({
     const path = gatewayStorePath(profileName)
     const { store, close } = openGatewayStoreWriter(path)
     const now = () => new Date().toISOString()
+    // The store may still hold the session of a run that was killed, which must not be used.
+    store.setStatus('connecting', now())
     const prune = () => store.prune(new Date(Date.now() - retentionMs).toISOString())
     prune()
     const pruneTimer = setInterval(prune, PRUNE_INTERVAL_MS)

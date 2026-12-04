@@ -117,7 +117,7 @@ export const createGatewayStoreReader = (db: DatabaseSync) => {
 
   /**
    * What the daemon last recorded about its connection, as of `now`; `{}`
-   * before it first connects. A daemon still connected or reconnecting that
+   * before it first connects. A daemon that has not recorded a stop and
    * has not marked itself alive for 90 seconds is reported as stopped.
    */
   const session = (now: Date) => {
@@ -131,7 +131,7 @@ export const createGatewayStoreReader = (db: DatabaseSync) => {
         string
       >
     >
-    const running = values.status === 'connected' || values.status === 'reconnecting'
+    const running = values.status !== undefined && values.status !== 'stopped'
     const silent =
       values.alive_at === undefined ||
       now.getTime() - Date.parse(values.alive_at) > SILENT_DAEMON_MS

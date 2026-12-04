@@ -154,7 +154,7 @@ describe('Gateway store', () => {
     const SECOND = 1000
     const later = (ms: number) => new Date(Date.parse(AT) + ms)
 
-    it.each(['connected', 'reconnecting'] as const)(
+    it.each(['connecting', 'connected', 'reconnecting'] as const)(
       'still reports %s 90 seconds after the daemon last wrote',
       (status) => {
         const { writer, reader } = openStore()
@@ -163,7 +163,7 @@ describe('Gateway store', () => {
       },
     )
 
-    it.each(['connected', 'reconnecting'] as const)(
+    it.each(['connecting', 'connected', 'reconnecting'] as const)(
       'reports %s as stopped once the daemon has been silent for longer',
       (status) => {
         const { writer, reader } = openStore()
