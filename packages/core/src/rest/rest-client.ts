@@ -8,6 +8,7 @@ const ErrorBodySchema = z.object({
   code: z.number().optional(),
   message: z.string(),
   errors: z.unknown().optional(),
+  retry_after: z.number().optional(),
 })
 
 const CaptchaBodySchema = z.object({
@@ -165,7 +166,11 @@ export const createRestClient = ({
       response.status,
       error.success ? error.data.code : undefined,
       error.success ? error.data.errors : undefined,
-      error.success ? error.data.message : response.statusText,
+      !error.success
+        ? response.statusText
+        : error.data.retry_after === undefined
+          ? error.data.message
+          : `${error.data.message} Retry after ${Math.ceil(error.data.retry_after)} seconds.`,
     )
   }
 

@@ -11,7 +11,13 @@ const FALLBACK_RETRY_AFTER_MS = 1000
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 const readRetryAfter = async (response: Response) => {
-  const body = RateLimitBodySchema.safeParse(await response.json().catch(() => undefined))
+  // Cloned because a 429 given up on is returned with its body unread.
+  const body = RateLimitBodySchema.safeParse(
+    await response
+      .clone()
+      .json()
+      .catch(() => undefined),
+  )
   const headerSeconds = Number(response.headers.get('retry-after'))
   const retryAfterMs = body.success
     ? body.data.retry_after * 1000
@@ -31,6 +37,12 @@ export type RateLimiterOptions = {
   globalLimitPerSecond?: number
   /** How many times a request answered with 429 is sent again before the 429 is returned. */
   maxRetries?: number
+  /**
+   * The longest `retry_after` the limiter waits out. A 429 asking for longer,
+   * such as the half-hour limits Discord puts on some guild settings, is
+   * returned at once instead of holding the caller.
+   */
+  maxRetryAfterMs?: number
 }
 
 /**
@@ -38,7 +50,8 @@ export type RateLimiterOptions = {
  * call order. Before each one, the limiter waits for the route's bucket (learned
  * from `X-RateLimit-*` headers), for any global pause, and for the per-second
  * global limit. A 429 is retried after its `retry_after`, pausing every route
- * when Discord marks it global, and returned as is once retries run out.
+ * when Discord marks it global, and returned as is once retries run out or
+ * when `retry_after` is longer than `maxRetryAfterMs`.
  *
  * @example
  * const limiter = createRateLimiter()
@@ -47,6 +60,7 @@ export type RateLimiterOptions = {
 export const createRateLimiter = ({
   globalLimitPerSecond = 50,
   maxRetries = 3,
+  maxRetryAfterMs = 60_000,
 }: RateLimiterOptions = {}) => {
   const bucketHashes = new Map<string, string>()
   const buckets = new Map<string, { remaining: number; resetAt: number }>()
@@ -98,6 +112,7 @@ export const createRateLimiter = ({
     if (response.status !== 429 || retriesLeft === 0) return response
 
     const { retryAfterMs, global } = await readRetryAfter(response)
+    if (retryAfterMs > maxRetryAfterMs) return response
     const resumeAt = Date.now() + retryAfterMs
     if (global) globalResumeAt = Math.max(globalResumeAt, resumeAt)
     else buckets.set(bucketKey(route), { remaining: 0, resetAt: resumeAt })

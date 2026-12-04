@@ -195,6 +195,20 @@ describe('createRestClient', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  it('names the wait in the error for a 429 too long to wait out', async () => {
+    const fetch = createFetch(
+      json(
+        { message: 'You are being rate limited.', retry_after: 2331.9, global: false },
+        { status: 429 },
+      ),
+    )
+    const rest = client(fetch)
+    await expect(rest.request('PATCH', '/guilds/1/widget')).rejects.toThrow(
+      'PATCH /guilds/1/widget failed with 429: You are being rate limited. Retry after 2332 seconds.',
+    )
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   it('counts 429s retried by the rate limiter toward the circuit breaker', async () => {
     const limited = () =>
       json(

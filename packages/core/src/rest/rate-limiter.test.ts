@@ -122,6 +122,23 @@ describe('createRateLimiter', () => {
     expect(server.sentAt).toHaveLength(2)
   })
 
+  it('returns a 429 at once when its retry_after is longer than maxRetryAfterMs', async () => {
+    const limiter = createRateLimiter({ maxRetryAfterMs: 60_000 })
+    const server = createServer(rateLimited(2332))
+    const response = await limiter.schedule('PATCH', '/guilds/1/widget', server.send)
+    expect(response.status).toBe(429)
+    expect(await response.json()).toMatchObject({ retry_after: 2332 })
+    expect(server.sentAt).toEqual([0])
+  })
+
+  it('does not hold the next request on a route after a 429 it gave up on', async () => {
+    const limiter = createRateLimiter({ maxRetryAfterMs: 60_000 })
+    const server = createServer(rateLimited(2332))
+    await limiter.schedule('PATCH', '/guilds/1/widget', server.send)
+    await limiter.schedule('PATCH', '/guilds/1/widget', server.send)
+    expect(server.sentAt).toEqual([0, 0])
+  })
+
   it('holds requests beyond the per-second global limit', async () => {
     const limiter = createRateLimiter({ globalLimitPerSecond: 2 })
     const server = createServer()
