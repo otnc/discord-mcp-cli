@@ -47,6 +47,14 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_ALLOWED_GUILDS: snowflakeListSchema,
   /** Channel, thread or category IDs tools may act on; unset allows every channel. */
   DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
+  /**
+   * How a person confirms destructive calls: `elicit` asks them through the
+   * client, `flag` needs `confirm: true`, `off` sends them as they come.
+   * Unset, HTTP servers ask and stdio servers do not.
+   */
+  DISCORD_MCP_CONFIRM: z.enum(['off', 'elicit', 'flag']).optional(),
+  /** Confirms write calls too, not only destructive ones. */
+  DISCORD_MCP_CONFIRM_WRITES: flagSchema,
   /** JSON Lines file that records every write or destructive tool call. */
   DISCORD_MCP_AUDIT_LOG: z.string().min(1).optional(),
   /** Records read tool calls in the audit log too. */

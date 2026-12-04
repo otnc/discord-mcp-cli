@@ -27,6 +27,16 @@ export const serverArgs = {
     valueHint: 'ids',
     description: 'Comma-separated channel IDs tools may act on',
   },
+  confirm: {
+    type: 'string',
+    valueHint: 'off|elicit|flag',
+    description:
+      'How a person confirms destructive calls: elicit asks them, flag needs confirm: true (default: elicit over HTTP, off over stdio)',
+  },
+  'confirm-writes': {
+    type: 'boolean',
+    description: 'Confirm write calls too, not only destructive ones',
+  },
   'audit-log': {
     type: 'string',
     valueHint: 'path',
@@ -58,6 +68,8 @@ export const serverEnvFromArgs = (args: Partial<ParsedArgs<typeof serverArgs>>) 
     DISCORD_MCP_ENABLE_REST: args['enable-rest'] ? '1' : undefined,
     DISCORD_MCP_ALLOWED_GUILDS: args['allowed-guilds'],
     DISCORD_MCP_ALLOWED_CHANNELS: args['allowed-channels'],
+    DISCORD_MCP_CONFIRM: args.confirm,
+    DISCORD_MCP_CONFIRM_WRITES: args['confirm-writes'] ? '1' : undefined,
     DISCORD_MCP_AUDIT_LOG: args['audit-log'] === undefined ? undefined : resolve(args['audit-log']),
     DISCORD_MCP_AUDIT_READS: args['audit-reads'] ? '1' : undefined,
     DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: args['accept-user-token-risk'] ? '1' : undefined,

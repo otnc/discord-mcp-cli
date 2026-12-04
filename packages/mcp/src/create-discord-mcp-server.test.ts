@@ -11,18 +11,31 @@ import { Client } from '@modelcontextprotocol/client'
 import { InMemoryTransport } from '@modelcontextprotocol/server'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { createDiscordMcpServer } from './create-discord-mcp-server'
+import { type ConfirmSettings, createDiscordMcpServer } from './create-discord-mcp-server'
+import type { McpTool } from './tools/mcp-tool'
+import { restTool } from './tools/rest-tool'
 
 const CHANNEL = '123456789012345678'
 
-const connect = async (
-  profileType: 'bot' | 'user' | 'webhook' = 'bot',
-  tools: readonly DiscordTool[] = defaultTools,
-  check: (...args: unknown[]) => Promise<void> = async () => undefined,
-  audit?: { record: (entry: Record<string, unknown>) => Promise<void> },
+type ConnectOptions = {
+  profileType?: 'bot' | 'user' | 'webhook'
+  tools?: readonly McpTool[]
+  check?: (...args: unknown[]) => Promise<void>
+  audit?: { record: (entry: Record<string, unknown>) => Promise<void> }
+  auditReads?: boolean
+  confirm?: ConfirmSettings
+  answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } }
+}
+
+const connect = async ({
+  profileType = 'bot',
+  tools = defaultTools,
+  check = async () => undefined,
+  audit,
   auditReads = false,
-  answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } },
-) => {
+  confirm = { mode: 'off', writes: false },
+  answer,
+}: ConnectOptions = {}) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
     name: profile ?? 'main',
@@ -37,6 +50,7 @@ const connect = async (
     guard: { check: vi.fn(check) },
     audit,
     auditReads,
+    confirm,
   })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
@@ -69,7 +83,7 @@ describe('createDiscordMcpServer', () => {
   })
 
   it('describes the input of every curated tool as an object schema', async () => {
-    const { client } = await connect('bot', allTools)
+    const { client } = await connect({ tools: allTools })
     const { tools } = await client.listTools()
     expect(tools).toHaveLength(allTools.length)
     for (const tool of tools) expect(tool.inputSchema.type).toBe('object')
@@ -99,7 +113,7 @@ describe('createDiscordMcpServer', () => {
   })
 
   it('refuses a call whose profile type the tool does not support', async () => {
-    const { client, request } = await connect('webhook')
+    const { client, request } = await connect({ profileType: 'webhook' })
     const result = await client.callTool({
       name: 'discord_get_channel',
       arguments: { channel_id: CHANNEL },
@@ -115,7 +129,7 @@ describe('createDiscordMcpServer', () => {
     const check = async () => {
       throw new Error('Channel 1 is outside the allowed guilds and channels.')
     }
-    const { client, request } = await connect('bot', defaultTools, check)
+    const { client, request } = await connect({ check })
     const result = await client.callTool({
       name: 'discord_get_channel',
       arguments: { channel_id: CHANNEL },
@@ -129,7 +143,7 @@ describe('createDiscordMcpServer', () => {
     const check = async () => {
       throw new Error('refused')
     }
-    const { client } = await connect('webhook', defaultTools, check)
+    const { client } = await connect({ profileType: 'webhook', check })
     const result = await client.callTool({ name: 'discord_get_webhook', arguments: {} })
     expect(result.isError).toBeFalsy()
   })
@@ -140,7 +154,7 @@ describe('createDiscordMcpServer', () => {
     const check = async () => {
       if (refuse) throw new Error('Channel 1 is outside the allowed guilds and channels.')
     }
-    const { client } = await connect('bot', defaultTools, check, { record })
+    const { client } = await connect({ check, audit: { record } })
     await client.callTool({ name: 'discord_get_channel', arguments: { channel_id: CHANNEL } })
     await client.callTool({
       name: 'discord_send_message',
@@ -174,7 +188,7 @@ describe('createDiscordMcpServer', () => {
 
   it('records read calls too when asked to', async () => {
     const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
-    const { client } = await connect('bot', defaultTools, undefined, { record }, true)
+    const { client } = await connect({ audit: { record }, auditReads: true })
     await client.callTool({ name: 'discord_get_channel', arguments: { channel_id: CHANNEL } })
     expect(record.mock.calls.map(([entry]) => entry)).toEqual([
       {
@@ -207,14 +221,7 @@ describe('createDiscordMcpServer', () => {
 
     it('asks the person first, and sends the request once they agree', async () => {
       const answer = vi.fn(() => ({ action: 'accept' as const, content: { confirm: true } }))
-      const { client, request } = await connect(
-        'user',
-        [redeem],
-        undefined,
-        undefined,
-        false,
-        answer,
-      )
+      const { client, request } = await connect({ profileType: 'user', tools: [redeem], answer })
       const result = await call(client)
       expect(answer).toHaveBeenCalledWith('Redeem gift code abc?')
       expect(result.isError).toBeFalsy()
@@ -226,14 +233,12 @@ describe('createDiscordMcpServer', () => {
       ['unticks the box', { action: 'accept' as const, content: { confirm: false } }],
     ])('sends nothing when the person %s, and records the refusal', async (_, reply) => {
       const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
-      const { client, request } = await connect(
-        'user',
-        [redeem],
-        undefined,
-        { record },
-        false,
-        () => reply,
-      )
+      const { client, request } = await connect({
+        profileType: 'user',
+        tools: [redeem],
+        audit: { record },
+        answer: () => reply,
+      })
       const result = await call(client)
       expect(result.isError).toBe(true)
       expect(text(result)).toBe('test_redeem was not confirmed, so nothing was sent.')
@@ -242,10 +247,123 @@ describe('createDiscordMcpServer', () => {
     })
 
     it('sends nothing when the client cannot ask the person', async () => {
-      const { client, request } = await connect('user', [redeem])
+      const { client, request } = await connect({ profileType: 'user', tools: [redeem] })
       const outcome = await call(client).catch((error: unknown) => error)
       expect(outcome instanceof Error || (outcome as { isError?: boolean }).isError).toBe(true)
       expect(request).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('confirming changes', () => {
+    const MESSAGE = '223456789012345678'
+    const deleteMessage = {
+      name: 'discord_delete_message',
+      arguments: { channel_id: CHANNEL, message_id: MESSAGE },
+    }
+    const sendMessage = {
+      name: 'discord_send_message',
+      arguments: { channel_id: CHANNEL, content: 'hi' },
+    }
+    const getChannel = { name: 'discord_get_channel', arguments: { channel_id: CHANNEL } }
+    const agree = () => ({ action: 'accept' as const, content: { confirm: true } })
+
+    describe('by asking the person', () => {
+      it('asks before a destructive call, naming what it does, and sends once they agree', async () => {
+        const answer = vi.fn(agree)
+        const { client, request } = await connect({
+          confirm: { mode: 'elicit', writes: false },
+          answer,
+        })
+        const result = await client.callTool(deleteMessage)
+        expect(answer).toHaveBeenCalledWith(
+          `Delete a message? {"channel_id":"${CHANNEL}","message_id":"${MESSAGE}"}`,
+        )
+        expect(result.isError).toBeFalsy()
+        expect(request).toHaveBeenCalledTimes(1)
+      })
+
+      it('sends nothing when the person declines', async () => {
+        const { client, request } = await connect({
+          confirm: { mode: 'elicit', writes: false },
+          answer: () => ({ action: 'decline' }),
+        })
+        const result = await client.callTool(deleteMessage)
+        expect(text(result)).toBe('discord_delete_message was not confirmed, so nothing was sent.')
+        expect(request).not.toHaveBeenCalled()
+      })
+
+      it.each([
+        ['does not ask before a write call by default', false, sendMessage, 0],
+        ['asks before a write call when writes are included', true, sendMessage, 1],
+        ['never asks before a read call', true, getChannel, 0],
+      ])('%s', async (_, writes, call, asked) => {
+        const answer = vi.fn(agree)
+        const { client, request } = await connect({ confirm: { mode: 'elicit', writes }, answer })
+        await client.callTool(call)
+        expect(answer).toHaveBeenCalledTimes(asked)
+        expect(request).toHaveBeenCalled()
+      })
+
+      it.each([
+        ['GET', 0],
+        ['DELETE', 1],
+      ])('asks before discord_rest only when it changes something (%s)', async (method, asked) => {
+        const answer = vi.fn(agree)
+        const { client } = await connect({
+          tools: [restTool],
+          confirm: { mode: 'elicit', writes: false },
+          answer,
+        })
+        await client.callTool({ name: 'discord_rest', arguments: { method, path: '/users/@me' } })
+        expect(answer).toHaveBeenCalledTimes(asked)
+      })
+    })
+
+    describe('by a confirm argument', () => {
+      const inputOf = async (name: string, writes: boolean) => {
+        const { client } = await connect({ tools: allTools, confirm: { mode: 'flag', writes } })
+        const { tools } = await client.listTools()
+        return tools.find((tool) => tool.name === name)?.inputSchema.properties ?? {}
+      }
+
+      it.each([
+        ['discord_delete_message', false, true],
+        ['discord_send_message', false, false],
+        ['discord_send_message', true, true],
+        ['discord_get_channel', true, false],
+      ])('gives %s a confirm argument (writes: %s): %s', async (name, writes, expected) => {
+        expect('confirm' in (await inputOf(name, writes))).toBe(expected)
+      })
+
+      it('refuses a call without confirm: true, telling the model to ask the person', async () => {
+        const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+        const { client, request } = await connect({
+          confirm: { mode: 'flag', writes: false },
+          audit: { record },
+        })
+        const result = await client.callTool(deleteMessage)
+        expect(result.isError).toBe(true)
+        expect(text(result)).toBe(
+          'discord_delete_message changes Discord, so this server needs confirm: true. Ask the person whether to go ahead, then call it again with confirm: true.',
+        )
+        expect(request).not.toHaveBeenCalled()
+        expect(record.mock.calls.map(([entry]) => entry.outcome)).toEqual(['error'])
+      })
+
+      it('sends a call with confirm: true, leaving confirm out of the recorded arguments', async () => {
+        const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+        const { client, request } = await connect({
+          confirm: { mode: 'flag', writes: false },
+          audit: { record },
+        })
+        const result = await client.callTool({
+          ...deleteMessage,
+          arguments: { ...deleteMessage.arguments, confirm: true },
+        })
+        expect(result.isError).toBeFalsy()
+        expect(request).toHaveBeenCalledTimes(1)
+        expect(record.mock.calls[0][0].input).toEqual(deleteMessage.arguments)
+      })
     })
   })
 

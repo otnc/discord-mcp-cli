@@ -1,8 +1,5 @@
 import { createMcpHonoApp } from '@modelcontextprotocol/hono'
-import {
-  type McpServer,
-  WebStandardStreamableHTTPServerTransport,
-} from '@modelcontextprotocol/server'
+import { createMcpHandler, type McpServer } from '@modelcontextprotocol/server'
 import { bearerAuth } from 'hono/bearer-auth'
 
 export type HttpAppOptions = {
@@ -34,14 +31,11 @@ export const createHttpApp = ({
   const app = createMcpHonoApp({ host, allowedHosts: allowedHosts && [...allowedHosts] })
   app.get('/health', (c) => c.json({ ok: true }))
   app.use('/mcp', bearerAuth({ token: bearerToken }))
+  const handler = createMcpHandler(() => createServer())
   app.all('/mcp', async (c) => {
-    const transport = new WebStandardStreamableHTTPServerTransport({
-      sessionIdGenerator: undefined,
-    })
-    await createServer().connect(transport)
     // createMcpHonoApp stores the parsed JSON body but types its app without that variable.
     const { parsedBody } = c.var as { parsedBody?: unknown }
-    return transport.handleRequest(c.req.raw, { parsedBody })
+    return handler.fetch(c.req.raw, { parsedBody })
   })
   return app
 }

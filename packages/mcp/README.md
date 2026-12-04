@@ -73,6 +73,8 @@ Set these in the `env` of the MCP client config.
 | `DISCORD_MCP_ENABLE_REST` | `1` exposes `discord_rest`, which sends any request. It stays hidden in read-only mode. |
 | `DISCORD_MCP_ALLOWED_GUILDS` | Comma-separated guild IDs that tools may act on. Overrides `allowedGuilds` in the config. |
 | `DISCORD_MCP_ALLOWED_CHANNELS` | Comma-separated channel IDs that tools may act on. A channel also allows its threads, and a category allows its channels. Overrides `allowedChannels` in the config. |
+| `DISCORD_MCP_CONFIRM` | How a person confirms destructive calls: `elicit`, `flag` or `off`. Defaults to `elicit` over HTTP and `off` over stdio. |
+| `DISCORD_MCP_CONFIRM_WRITES` | `1` confirms write calls too, not only destructive ones. |
 | `DISCORD_MCP_AUDIT_LOG` | Path of a JSON Lines file that records every call of a write or destructive tool. |
 | `DISCORD_MCP_AUDIT_READS` | `1` records the calls of read tools in the audit log too. |
 | `DISCORD_MCP_HTTP_TOKEN` | Bearer token for `--http`, at least 32 characters. Required in HTTP mode. |
@@ -82,6 +84,8 @@ Set these in the `env` of the MCP client config.
 Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops the server, so a typo does not silently turn a safety switch off.
 
 The allowlists can also be set as `"allowedGuilds"` and `"allowedChannels"` arrays in the config file, which `discord-cli rest` reads too; each variable that is set replaces the matching config list. With an allowlist set, a bot or user call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only a guild allowlist, DM channels are refused. With a channel allowlist, `discord_search_messages` needs `channel_ids` within the list. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
+
+With `DISCORD_MCP_CONFIRM=elicit`, the server asks the person through the MCP client before a destructive call, naming the tool and its arguments, and sends nothing unless they agree. `discord_rest` asks for every method except `GET`. Over HTTP the server is stateless, so only clients that speak protocol revision 2026-07-28 can be asked; with older clients those calls are refused. `flag` adds a `confirm` argument to those tools instead, and refuses calls without `confirm: true`, so the model has to ask and the person sees the argument when they approve the call. Over stdio, clients usually ask before every tool call themselves, so the default is `off`. Tools that spend money or redeem a gift always ask, whatever the mode. A call that is not confirmed is recorded in the audit log as an error.
 
 The audit log gets one line per write or destructive call, refused calls included, and per read call with `DISCORD_MCP_AUDIT_READS=1`: the time, tool, profile name and type, arguments, and whether it succeeded, with the error message if not. Arguments can include message content, so a new file is created readable by its owner only. Tokens are never written. If the file cannot be written, the server reports it on stderr and the call still returns its result.
 

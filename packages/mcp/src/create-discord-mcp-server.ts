@@ -1,4 +1,4 @@
-import type { AuditLog, createTargetGuard } from '@djsk/discord-mcp-cli-core'
+import type { AuditLog, createTargetGuard, DiscordTool } from '@djsk/discord-mcp-cli-core'
 import {
   acceptedContent,
   inputRequired,
@@ -14,6 +14,15 @@ const ConfirmationSchema = z.object({
   confirm: z.boolean().describe('Send it'),
 })
 
+/**
+ * Which calls a person confirms first, and how. `elicit` asks the person
+ * through the client; `flag` makes the model pass `confirm: true`, which
+ * clients show the person when they approve the call. Destructive calls are
+ * confirmed, and write calls too with `writes`. Tools that spend money or
+ * redeem something always ask, whatever the mode.
+ */
+export type ConfirmSettings = { mode: 'off' | 'elicit' | 'flag'; writes: boolean }
+
 export type DiscordMcpServerOptions = {
   version: string
   tools: readonly McpTool[]
@@ -23,6 +32,7 @@ export type DiscordMcpServerOptions = {
   audit?: AuditLog
   /** Records read tool calls in `audit` too. */
   auditReads?: boolean
+  confirm: ConfirmSettings
 }
 
 const formatResult = (result: unknown) =>
@@ -41,9 +51,23 @@ export const createDiscordMcpServer = ({
   guard,
   audit,
   auditReads = false,
+  confirm,
 }: DiscordMcpServerOptions) => {
+  const confirms = (access: DiscordTool['access']) =>
+    access === 'destructive' || (confirm.writes && access === 'write')
   const server = new McpServer({ name: 'discord-mcp', version })
   for (const tool of tools) {
+    const confirmArgument: { confirm?: z.ZodOptional<z.ZodBoolean> } =
+      confirm.mode === 'flag' && confirms(tool.access)
+        ? {
+            confirm: z
+              .boolean()
+              .optional()
+              .describe(
+                'true once the person has agreed to this change; without it, the call is refused',
+              ),
+          }
+        : {}
     server.registerTool(
       tool.name,
       {
@@ -56,6 +80,7 @@ export const createDiscordMcpServer = ({
             .min(1)
             .optional()
             .describe('Config profile to use for this call (default: the server profile)'),
+          ...confirmArgument,
         }),
         annotations: {
           readOnlyHint: tool.access === 'read',
@@ -63,7 +88,7 @@ export const createDiscordMcpServer = ({
           openWorldHint: true,
         },
       },
-      async ({ profile, ...input }, ctx) => {
+      async ({ profile, confirm: confirmed, ...input }, ctx) => {
         const client = await clients.get(profile)
         if (!tool.profileTypes.includes(client.profileType)) {
           throw new Error(
@@ -75,16 +100,25 @@ export const createDiscordMcpServer = ({
         const run = async () => {
           // A webhook profile can only reach its own channel, so the allowlist does not apply.
           if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
-          if (tool.confirmation) {
+          const needsConfirmation = confirms(tool.accessOf?.(input) ?? tool.access)
+          if (confirm.mode === 'flag' && needsConfirmation && confirmed !== true) {
+            throw new Error(
+              `${tool.name} changes Discord, so this server needs confirm: true. Ask the person whether to go ahead, then call it again with confirm: true.`,
+            )
+          }
+          if (tool.confirmation || (confirm.mode === 'elicit' && needsConfirmation)) {
             const answer = inputResponse(ctx.mcpReq.inputResponses, CONFIRMATION)
-            if (answer.kind === 'missing')
-              return { kind: 'ask' as const, question: tool.confirmation(input) }
-            const confirmed = acceptedContent(
+            if (answer.kind === 'missing') {
+              const question =
+                tool.confirmation?.(input) ?? `${tool.title}? ${JSON.stringify(input)}`
+              return { kind: 'ask' as const, question }
+            }
+            const accepted = acceptedContent(
               ctx.mcpReq.inputResponses,
               CONFIRMATION,
               ConfirmationSchema,
             )
-            if (confirmed?.confirm !== true) {
+            if (accepted?.confirm !== true) {
               throw new Error(`${tool.name} was not confirmed, so nothing was sent.`)
             }
           }

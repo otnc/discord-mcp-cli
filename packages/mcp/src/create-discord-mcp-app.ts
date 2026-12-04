@@ -77,6 +77,7 @@ export const createDiscordMcpApp = ({ env, config }: DiscordMcpAppOptions) => {
     env: stringEnv,
     audit: undefined,
     warn,
+    transport: 'http',
     toolContext: () =>
       withoutGatewayStore('Gateway tools need discord-cli gateway on the same machine.'),
   })

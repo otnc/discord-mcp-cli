@@ -23,6 +23,8 @@ export type ServerFactoryOptions = {
   warn: (message: string) => void
   /** What a profile's tools may use besides REST, such as its Gateway store. */
   toolContext: (profileName: string) => ToolContext
+  /** Over HTTP, destructive calls are confirmed unless `DISCORD_MCP_CONFIRM` says otherwise. */
+  transport: 'stdio' | 'http'
 }
 
 /**
@@ -38,6 +40,7 @@ export const createServerFactory = ({
   audit,
   warn,
   toolContext,
+  transport,
 }: ServerFactoryOptions) => {
   const acceptUserTokenRisk = settings.DISCORD_MCP_ACCEPT_USER_TOKEN_RISK
 
@@ -84,5 +87,9 @@ export const createServerFactory = ({
       guard,
       audit,
       auditReads: settings.DISCORD_MCP_AUDIT_READS,
+      confirm: {
+        mode: settings.DISCORD_MCP_CONFIRM ?? (transport === 'http' ? 'elicit' : 'off'),
+        writes: settings.DISCORD_MCP_CONFIRM_WRITES,
+      },
     })
 }

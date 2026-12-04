@@ -61,6 +61,7 @@ export const runDiscordMcp = async ({ args, env }: RunDiscordMcpOptions) => {
     env,
     audit,
     warn: log,
+    transport: launch.http ? 'http' : 'stdio',
     toolContext: gatewayStoreContext((profileName) =>
       defaultGatewayStorePath({ env, platform: process.platform, homeDir: homedir(), profileName }),
     ),

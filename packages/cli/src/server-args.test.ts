@@ -9,6 +9,7 @@ describe('serverEnvFromArgs', () => {
         profile: 'bot-main',
         toolsets: 'default,moderation',
         'allowed-guilds': '123456789012345678',
+        confirm: 'elicit',
         'read-only': true,
         'enable-rest': false,
       }),
@@ -16,6 +17,7 @@ describe('serverEnvFromArgs', () => {
       DISCORD_PROFILE: 'bot-main',
       DISCORD_TOOLSETS: 'default,moderation',
       DISCORD_MCP_ALLOWED_GUILDS: '123456789012345678',
+      DISCORD_MCP_CONFIRM: 'elicit',
       DISCORD_MCP_READ_ONLY: '1',
     })
   })
@@ -34,12 +36,14 @@ describe('serverEnvFromArgs', () => {
         'read-only': true,
         'enable-rest': true,
         'audit-reads': true,
+        'confirm-writes': true,
         'accept-user-token-risk': true,
       }),
     ).toEqual({
       DISCORD_MCP_READ_ONLY: '1',
       DISCORD_MCP_ENABLE_REST: '1',
       DISCORD_MCP_AUDIT_READS: '1',
+      DISCORD_MCP_CONFIRM_WRITES: '1',
       DISCORD_MCP_ACCEPT_USER_TOKEN_RISK: '1',
     })
   })

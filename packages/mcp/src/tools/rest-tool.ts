@@ -22,5 +22,6 @@ export const restTool = {
   profileTypes: ['bot', 'user', 'webhook'],
   access: 'destructive',
   input: restInput,
+  accessOf: ({ method }) => (method === 'GET' ? 'read' : 'destructive'),
   run: (rest, { method, path, ...options }) => rest.request(method, path, options),
 } satisfies McpTool<typeof restInput>

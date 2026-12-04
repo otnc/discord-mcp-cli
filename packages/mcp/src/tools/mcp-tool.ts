@@ -8,4 +8,7 @@ import type { z } from 'zod'
 export type McpTool<Input extends z.ZodRawShape = z.ZodRawShape> = Omit<
   DiscordTool<Input>,
   'command' | 'routes'
->
+> & {
+  /** The access of one call, for a tool whose input decides it, such as `discord_rest`'s method. */
+  accessOf?(input: z.infer<z.ZodObject<Input>>): DiscordTool['access']
+}

@@ -17,8 +17,24 @@ const send =
     return app.request(target.href, { ...init, headers })
   }
 
-const connect = async (app: App) => {
-  const client = new Client({ name: 'test', version: '0.0.0' })
+const connect = async (
+  app: App,
+  answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } },
+) => {
+  const client = new Client(
+    { name: 'test', version: '0.0.0' },
+    answer
+      ? {
+          capabilities: { elicitation: { form: {} } },
+          versionNegotiation: { mode: { pin: '2026-07-28' } },
+        }
+      : {},
+  )
+  if (answer) {
+    client.setRequestHandler('elicitation/create', async (elicitation) =>
+      answer(elicitation.params.message),
+    )
+  }
   await client.connect(
     new StreamableHTTPClientTransport(new URL(PUBLIC_URL), {
       requestInit: { headers: { Authorization: `Bearer ${TOKEN}` } },
@@ -67,6 +83,60 @@ describe('createDiscordMcpApp', () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit]
     expect(String(url)).toBe('https://discord.com/api/v10/users/@me')
     expect(new Headers(init.headers).get('authorization')).toBe('Bot bot-token')
+  })
+
+  describe('a destructive call', () => {
+    const CHANNEL = '123456789012345678'
+    const MESSAGE = '223456789012345678'
+    const deleteMessage = {
+      name: 'discord_delete_message',
+      arguments: { channel_id: CHANNEL, message_id: MESSAGE },
+    }
+    const discordCalls = () => {
+      const fetchMock = vi.fn(async () => new Response(null, { status: 204 }))
+      vi.stubGlobal('fetch', fetchMock)
+      return fetchMock
+    }
+
+    it('asks the person first by default, and sends once they agree', async () => {
+      const fetchMock = discordCalls()
+      const app = createDiscordMcpApp({
+        env: { DISCORD_MCP_HTTP_TOKEN: TOKEN, DISCORD_BOT_TOKEN: 'bot-token' },
+      })
+      const answer = vi.fn(() => ({ action: 'accept' as const, content: { confirm: true } }))
+      const client = await connect(app, answer)
+      const result = await client.callTool(deleteMessage)
+      await client.close()
+      expect(answer).toHaveBeenCalledTimes(1)
+      expect(result.isError).toBeFalsy()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('sends nothing when the client cannot ask the person', async () => {
+      const fetchMock = discordCalls()
+      const app = createDiscordMcpApp({
+        env: { DISCORD_MCP_HTTP_TOKEN: TOKEN, DISCORD_BOT_TOKEN: 'bot-token' },
+      })
+      const client = await connect(app)
+      await client.callTool(deleteMessage).catch(() => undefined)
+      await client.close()
+      expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('sends without asking with DISCORD_MCP_CONFIRM=off', async () => {
+      const fetchMock = discordCalls()
+      const app = createDiscordMcpApp({
+        env: {
+          DISCORD_MCP_HTTP_TOKEN: TOKEN,
+          DISCORD_BOT_TOKEN: 'bot-token',
+          DISCORD_MCP_CONFIRM: 'off',
+        },
+      })
+      const client = await connect(app)
+      await client.callTool(deleteMessage)
+      await client.close()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('takes profiles from config text, with credentials from env', async () => {
