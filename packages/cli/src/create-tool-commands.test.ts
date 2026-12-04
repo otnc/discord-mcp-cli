@@ -93,6 +93,27 @@ describe('createToolCommands', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['a write', ['message', 'send', '--channel-id', CHANNEL, '--content', 'hi']],
+    [
+      'a destructive',
+      ['message', 'delete', '--channel-id', CHANNEL, '--message-id', CHANNEL, '--yes'],
+    ],
+  ])('refuses %s tool with --read-only, before any request', async (_, args) => {
+    const { stderr } = await run(...args, '--read-only')
+    expect(stderr).toBe(
+      `discord-cli: ${args[0]} ${args[1]} changes Discord, which --read-only refuses
+`,
+    )
+    expect(process.exitCode).toBe(1)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('runs a read tool with --read-only', async () => {
+    await run('channel', 'get', '--channel-id', CHANNEL, '--read-only')
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('GET')
+  })
+
   it('runs a destructive tool with --yes', async () => {
     await run('message', 'delete', '--channel-id', CHANNEL, '--message-id', CHANNEL, '--yes')
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE')

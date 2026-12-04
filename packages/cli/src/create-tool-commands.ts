@@ -19,6 +19,7 @@ const toolCommand = (tool: DiscordTool) => {
   const args = {
     ...toolFieldArgs(fields),
     json: { type: 'boolean', description: 'Print the full result as JSON' },
+    'read-only': { type: 'boolean', description: 'Refuse to run when the tool changes Discord' },
     ...(asksFirst
       ? { yes: { type: 'boolean', alias: 'y', description: 'Run without asking' } }
       : {}),
@@ -28,6 +29,9 @@ const toolCommand = (tool: DiscordTool) => {
     meta: { name: tool.command[1], description: tool.description },
     args,
     run: async (parsed) => {
+      if (parsed['read-only'] === true && tool.access !== 'read') {
+        throw new Error(`${commandName} changes Discord, which --read-only refuses`)
+      }
       const input = readToolInput(tool.input, fields, parsed)
       if (asksFirst && parsed.yes !== true) {
         await confirmOrRequireYes(
@@ -60,7 +64,8 @@ const toolCommand = (tool: DiscordTool) => {
 /**
  * Builds one subcommand per tool, grouped by noun, such as `message send` for
  * the tool whose `command` is `['message', 'send']`. Each takes the tool's
- * input as options, the profile options, and `--json`; destructive tools and
+ * input as options, the profile options, `--json` and `--read-only`, which
+ * refuses tools that change something; destructive tools and
  * tools with a `confirmation` ask first, or need `--yes` when nobody can answer.
  *
  * @example
