@@ -16,6 +16,7 @@ import { messageExtraTools } from './toolsets/message-extra-tools'
 import { moderationTools } from './toolsets/moderation-tools'
 import { monetizationTools } from './toolsets/monetization-tools'
 import { roleTools } from './toolsets/role-tools'
+import { socialSdkTools } from './toolsets/social-sdk-tools'
 import { soundboardTools } from './toolsets/soundboard-tools'
 import { stageTools } from './toolsets/stage-tools'
 import { threadTools } from './toolsets/thread-tools'
@@ -67,6 +68,7 @@ export const allTools = [
   ...applicationTools,
   ...monetizationTools,
   ...interactionResponseTools,
+  ...socialSdkTools,
   ...inboxTools,
   ...interactionTools,
 ]

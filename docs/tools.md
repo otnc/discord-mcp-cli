@@ -38,6 +38,7 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | [`applications`](#applications) | 20 |
 | [`monetization`](#monetization) | 5 |
 | [`interaction-responses`](#interaction-responses) | 4 |
+| [`social-sdk`](#social-sdk) | 16 |
 | [`inbox`](#inbox) | 3 |
 | [`interactions`](#interactions) | 5 |
 
@@ -435,6 +436,27 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_get_interaction_response` | `discord-cli interaction-response get` | bot | read | Get an interaction response |
 | `discord_edit_interaction_response` | `discord-cli interaction-response edit` | bot | write | Edit an interaction response |
 | `discord_delete_interaction_response` | `discord-cli interaction-response delete` | bot | destructive | Delete an interaction response |
+
+## social-sdk
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_create_lobby` | `discord-cli lobby create` | bot | write | Create a lobby |
+| `discord_join_lobby` | `discord-cli lobby join` | bot | write | Create or join a lobby by secret |
+| `discord_get_lobby` | `discord-cli lobby get` | bot | read | Get a lobby |
+| `discord_edit_lobby` | `discord-cli lobby edit` | bot | write | Edit a lobby |
+| `discord_delete_lobby` | `discord-cli lobby delete` | bot | destructive | Delete a lobby |
+| `discord_link_lobby_channel` | `discord-cli lobby link-channel` | bot | write | Link a lobby to a channel |
+| `discord_leave_lobby` | `discord-cli lobby leave` | bot | write | Leave a lobby |
+| `discord_add_lobby_member` | `discord-cli lobby add-member` | bot | write | Add or update a lobby member |
+| `discord_remove_lobby_member` | `discord-cli lobby remove-member` | bot | write | Remove a lobby member |
+| `discord_update_lobby_members` | `discord-cli lobby update-members` | bot | write | Add, change or remove lobby members |
+| `discord_create_lobby_invite` | `discord-cli lobby invite` | bot | write | Invite to the linked channel |
+| `discord_get_lobby_messages` | `discord-cli lobby messages` | bot | read | Get lobby messages |
+| `discord_send_lobby_message` | `discord-cli lobby send` | bot | write | Send a lobby message |
+| `discord_set_message_moderation_metadata` | `discord-cli lobby moderate-message` | bot | write | Attach moderation metadata to a message |
+| `discord_get_provisional_token` | `discord-cli provisional-account token` | bot | write | Get a provisional account token |
+| `discord_unmerge_provisional_account` | `discord-cli provisional-account unmerge` | bot | destructive | Unmerge a provisional account |
 
 ## inbox
 

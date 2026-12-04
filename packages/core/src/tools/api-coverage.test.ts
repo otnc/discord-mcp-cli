@@ -44,9 +44,11 @@ const SAMPLE_CANDIDATES = [
   [ID, '223456789012345678'],
   [{}],
   [{ id: ID, position: 1 }],
+  [{ id: ID }],
   [{ type: 1, key: 'x', name: 'x', description: 'x' }],
   [],
   { appearance: { developerMode: true } },
+  {},
 ]
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
@@ -67,6 +69,16 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_add_invite_target_users: [{ user_ids: [ID] }, {}],
   discord_list_invite_target_users: [{}, { job_status: true }],
   discord_remove_invite_target_users: [{ user_ids: [ID] }, {}],
+  discord_create_lobby_invite: [{}, { user_id: ID }],
+  discord_get_provisional_token: [
+    { external_user_id: 'x' },
+    { external_auth_type: 'OIDC', external_auth_token: 'x', client_id: ID },
+  ],
+  discord_set_message_moderation_metadata: [{ lobby_id: ID }, { user_ids: [ID, ID] }],
+  discord_unmerge_provisional_account: [
+    { external_user_id: 'x' },
+    { external_auth_type: 'OIDC', external_auth_token: 'x', client_id: ID },
+  ],
   discord_get_guild_permissions: [{ target_type: 'member' }, { target_type: 'role' }],
   discord_get_sticker: [{}, { guild_id: ID }],
   discord_get_widget: [{}, { image_style: 'shield' }],

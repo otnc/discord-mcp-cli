@@ -32,6 +32,7 @@ export const TOOLSETS = [
   'applications',
   'monetization',
   'interaction-responses',
+  'social-sdk',
   'inbox',
   'interactions',
 ] as const

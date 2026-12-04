@@ -19,6 +19,7 @@ const guildId = env.DISCORD_LIVE_GUILD_ID ?? ''
 const botToken = env.DISCORD_LIVE_BOT_TOKEN
 const targetUserId = env.DISCORD_LIVE_TARGET_USER_ID
 const webhookUrl = env.DISCORD_LIVE_WEBHOOK_URL
+const socialSdk = env.DISCORD_LIVE_SOCIAL_SDK === '1'
 const userToken =
   env.DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK === '1' ? env.DISCORD_LIVE_USER_TOKEN : undefined
 
@@ -174,18 +175,15 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_get_sticker', { sticker_id: sticker.id })
   })
 
-  it('turns the widget on, reads it and restores it', async () => {
+  // Discord allows only a couple of widget setting changes per half hour or so,
+  // so the step reads and leaves the setting as the guild has it.
+  it('reads the widget settings, and the widget when it is on', async () => {
     const settings = z
-      .object({ enabled: z.boolean(), channel_id: z.string().nullable() })
+      .object({ enabled: z.boolean() })
       .parse(await run('discord_get_widget_settings', { guild_id: guildId }))
-    cleanups.set('widget', () =>
-      run('discord_edit_widget_settings', { guild_id: guildId, enabled: settings.enabled }),
-    )
-    await run('discord_edit_widget_settings', { guild_id: guildId, enabled: true })
+    if (!settings.enabled) return
     await run('discord_get_widget', { guild_id: guildId })
     await run('discord_get_widget', { guild_id: guildId, image_style: 'shield' })
-    await run('discord_edit_widget_settings', { guild_id: guildId, enabled: settings.enabled })
-    cleanups.delete('widget')
   })
 
   it('creates, syncs, edits and deletes a guild template', async () => {
@@ -507,6 +505,24 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_edit_application_emoji', { ...emoji, name: 'dmc_live_edited' })
     await run('discord_delete_application_emoji', emoji)
     cleanups.delete('application emoji')
+  })
+
+  it.skipIf(!socialSdk)('creates a Social SDK lobby, talks in it and deletes it', async () => {
+    const lobby = {
+      lobby_id: idOf(await run('discord_create_lobby', { name: 'dmc live', metadata: { a: 'b' } })),
+    }
+    cleanups.set('lobby', () => run('discord_delete_lobby', lobby))
+    await run('discord_get_lobby', lobby)
+    await run('discord_edit_lobby', { ...lobby, name: 'dmc live, edited' })
+    const message_id = idOf(await run('discord_send_lobby_message', { ...lobby, content: 'hello' }))
+    await run('discord_get_lobby_messages', { ...lobby, limit: 5 })
+    await run('discord_set_message_moderation_metadata', {
+      ...lobby,
+      message_id,
+      metadata: { verdict: 'ok' },
+    })
+    await run('discord_delete_lobby', lobby)
+    cleanups.delete('lobby')
   })
 
   it('sets and clears its own nickname', async () => {
