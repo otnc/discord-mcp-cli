@@ -34,6 +34,8 @@ Run these from the repository root.
 | `pnpm run test` | Run the tests once with vitest (`pnpm run test:watch` to keep them running) |
 | `pnpm run test:coverage` | Run the tests with a coverage report |
 | `pnpm run test:live` | Run the tools against the live API in a test guild (see [Live smoke test](#live-smoke-test)) |
+| `pnpm run env:init` | Create or update `.env` from `.env.example`, for the live smoke test |
+| `pnpm run env:check` | Fail when `.env` lacks keys that `.env.example` has |
 | `pnpm run test:scripts` | Test the release and API coverage scripts with `node --test` |
 | `pnpm run coverage:docs` | Regenerate `docs/coverage.md` from the tools' routes |
 | `pnpm run coverage:check-spec` | Compare the pinned operations with Discord's latest OpenAPI spec |
@@ -71,13 +73,14 @@ Some tools for user profiles send routes of Discord's own client, which the spec
 
 `pnpm run test:live` runs the tools against Discord itself, in a guild kept for testing. It never runs in CI. Each route that a tool sent and Discord answered with 2xx goes into [`docs/live-verified.json`](./docs/live-verified.json) with the date, and `pnpm run coverage:docs` then shows that date in the Live column of `docs/coverage.md`. Commit both files after a run.
 
-Set up a guild with nothing in it you care about, and a bot in it with the Administrator permission and the Server Members intent turned on in the Developer Portal. Then set:
+Set up a guild with nothing in it you care about, and a bot in it with the Administrator permission and the Server Members intent turned on in the Developer Portal. Then set the variables below, in the shell or in `.env`, which git ignores. `pnpm run env:init` creates `.env` from [`.env.example`](./.env.example) with [migenv](https://github.com/otnc/migenv), and later runs add the keys the template gained without touching your values. Variables set in the shell win over `.env`. Each group of steps is skipped when its variables are missing.
 
 | Variable | What it is |
 | --- | --- |
 | `DISCORD_LIVE_BOT_TOKEN` | The bot's token |
 | `DISCORD_LIVE_GUILD_ID` | The test guild |
 | `DISCORD_LIVE_TARGET_USER_ID` | Optional. A second account in the guild, which the bot times out for a minute and sends a DM |
+| `DISCORD_LIVE_WEBHOOK_URL` | Optional. A webhook URL in the test guild, used as a webhook profile to send, edit and delete a message. The bot steps also try webhooks, with one they create |
 | `DISCORD_LIVE_USER_TOKEN` | Optional. A user token for the user profile steps, which only read |
 | `DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK` | `1` to run the user profile steps. Automating a user account breaks Discord's Terms of Service; use an account you can lose |
 

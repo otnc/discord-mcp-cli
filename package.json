@@ -24,6 +24,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:live": "vitest run --config vitest.live.config.ts",
+    "env:init": "migenv init",
+    "env:check": "migenv check",
     "test:scripts": "node --test scripts/release/next-version.test.js scripts/api-coverage/discord-operations.test.js",
     "typecheck": "tsc --noEmit",
     "format": "biome format --write",
@@ -41,6 +43,7 @@
     "@biomejs/biome": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "migenv": "catalog:",
     "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

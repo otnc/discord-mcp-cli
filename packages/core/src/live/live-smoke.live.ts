@@ -13,10 +13,12 @@ import type { DiscordTool, ProfileType } from '../tools/define-tool'
 import { withoutGatewayStore } from '../tools/without-gateway-store'
 import { LiveRecordsSchema, recordVerified, type SentRequest, verifiedRoutes } from './live-records'
 
-const env = process.env
+// An empty value, as .env.example leaves it, counts as not set.
+const env = Object.fromEntries(Object.entries(process.env).filter(([, value]) => value !== ''))
 const guildId = env.DISCORD_LIVE_GUILD_ID ?? ''
 const botToken = env.DISCORD_LIVE_BOT_TOKEN
 const targetUserId = env.DISCORD_LIVE_TARGET_USER_ID
+const webhookUrl = env.DISCORD_LIVE_WEBHOOK_URL
 const userToken =
   env.DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK === '1' ? env.DISCORD_LIVE_USER_TOKEN : undefined
 
@@ -325,6 +327,18 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_delete_channel', { channel_id: state.channelId })
     cleanups.delete('channel')
     expect(cleanups.size).toBe(0)
+  })
+})
+
+describe.skipIf(webhookUrl === undefined)('webhook profile', () => {
+  const run = connectOnFirstRun(() => ProfileSchema.parse({ type: 'webhook', url: webhookUrl }))
+
+  it('sends, reads, edits and deletes a message through the webhook', async () => {
+    await run('discord_get_webhook')
+    const message_id = firstIdOf(await run('discord_execute_webhook', { content: 'live' }))
+    await run('discord_get_webhook_message', { message_id })
+    await run('discord_edit_webhook_message', { message_id, content: 'live, edited' })
+    await run('discord_delete_webhook_message', { message_id })
   })
 })
 
