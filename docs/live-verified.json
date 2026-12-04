@@ -161,6 +161,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /auth/sessions": {
+      "tool": "discord_list_sessions",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
     "GET /channels/{channel_id}": {
       "tool": "discord_get_channel",
       "profile": "bot",
@@ -466,6 +471,16 @@
       "profile": "user",
       "verified": "2026-12-04"
     },
+    "GET /users/@me/billing/payment-sources": {
+      "tool": "discord_list_payment_sources",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/billing/payments": {
+      "tool": "discord_list_payments",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
     "GET /users/@me/billing/subscriptions": {
       "tool": "discord_list_subscriptions",
       "profile": "user",
@@ -473,6 +488,16 @@
     },
     "GET /users/@me/channels": {
       "tool": "discord_list_dms",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/connections": {
+      "tool": "discord_list_connections",
+      "profile": "user",
+      "verified": "2026-12-04"
+    },
+    "GET /users/@me/entitlements/gifts": {
+      "tool": "discord_list_giftable_entitlements",
       "profile": "user",
       "verified": "2026-12-04"
     },

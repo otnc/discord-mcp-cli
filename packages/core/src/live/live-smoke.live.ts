@@ -602,12 +602,23 @@ describe.skipIf(userToken === undefined)('user profile, reading only', () => {
     await run('discord_list_guilds')
     await run('discord_get_user_profile', { user_id: userId })
     await run('discord_list_relationships')
-    await run('discord_list_dms')
+    const dms = z.array(IdSchema).parse(await run('discord_list_dms'))
+    if (dms.length > 0) {
+      await run('discord_search_dm_messages', { channel_id: dms[0].id, limit: 1 })
+    }
     await run('discord_get_settings', { fields: ['versions'] })
+  })
+
+  it('reads its connections, sessions and giftable entitlements', async () => {
+    await run('discord_list_connections')
+    await run('discord_list_sessions')
+    await run('discord_list_giftable_entitlements')
   })
 
   it('reads billing, boosts and quests without changing them', async () => {
     await run('discord_list_subscriptions')
+    await run('discord_list_payment_sources')
+    await run('discord_list_payments', { limit: 1 })
     await run('discord_list_boost_slots')
     await run('discord_list_quests')
   })

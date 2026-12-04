@@ -6,7 +6,7 @@ The curated MCP tools cover 247 of the 250 operations in Discord's OpenAPI spec,
 
 Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
 
-The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 143 of the spec operations and 7 of the client API routes below have been.
+The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 11 of the client API routes below have been.
 
 | Area | Covered |
 | --- | --- |
@@ -331,7 +331,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | PUT | `/users/@me/applications/{application_id}/role-connection` | update_application_user_role_connection | `discord_set_my_role_connection` |  |
 | DELETE | `/users/@me/applications/{application_id}/role-connection` | delete_application_user_role_connection | `discord_delete_my_role_connection` |  |
 | POST | `/users/@me/channels` | create_dm | `discord_open_dm`, `discord_create_group_dm` | 2026-12-04 |
-| GET | `/users/@me/connections` | list_my_connections | `discord_list_connections` |  |
+| GET | `/users/@me/connections` | list_my_connections | `discord_list_connections` | 2026-12-04 |
 | GET | `/users/@me/guilds` | list_my_guilds | `discord_list_guilds` | 2026-12-04 |
 | DELETE | `/users/@me/guilds/{guild_id}` | leave_guild | `discord_leave_guild` |  |
 | GET | `/users/@me/guilds/{guild_id}/member` | get_my_guild_member | `discord_get_my_member` |  |
@@ -369,7 +369,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
-| GET | `/auth/sessions` | Get Auth Sessions | `discord_list_sessions` |  |
+| GET | `/auth/sessions` | Get Auth Sessions | `discord_list_sessions` | 2026-12-04 |
 | POST | `/auth/sessions/logout` | Logout Auth Sessions | `discord_log_out_sessions` |  |
 | GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
 | GET | `/channels/{channel_id}/messages/search` | Search Channel Messages | `discord_search_dm_messages` |  |
@@ -390,8 +390,8 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
 | GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
-| GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` |  |
-| GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` |  |
+| GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` | 2026-12-04 |
+| GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` | 2026-12-04 |
 | GET | `/users/@me/billing/subscriptions` | List Subscriptions | `discord_list_subscriptions` | 2026-12-04 |
 | DELETE | `/users/@me/billing/subscriptions/{subscription_id}` | Delete Subscription | `discord_cancel_subscription` |  |
 | GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` | 2026-12-04 |
@@ -400,7 +400,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |  |
 | POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |  |
 | DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
-| GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` |  |
+| GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` | 2026-12-04 |
 | GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` | 2026-12-04 |
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |  |
 | GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |  |
