@@ -8,7 +8,9 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | --- | --- |
 | [`default`](#default) | 32 |
 | [`moderation`](#moderation) | 6 |
-| [`channels-admin`](#channels-admin) | 4 |
+| [`channels-admin`](#channels-admin) | 8 |
+| [`threads`](#threads) | 7 |
+| [`message-extras`](#message-extras) | 6 |
 | [`roles`](#roles) | 5 |
 | [`webhooks-admin`](#webhooks-admin) | 3 |
 | [`invites`](#invites) | 4 |
@@ -16,6 +18,7 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | [`emoji-stickers`](#emoji-stickers) | 8 |
 | [`automod`](#automod) | 5 |
 | [`voice-state`](#voice-state) | 3 |
+| [`soundboard`](#soundboard) | 2 |
 | [`audit-log`](#audit-log) | 1 |
 | [`guild-membership`](#guild-membership) | 4 |
 | [`join-requests`](#join-requests) | 4 |
@@ -89,6 +92,33 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_edit_channel` | `discord-cli channel edit` | bot, user | write | Edit a channel |
 | `discord_delete_channel` | `discord-cli channel delete` | bot, user | destructive | Delete a channel |
 | `discord_set_channel_permissions` | `discord-cli channel set-permissions` | bot, user | write | Set channel permissions |
+| `discord_delete_channel_permissions` | `discord-cli channel delete-permissions` | bot, user | write | Delete a channel permission overwrite |
+| `discord_get_channel_permissions` | `discord-cli channel permissions` | bot, user | read | Get permissions in a channel |
+| `discord_follow_channel` | `discord-cli channel follow` | bot, user | write | Follow an announcement channel |
+| `discord_set_voice_channel_status` | `discord-cli channel set-voice-status` | bot, user | write | Set a voice channel status |
+
+## threads
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_list_thread_members` | `discord-cli thread members` | bot, user | read | List thread members |
+| `discord_get_thread_member` | `discord-cli thread member` | bot, user | read | Get a thread member |
+| `discord_add_thread_member` | `discord-cli thread add-member` | bot, user | write | Add a member to a thread |
+| `discord_remove_thread_member` | `discord-cli thread remove-member` | bot, user | write | Remove a member from a thread |
+| `discord_leave_thread` | `discord-cli thread leave` | bot, user | write | Leave a thread |
+| `discord_search_threads` | `discord-cli thread search` | bot, user | read | Search threads |
+| `discord_list_my_archived_threads` | `discord-cli thread list-joined-archived` | bot, user | read | List archived private threads I joined |
+
+## message-extras
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_trigger_typing` | `discord-cli channel typing` | bot, user | write | Show typing |
+| `discord_crosspost_message` | `discord-cli message crosspost` | bot, user | write | Publish a message |
+| `discord_clear_reactions` | `discord-cli reaction clear` | bot, user | destructive | Clear reactions |
+| `discord_remove_user_reaction` | `discord-cli reaction remove-user` | bot, user | write | Remove someone's reaction |
+| `discord_get_poll_voters` | `discord-cli poll voters` | bot, user | read | Get poll voters |
+| `discord_end_poll` | `discord-cli poll end` | bot, user | write | End a poll |
 
 ## roles
 
@@ -155,6 +185,13 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_get_voice_state` | `discord-cli voice get` | bot, user | read | Get a voice state |
 | `discord_edit_member_voice` | `discord-cli voice edit-member` | bot, user | write | Move, mute or disconnect a member in voice |
 | `discord_edit_stage_voice_state` | `discord-cli voice edit-stage` | bot, user | write | Change a stage voice state |
+
+## soundboard
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_list_default_sounds` | `discord-cli sound list-default` | bot, user | read | List default soundboard sounds |
+| `discord_play_sound` | `discord-cli sound play` | bot, user | write | Play a soundboard sound |
 
 ## audit-log
 

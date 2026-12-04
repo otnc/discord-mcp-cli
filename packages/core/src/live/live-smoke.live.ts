@@ -135,6 +135,7 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_list_stickers', { guild_id: guildId })
     await run('discord_list_automod_rules', { guild_id: guildId })
     await run('discord_get_audit_log', { guild_id: guildId, limit: 5 })
+    await run('discord_list_default_sounds')
   })
 
   it('lists and searches members, which needs the Server Members intent', async () => {
@@ -159,6 +160,22 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
       target_type: 'role',
       deny: '0',
     })
+    await run('discord_get_channel_permissions', {
+      channel_id: state.channelId,
+      target_id: guildId,
+      target_type: 'role',
+    })
+    await run('discord_get_channel_permissions', {
+      channel_id: state.channelId,
+      target_id: state.botUserId,
+      target_type: 'member',
+      implicit: false,
+    })
+    await run('discord_delete_channel_permissions', {
+      channel_id: state.channelId,
+      target_id: guildId,
+    })
+    await run('discord_trigger_typing', { channel_id: state.channelId })
   })
 
   it('sends, edits, reacts to and pins a message', async () => {
@@ -171,6 +188,17 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_add_reaction', { channel_id, message_id, emoji: '👍' })
     await run('discord_get_reactions', { channel_id, message_id, emoji: '👍' })
     await run('discord_remove_reaction', { channel_id, message_id, emoji: '👍' })
+    await run('discord_add_reaction', { channel_id, message_id, emoji: '👍' })
+    await run('discord_remove_user_reaction', {
+      channel_id,
+      message_id,
+      emoji: '👍',
+      user_id: state.botUserId,
+    })
+    await run('discord_add_reaction', { channel_id, message_id, emoji: '👍' })
+    await run('discord_clear_reactions', { channel_id, message_id, emoji: '👍' })
+    await run('discord_add_reaction', { channel_id, message_id, emoji: '👍' })
+    await run('discord_clear_reactions', { channel_id, message_id })
     await run('discord_pin_message', { channel_id, message_id })
     await run('discord_get_pins', { channel_id })
     await run('discord_unpin_message', { channel_id, message_id })
@@ -198,6 +226,11 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_join_thread', { thread_id: state.threadId })
     await run('discord_send_message', { channel_id: state.threadId, content: 'in the thread' })
     await run('discord_list_archived_threads', { channel_id: state.channelId })
+    await run('discord_list_thread_members', { thread_id: state.threadId })
+    await run('discord_get_thread_member', { thread_id: state.threadId, user_id: state.botUserId })
+    await run('discord_search_threads', { channel_id: state.channelId, name: 'live' })
+    await run('discord_list_my_archived_threads', { channel_id: state.channelId })
+    await run('discord_leave_thread', { thread_id: state.threadId })
   })
 
   it('finds the message with search', { timeout: 120_000 }, async () => {

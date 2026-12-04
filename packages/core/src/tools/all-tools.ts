@@ -9,8 +9,11 @@ import { inboxTools } from './toolsets/inbox-tools'
 import { interactionTools } from './toolsets/interaction-tools'
 import { inviteTools } from './toolsets/invite-tools'
 import { joinRequestTools } from './toolsets/join-request-tools'
+import { messageExtraTools } from './toolsets/message-extra-tools'
 import { moderationTools } from './toolsets/moderation-tools'
 import { roleTools } from './toolsets/role-tools'
+import { soundboardTools } from './toolsets/soundboard-tools'
+import { threadTools } from './toolsets/thread-tools'
 import { userBillingTools } from './toolsets/user-billing-tools'
 import { userConnectionTools } from './toolsets/user-connection-tools'
 import { userDmTools } from './toolsets/user-dm-tools'
@@ -30,6 +33,8 @@ export const allTools = [
   ...defaultTools,
   ...moderationTools,
   ...channelAdminTools,
+  ...threadTools,
+  ...messageExtraTools,
   ...roleTools,
   ...webhookAdminTools,
   ...inviteTools,
@@ -37,6 +42,7 @@ export const allTools = [
   ...emojiStickerTools,
   ...automodTools,
   ...voiceStateTools,
+  ...soundboardTools,
   ...auditLogTools,
   ...guildMembershipTools,
   ...joinRequestTools,

@@ -115,4 +115,80 @@ export const channelAdminTools = [
         reason,
       }),
   }),
+  defineTool({
+    name: 'discord_delete_channel_permissions',
+    toolset: 'channels-admin',
+    command: ['channel', 'delete-permissions'],
+    title: 'Delete a channel permission overwrite',
+    description:
+      'Remove the permission overwrite of a role or member in one channel, so the guild permissions apply again.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['DELETE /channels/{channel_id}/permissions/{overwrite_id}'],
+    input: {
+      channel_id: snowflake('Channel'),
+      target_id: snowflake('Role or user'),
+      reason: auditLogReason,
+    },
+    run: (rest, { channel_id, target_id, reason }) =>
+      rest.request('DELETE', `/channels/${channel_id}/permissions/${target_id}`, { reason }),
+  }),
+  defineTool({
+    name: 'discord_get_channel_permissions',
+    toolset: 'channels-admin',
+    command: ['channel', 'permissions'],
+    title: 'Get permissions in a channel',
+    description:
+      "Get the permissions a member or role has in one channel, after the guild roles and the channel's overwrites, as a decimal bit set. implicit: false returns them without Discord's implicit rules, such as Administrator granting everything.",
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: [
+      'GET /channels/{channel_id}/permissions/member/{user_id}',
+      'GET /channels/{channel_id}/permissions/role/{role_id}',
+    ],
+    input: {
+      channel_id: snowflake('Channel'),
+      target_id: snowflake('Role or user'),
+      target_type: z.enum(['role', 'member']),
+      implicit: z.boolean().optional().describe('Apply the implicit rules; true by default'),
+    },
+    run: (rest, { channel_id, target_id, target_type, implicit }) =>
+      rest.request('GET', `/channels/${channel_id}/permissions/${target_type}/${target_id}`, {
+        query: { implicit },
+      }),
+  }),
+  defineTool({
+    name: 'discord_follow_channel',
+    toolset: 'channels-admin',
+    command: ['channel', 'follow'],
+    title: 'Follow an announcement channel',
+    description:
+      'Make an announcement channel publish its messages into another channel, through a webhook Discord creates there. Needs Manage Webhooks in the target channel.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['POST /channels/{channel_id}/followers'],
+    input: {
+      channel_id: snowflake('Announcement channel'),
+      webhook_channel_id: snowflake('Channel to publish into'),
+    },
+    run: (rest, { channel_id, webhook_channel_id }) =>
+      rest.request('POST', `/channels/${channel_id}/followers`, { body: { webhook_channel_id } }),
+  }),
+  defineTool({
+    name: 'discord_set_voice_channel_status',
+    toolset: 'channels-admin',
+    command: ['channel', 'set-voice-status'],
+    title: 'Set a voice channel status',
+    description:
+      'Set the status text shown under a voice channel, or clear it with null. Needs to be connected to the channel, or Manage Channels.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PUT /channels/{channel_id}/voice-status'],
+    input: {
+      channel_id: snowflake('Voice channel'),
+      status: z.string().max(500).nullable().describe('The status text, or null to clear it'),
+    },
+    run: (rest, { channel_id, status }) =>
+      rest.request('PUT', `/channels/${channel_id}/voice-status`, { body: { status } }),
+  }),
 ]

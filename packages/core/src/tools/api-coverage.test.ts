@@ -46,6 +46,8 @@ const SAMPLE_CANDIDATES = [
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
 const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
+  discord_clear_reactions: [{}, { emoji: 'x' }],
+  discord_get_channel_permissions: [{ target_type: 'member' }, { target_type: 'role' }],
   discord_choose_select_options: [{ custom_id: 'menu' }, { custom_id: 'menu', guild_id: ID }],
   discord_click_button: [{}, { guild_id: ID }],
   discord_create_event: [{ channel_id: ID }],
