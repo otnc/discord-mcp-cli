@@ -136,6 +136,69 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_list_automod_rules', { guild_id: guildId })
     await run('discord_get_audit_log', { guild_id: guildId, limit: 5 })
     await run('discord_list_default_sounds')
+    await run('discord_get_guild_preview', { guild_id: guildId })
+    await run('discord_list_integrations', { guild_id: guildId })
+    await run('discord_preview_prune', { guild_id: guildId, days: 30 })
+    await run('discord_list_voice_regions')
+    await run('discord_list_voice_regions', { guild_id: guildId })
+    await run('discord_list_sounds', { guild_id: guildId })
+    await run('discord_count_role_members', { guild_id: guildId })
+    await run('discord_get_guild_permissions', {
+      guild_id: guildId,
+      target_id: state.botUserId,
+      target_type: 'member',
+    })
+    await run('discord_get_guild_permissions', {
+      guild_id: guildId,
+      target_id: guildId,
+      target_type: 'role',
+    })
+    // Pausing nothing until null changes nothing, but still sends the request.
+    await run('discord_pause_guild_activity', {
+      guild_id: guildId,
+      invites_disabled_until: null,
+      dms_disabled_until: null,
+    })
+  })
+
+  it('reads standard stickers', async () => {
+    const packs = z
+      .object({ sticker_packs: z.array(z.object({ id: z.string(), stickers: z.array(IdSchema) })) })
+      .parse(await run('discord_list_sticker_packs'))
+    const [pack] = packs.sticker_packs
+    if (pack === undefined) throw new Error('Discord listed no sticker packs')
+    await run('discord_list_sticker_packs', { pack_id: pack.id })
+    const [sticker] = pack.stickers
+    if (sticker === undefined) throw new Error(`Sticker pack ${pack.id} has no stickers`)
+    await run('discord_get_sticker', { sticker_id: sticker.id })
+  })
+
+  it('turns the widget on, reads it and restores it', async () => {
+    const settings = z
+      .object({ enabled: z.boolean(), channel_id: z.string().nullable() })
+      .parse(await run('discord_get_widget_settings', { guild_id: guildId }))
+    cleanups.set('widget', () =>
+      run('discord_edit_widget_settings', { guild_id: guildId, enabled: settings.enabled }),
+    )
+    await run('discord_edit_widget_settings', { guild_id: guildId, enabled: true })
+    await run('discord_get_widget', { guild_id: guildId })
+    await run('discord_get_widget', { guild_id: guildId, image_style: 'shield' })
+    await run('discord_edit_widget_settings', { guild_id: guildId, enabled: settings.enabled })
+    cleanups.delete('widget')
+  })
+
+  it('creates, syncs, edits and deletes a guild template', async () => {
+    const { code } = z
+      .object({ code: z.string() })
+      .parse(await run('discord_create_template', { guild_id: guildId, name: 'dmc live' }))
+    const template = { guild_id: guildId, code }
+    cleanups.set('template', () => run('discord_delete_template', template))
+    await run('discord_get_template', { code })
+    await run('discord_list_templates', { guild_id: guildId })
+    await run('discord_sync_template', template)
+    await run('discord_edit_template', { ...template, name: 'dmc live, edited' })
+    await run('discord_delete_template', template)
+    cleanups.delete('template')
   })
 
   it('lists and searches members, which needs the Server Members intent', async () => {
@@ -280,6 +343,11 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     )
     const role = { guild_id: guildId, role_id: state.roleId }
     await run('discord_edit_role', { ...role, name: 'dmc-live-edited' })
+    await run('discord_get_role', role)
+    await run('discord_move_roles', {
+      guild_id: guildId,
+      positions: [{ id: state.roleId, position: 1 }],
+    })
     await run('discord_add_member_role', { ...role, user_id: state.botUserId })
     await run('discord_remove_member_role', { ...role, user_id: state.botUserId })
     await run('discord_delete_role', role)
@@ -300,6 +368,10 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     )
     const event = { guild_id: guildId, event_id: state.eventId }
     cleanups.set('event', () => run('discord_delete_event', event))
+    await run('discord_get_event', event)
+    await run('discord_edit_event', { ...event, name: 'dmc live, edited' })
+    await run('discord_list_event_users', event)
+    await run('discord_count_event_users', event)
     await run('discord_delete_event', event)
     cleanups.delete('event')
   })
@@ -311,6 +383,7 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     const emoji = { guild_id: guildId, emoji_id: state.emojiId }
     cleanups.set('emoji', () => run('discord_delete_emoji', emoji))
     await run('discord_edit_emoji', { ...emoji, name: 'dmc_live_edited' })
+    await run('discord_get_emoji', emoji)
     await run('discord_delete_emoji', emoji)
     cleanups.delete('emoji')
   })

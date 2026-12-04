@@ -91,8 +91,14 @@ const encodeBody = ({ body, files, form: fields }: RequestOptions) => {
 
 const readBody = async (response: Response) => {
   if (response.status === 204) return undefined
-  const isJson = response.headers.get('content-type')?.startsWith('application/json')
-  return isJson ? ((await response.json()) as unknown) : await response.text()
+  const contentType = response.headers.get('content-type') ?? ''
+  if (contentType.startsWith('application/json')) return (await response.json()) as unknown
+  // Images, such as a guild widget, would not survive being read as text.
+  if (contentType.startsWith('image/')) {
+    const base64 = Buffer.from(await response.arrayBuffer()).toString('base64')
+    return `data:${contentType.split(';')[0]};base64,${base64}`
+  }
+  return response.text()
 }
 
 /**
@@ -100,7 +106,7 @@ const readBody = async (response: Response) => {
  * a circuit breaker for repeated authentication failures. Paths are relative
  * to `baseUrl`; absolute URLs and `..` segments are refused.
  *
- * Resolves to the parsed JSON body (or text, or `undefined` for 204). Rejects
+ * Resolves to the parsed JSON body (or text, an image as a data URI, or `undefined` for 204). Rejects
  * with `DiscordApiError` for an error status (`CaptchaRequiredError` for a CAPTCHA challenge), `CircuitOpenError` once the
  * breaker opens, and `DiscordRestError` for a malformed path. Error messages
  * name the masked route, never the full path, so webhook tokens stay out.

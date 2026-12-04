@@ -96,6 +96,13 @@ describe('createRestClient', () => {
   it.each([
     ['204', new Response(null, { status: 204 }), undefined],
     ['a text body', new Response('ok', { headers: { 'content-type': 'text/plain' } }), 'ok'],
+    [
+      'an image as a data URI',
+      new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), {
+        headers: { 'content-type': 'image/png' },
+      }),
+      'data:image/png;base64,iVBORw==',
+    ],
   ])('resolves %s', async (_, response, expected) => {
     await expect(client(createFetch(response)).request('POST', '/x')).resolves.toBe(expected)
   })

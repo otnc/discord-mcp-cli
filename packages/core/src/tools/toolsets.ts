@@ -2,6 +2,7 @@
 export const TOOLSETS = [
   'default',
   'moderation',
+  'guild-admin',
   'channels-admin',
   'threads',
   'message-extras',

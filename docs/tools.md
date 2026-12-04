@@ -7,18 +7,19 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | Toolset | Tools |
 | --- | --- |
 | [`default`](#default) | 32 |
-| [`moderation`](#moderation) | 6 |
-| [`channels-admin`](#channels-admin) | 8 |
+| [`moderation`](#moderation) | 8 |
+| [`guild-admin`](#guild-admin) | 23 |
+| [`channels-admin`](#channels-admin) | 9 |
 | [`threads`](#threads) | 7 |
 | [`message-extras`](#message-extras) | 6 |
-| [`roles`](#roles) | 5 |
+| [`roles`](#roles) | 9 |
 | [`webhooks-admin`](#webhooks-admin) | 3 |
 | [`invites`](#invites) | 4 |
-| [`events`](#events) | 3 |
-| [`emoji-stickers`](#emoji-stickers) | 8 |
+| [`events`](#events) | 10 |
+| [`emoji-stickers`](#emoji-stickers) | 11 |
 | [`automod`](#automod) | 5 |
-| [`voice-state`](#voice-state) | 3 |
-| [`soundboard`](#soundboard) | 2 |
+| [`voice-state`](#voice-state) | 4 |
+| [`soundboard`](#soundboard) | 6 |
 | [`audit-log`](#audit-log) | 1 |
 | [`guild-membership`](#guild-membership) | 4 |
 | [`join-requests`](#join-requests) | 4 |
@@ -83,6 +84,36 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_unban_member` | `discord-cli ban remove` | bot, user | write | Unban a user |
 | `discord_list_bans` | `discord-cli ban list` | bot, user | read | List bans |
 | `discord_bulk_delete_messages` | `discord-cli message bulk-delete` | bot | destructive | Delete messages in bulk |
+| `discord_get_ban` | `discord-cli ban get` | bot, user | read | Get a ban |
+| `discord_bulk_ban_members` | `discord-cli ban bulk` | bot, user | destructive | Ban several users |
+
+## guild-admin
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_edit_guild` | `discord-cli guild edit` | bot, user | write | Edit a guild |
+| `discord_get_guild_preview` | `discord-cli guild preview` | bot, user | read | Preview a guild |
+| `discord_get_vanity_url` | `discord-cli guild vanity-url` | bot, user | read | Get the vanity invite |
+| `discord_pause_guild_activity` | `discord-cli guild pause` | bot, user | write | Pause invites or DMs |
+| `discord_list_integrations` | `discord-cli integration list` | bot, user | read | List integrations |
+| `discord_delete_integration` | `discord-cli integration delete` | bot, user | destructive | Delete an integration |
+| `discord_add_guild_member` | `discord-cli member add` | bot | write | Add a member with OAuth2 |
+| `discord_get_new_member_welcome` | `discord-cli guild new-member-welcome` | bot, user | read | Get the new member welcome |
+| `discord_get_onboarding` | `discord-cli onboarding get` | bot, user | read | Get onboarding |
+| `discord_edit_onboarding` | `discord-cli onboarding edit` | bot, user | write | Edit onboarding |
+| `discord_get_welcome_screen` | `discord-cli welcome-screen get` | bot, user | read | Get the welcome screen |
+| `discord_edit_welcome_screen` | `discord-cli welcome-screen edit` | bot, user | write | Edit the welcome screen |
+| `discord_get_widget_settings` | `discord-cli widget settings` | bot, user | read | Get widget settings |
+| `discord_edit_widget_settings` | `discord-cli widget edit` | bot, user | write | Edit widget settings |
+| `discord_get_widget` | `discord-cli widget get` | bot, user | read | Get the widget |
+| `discord_preview_prune` | `discord-cli prune preview` | bot, user | read | Count members a prune would remove |
+| `discord_prune_members` | `discord-cli prune run` | bot, user | destructive | Prune inactive members |
+| `discord_get_template` | `discord-cli template get` | bot, user | read | Get a guild template |
+| `discord_list_templates` | `discord-cli template list` | bot, user | read | List guild templates |
+| `discord_create_template` | `discord-cli template create` | bot, user | write | Create a guild template |
+| `discord_sync_template` | `discord-cli template sync` | bot, user | write | Sync a guild template |
+| `discord_edit_template` | `discord-cli template edit` | bot, user | write | Edit a guild template |
+| `discord_delete_template` | `discord-cli template delete` | bot, user | destructive | Delete a guild template |
 
 ## channels-admin
 
@@ -96,6 +127,7 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_get_channel_permissions` | `discord-cli channel permissions` | bot, user | read | Get permissions in a channel |
 | `discord_follow_channel` | `discord-cli channel follow` | bot, user | write | Follow an announcement channel |
 | `discord_set_voice_channel_status` | `discord-cli channel set-voice-status` | bot, user | write | Set a voice channel status |
+| `discord_move_channels` | `discord-cli channel move` | bot, user | write | Reorder channels |
 
 ## threads
 
@@ -129,6 +161,10 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_delete_role` | `discord-cli role delete` | bot, user | destructive | Delete a role |
 | `discord_add_member_role` | `discord-cli member add-role` | bot, user | write | Give a member a role |
 | `discord_remove_member_role` | `discord-cli member remove-role` | bot, user | write | Take a role from a member |
+| `discord_get_role` | `discord-cli role get` | bot, user | read | Get a role |
+| `discord_count_role_members` | `discord-cli role member-counts` | bot, user | read | Count members per role |
+| `discord_move_roles` | `discord-cli role move` | bot, user | write | Reorder roles |
+| `discord_get_guild_permissions` | `discord-cli role permissions` | bot, user | read | Get permissions in a guild |
 
 ## webhooks-admin
 
@@ -154,6 +190,13 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_list_events` | `discord-cli event list` | bot, user | read | List scheduled events |
 | `discord_create_event` | `discord-cli event create` | bot, user | write | Create a scheduled event |
 | `discord_delete_event` | `discord-cli event delete` | bot, user | destructive | Delete a scheduled event |
+| `discord_get_event` | `discord-cli event get` | bot, user | read | Get a scheduled event |
+| `discord_edit_event` | `discord-cli event edit` | bot, user | write | Edit a scheduled event |
+| `discord_list_event_users` | `discord-cli event users` | bot, user | read | List interested users |
+| `discord_count_event_users` | `discord-cli event count-users` | bot, user | read | Count interested users |
+| `discord_create_event_exception` | `discord-cli event create-exception` | bot, user | write | Change one occurrence of an event |
+| `discord_edit_event_exception` | `discord-cli event edit-exception` | bot, user | write | Edit a changed occurrence |
+| `discord_delete_event_exception` | `discord-cli event delete-exception` | bot, user | write | Restore an occurrence |
 
 ## emoji-stickers
 
@@ -167,6 +210,9 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_create_sticker` | `discord-cli sticker create` | bot, user | write | Upload a sticker |
 | `discord_edit_sticker` | `discord-cli sticker edit` | bot, user | write | Edit a sticker |
 | `discord_delete_sticker` | `discord-cli sticker delete` | bot, user | destructive | Delete a sticker |
+| `discord_get_emoji` | `discord-cli emoji get` | bot, user | read | Get an emoji |
+| `discord_get_sticker` | `discord-cli sticker get` | bot, user | read | Get a sticker |
+| `discord_list_sticker_packs` | `discord-cli sticker list-packs` | bot, user | read | List sticker packs |
 
 ## automod
 
@@ -185,6 +231,7 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_get_voice_state` | `discord-cli voice get` | bot, user | read | Get a voice state |
 | `discord_edit_member_voice` | `discord-cli voice edit-member` | bot, user | write | Move, mute or disconnect a member in voice |
 | `discord_edit_stage_voice_state` | `discord-cli voice edit-stage` | bot, user | write | Change a stage voice state |
+| `discord_list_voice_regions` | `discord-cli voice regions` | bot, user | read | List voice regions |
 
 ## soundboard
 
@@ -192,6 +239,10 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | --- | --- | --- | --- | --- |
 | `discord_list_default_sounds` | `discord-cli sound list-default` | bot, user | read | List default soundboard sounds |
 | `discord_play_sound` | `discord-cli sound play` | bot, user | write | Play a soundboard sound |
+| `discord_list_sounds` | `discord-cli sound list` | bot, user | read | List guild soundboard sounds |
+| `discord_create_sound` | `discord-cli sound create` | bot, user | write | Upload a soundboard sound |
+| `discord_edit_sound` | `discord-cli sound edit` | bot, user | write | Edit a soundboard sound |
+| `discord_delete_sound` | `discord-cli sound delete` | bot, user | destructive | Delete a soundboard sound |
 
 ## audit-log
 

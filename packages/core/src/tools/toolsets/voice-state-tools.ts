@@ -92,4 +92,21 @@ export const voiceStateTools = [
       })
     },
   }),
+  defineTool({
+    name: 'discord_list_voice_regions',
+    toolset: 'voice-state',
+    command: ['voice', 'regions'],
+    title: 'List voice regions',
+    description:
+      'List the voice regions a voice channel can use; with guild_id, those available to that guild, with the optimal one marked.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /voice/regions', 'GET /guilds/{guild_id}/regions'],
+    input: { guild_id: snowflake('Guild').optional() },
+    run: (rest, { guild_id }) =>
+      rest.request(
+        'GET',
+        guild_id === undefined ? '/voice/regions' : `/guilds/${guild_id}/regions`,
+      ),
+  }),
 ]

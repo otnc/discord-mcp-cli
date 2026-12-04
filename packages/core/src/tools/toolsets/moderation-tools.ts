@@ -123,4 +123,41 @@ export const moderationTools = [
         reason,
       }),
   }),
+  defineTool({
+    name: 'discord_get_ban',
+    toolset: 'moderation',
+    command: ['ban', 'get'],
+    title: 'Get a ban',
+    description: 'Get the ban of one user, with its reason, failing when the user is not banned.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/bans/{user_id}'],
+    input: { guild_id: snowflake('Guild'), user_id: snowflake('User') },
+    run: (rest, { guild_id, user_id }) =>
+      rest.request('GET', `/guilds/${guild_id}/bans/${user_id}`),
+  }),
+  defineTool({
+    name: 'discord_bulk_ban_members',
+    toolset: 'moderation',
+    command: ['ban', 'bulk'],
+    title: 'Ban several users',
+    description:
+      'Ban up to 200 users at once, optionally deleting their recent messages. Returns the users banned and those that could not be. Needs Ban Members and Manage Guild.',
+    profileTypes: BOT_OR_USER,
+    access: 'destructive',
+    routes: ['POST /guilds/{guild_id}/bulk-ban'],
+    input: {
+      guild_id: snowflake('Guild'),
+      user_ids: z.array(snowflake('User')).min(1).max(200),
+      delete_message_seconds: z
+        .int()
+        .min(0)
+        .max(MAX_BAN_MESSAGE_DELETE_SECONDS)
+        .optional()
+        .describe('Delete their messages from this many seconds back, up to 7 days'),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, reason, ...body }) =>
+      rest.request('POST', `/guilds/${guild_id}/bulk-ban`, { body, reason }),
+  }),
 ]

@@ -4,6 +4,7 @@ import { automodTools } from './toolsets/automod-tools'
 import { channelAdminTools } from './toolsets/channel-admin-tools'
 import { emojiStickerTools } from './toolsets/emoji-sticker-tools'
 import { eventTools } from './toolsets/event-tools'
+import { guildAdminTools } from './toolsets/guild-admin-tools'
 import { guildMembershipTools } from './toolsets/guild-membership-tools'
 import { inboxTools } from './toolsets/inbox-tools'
 import { interactionTools } from './toolsets/interaction-tools'
@@ -32,6 +33,7 @@ import { webhookAdminTools } from './toolsets/webhook-admin-tools'
 export const allTools = [
   ...defaultTools,
   ...moderationTools,
+  ...guildAdminTools,
   ...channelAdminTools,
   ...threadTools,
   ...messageExtraTools,

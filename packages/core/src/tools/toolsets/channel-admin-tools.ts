@@ -191,4 +191,31 @@ export const channelAdminTools = [
     run: (rest, { channel_id, status }) =>
       rest.request('PUT', `/channels/${channel_id}/voice-status`, { body: { status } }),
   }),
+  defineTool({
+    name: 'discord_move_channels',
+    toolset: 'channels-admin',
+    command: ['channel', 'move'],
+    title: 'Reorder channels',
+    description:
+      'Change the positions of channels, or move them into another category. lock_permissions syncs a moved channel with its new category. Needs Manage Channels.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/channels'],
+    input: {
+      guild_id: snowflake('Guild'),
+      positions: z
+        .array(
+          z.strictObject({
+            id: snowflake('Channel'),
+            position: z.int().min(0).nullable().optional(),
+            parent_id: snowflake('Category').nullable().optional(),
+            lock_permissions: z.boolean().optional(),
+          }),
+        )
+        .min(1),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, positions, reason }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/channels`, { body: positions, reason }),
+  }),
 ]

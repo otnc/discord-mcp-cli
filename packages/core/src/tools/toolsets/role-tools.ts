@@ -104,4 +104,70 @@ export const roleTools = [
         reason,
       }),
   }),
+  defineTool({
+    name: 'discord_get_role',
+    toolset: 'roles',
+    command: ['role', 'get'],
+    title: 'Get a role',
+    description: 'Get one role of a guild.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/roles/{role_id}'],
+    input: { guild_id: snowflake('Guild'), role_id: snowflake('Role') },
+    run: (rest, { guild_id, role_id }) =>
+      rest.request('GET', `/guilds/${guild_id}/roles/${role_id}`),
+  }),
+  defineTool({
+    name: 'discord_count_role_members',
+    toolset: 'roles',
+    command: ['role', 'member-counts'],
+    title: 'Count members per role',
+    description: 'Get how many members have each role, as a map from role ID to count.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/roles/member-counts'],
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/roles/member-counts`),
+  }),
+  defineTool({
+    name: 'discord_move_roles',
+    toolset: 'roles',
+    command: ['role', 'move'],
+    title: 'Reorder roles',
+    description:
+      'Change the positions of roles; a higher position ranks higher. Returns every role of the guild. Needs Manage Roles.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/roles'],
+    input: {
+      guild_id: snowflake('Guild'),
+      positions: z
+        .array(z.strictObject({ id: snowflake('Role'), position: z.int().min(0).nullable() }))
+        .min(1),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, positions, reason }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/roles`, { body: positions, reason }),
+  }),
+  defineTool({
+    name: 'discord_get_guild_permissions',
+    toolset: 'roles',
+    command: ['role', 'permissions'],
+    title: 'Get permissions in a guild',
+    description:
+      'Get the guild-wide permissions of a member, from all their roles, or of one role, as a decimal bit set.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: [
+      'GET /guilds/{guild_id}/permissions/member/{user_id}',
+      'GET /guilds/{guild_id}/permissions/role/{role_id}',
+    ],
+    input: {
+      guild_id: snowflake('Guild'),
+      target_id: snowflake('Role or user'),
+      target_type: z.enum(['role', 'member']),
+    },
+    run: (rest, { guild_id, target_id, target_type }) =>
+      rest.request('GET', `/guilds/${guild_id}/permissions/${target_type}/${target_id}`),
+  }),
 ]

@@ -39,13 +39,22 @@ const SAMPLE_CANDIDATES = [
   true,
   '2030-01-01T00:00:00Z',
   'data:image/png;base64,iVBORw0KGgo=',
+  'data:audio/mpeg;base64,SUQz',
   [ID, '223456789012345678'],
   [{}],
+  [{ id: ID, position: 1 }],
   { appearance: { developerMode: true } },
 ]
 
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
 const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
+  discord_get_guild_permissions: [{ target_type: 'member' }, { target_type: 'role' }],
+  discord_get_sticker: [{}, { guild_id: ID }],
+  discord_get_widget: [{}, { image_style: 'shield' }],
+  discord_list_event_users: [{}, { exception_id: ID }],
+  discord_list_sounds: [{}, { sound_id: ID }],
+  discord_list_sticker_packs: [{}, { pack_id: ID }],
+  discord_list_voice_regions: [{}, { guild_id: ID }],
   discord_clear_reactions: [{}, { emoji: 'x' }],
   discord_get_channel_permissions: [{ target_type: 'member' }, { target_type: 'role' }],
   discord_choose_select_options: [{ custom_id: 'menu' }, { custom_id: 'menu', guild_id: ID }],

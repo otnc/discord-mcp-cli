@@ -4,6 +4,14 @@ import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
 
 const GUILD_ONLY = 2
 const ENTITY_TYPES = { stage: 1, voice: 2, external: 3 } as const
+const EVENT_STATUSES = { active: 2, completed: 3, canceled: 4 } as const
+
+const event = { guild_id: snowflake('Guild'), event_id: snowflake('Event') }
+const exceptionChanges = {
+  start_time: z.iso.datetime({ offset: true }).optional().describe('New ISO 8601 start time'),
+  end_time: z.iso.datetime({ offset: true }).optional().describe('New ISO 8601 end time'),
+  is_canceled: z.boolean().optional().describe('Cancel this occurrence'),
+}
 
 export const eventTools = [
   defineTool({
@@ -74,5 +82,179 @@ export const eventTools = [
     input: { guild_id: snowflake('Guild'), event_id: snowflake('Event') },
     run: (rest, { guild_id, event_id }) =>
       rest.request('DELETE', `/guilds/${guild_id}/scheduled-events/${event_id}`),
+  }),
+  defineTool({
+    name: 'discord_get_event',
+    toolset: 'events',
+    command: ['event', 'get'],
+    title: 'Get a scheduled event',
+    description: 'Get one scheduled event with its interested user count.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}'],
+    input: event,
+    run: (rest, { guild_id, event_id }) =>
+      rest.request('GET', `/guilds/${guild_id}/scheduled-events/${event_id}`, {
+        query: { with_user_count: true },
+      }),
+  }),
+  defineTool({
+    name: 'discord_edit_event',
+    toolset: 'events',
+    command: ['event', 'edit'],
+    title: 'Edit a scheduled event',
+    description:
+      'Change a scheduled event, or start, end or cancel it with status. Fields left out stay as they are. Moving it to an external location needs location and end_time.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}'],
+    input: {
+      ...event,
+      name: z.string().min(1).max(100).optional(),
+      description: z.string().max(1000).nullable().optional(),
+      start_time: z.iso.datetime({ offset: true }).optional().describe('ISO 8601 start time'),
+      end_time: z.iso.datetime({ offset: true }).optional().describe('ISO 8601 end time'),
+      kind: z.enum(['stage', 'voice', 'external']).optional(),
+      channel_id: snowflake('Channel')
+        .nullable()
+        .optional()
+        .describe('Stage or voice channel ID (snowflake), or null for an external event'),
+      location: z.string().min(1).max(100).optional().describe('Where an external event happens'),
+      status: z
+        .enum(['active', 'completed', 'canceled'])
+        .optional()
+        .describe('Start a scheduled event, end an active one, or cancel a scheduled one'),
+      reason: auditLogReason,
+    },
+    run: (
+      rest,
+      { guild_id, event_id, kind, start_time, end_time, location, status, reason, ...changes },
+    ) =>
+      rest.request('PATCH', `/guilds/${guild_id}/scheduled-events/${event_id}`, {
+        body: {
+          ...changes,
+          entity_type: kind === undefined ? undefined : ENTITY_TYPES[kind],
+          scheduled_start_time: start_time,
+          scheduled_end_time: end_time,
+          entity_metadata: location === undefined ? undefined : { location },
+          status: status === undefined ? undefined : EVENT_STATUSES[status],
+        },
+        reason,
+      }),
+  }),
+  defineTool({
+    name: 'discord_list_event_users',
+    toolset: 'events',
+    command: ['event', 'users'],
+    title: 'List interested users',
+    description:
+      'List the users interested in a scheduled event, or in one occurrence of a recurring event when exception_id is given, in pages before or after a user ID.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: [
+      'GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users',
+      'GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users',
+    ],
+    input: {
+      ...event,
+      exception_id: snowflake('Event exception').optional(),
+      with_member: z.boolean().optional().describe('Include each guild member'),
+      before: snowflake('User').optional(),
+      after: snowflake('User').optional(),
+      limit: z.int().min(1).max(100).optional().describe('At most 100'),
+    },
+    run: (rest, { guild_id, event_id, exception_id, ...query }) =>
+      rest.request(
+        'GET',
+        `/guilds/${guild_id}/scheduled-events/${event_id}${exception_id === undefined ? '' : `/${exception_id}`}/users`,
+        { query },
+      ),
+  }),
+  defineTool({
+    name: 'discord_count_event_users',
+    toolset: 'events',
+    command: ['event', 'count-users'],
+    title: 'Count interested users',
+    description:
+      'Count the users interested in a scheduled event, and in the given occurrences of a recurring event.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts'],
+    input: { ...event, exception_ids: z.array(snowflake('Event exception')).optional() },
+    run: (rest, { guild_id, event_id, exception_ids }) =>
+      rest.request('GET', `/guilds/${guild_id}/scheduled-events/${event_id}/users/counts`, {
+        query: { guild_scheduled_event_exception_ids: exception_ids },
+      }),
+  }),
+  defineTool({
+    name: 'discord_create_event_exception',
+    toolset: 'events',
+    command: ['event', 'create-exception'],
+    title: 'Change one occurrence of an event',
+    description:
+      'Move or cancel one occurrence of a recurring event, named by the start time it originally had.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['POST /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions'],
+    input: {
+      ...event,
+      original_start_time: z.iso
+        .datetime({ offset: true })
+        .describe('ISO 8601 start time the occurrence had in the recurrence'),
+      ...exceptionChanges,
+    },
+    run: (rest, { guild_id, event_id, original_start_time, start_time, end_time, is_canceled }) =>
+      rest.request('POST', `/guilds/${guild_id}/scheduled-events/${event_id}/exceptions`, {
+        body: {
+          original_scheduled_start_time: original_start_time,
+          scheduled_start_time: start_time,
+          scheduled_end_time: end_time,
+          is_canceled,
+        },
+      }),
+  }),
+  defineTool({
+    name: 'discord_edit_event_exception',
+    toolset: 'events',
+    command: ['event', 'edit-exception'],
+    title: 'Edit a changed occurrence',
+    description: 'Change how one occurrence of a recurring event differs from the recurrence.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: [
+      'PATCH /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}',
+    ],
+    input: { ...event, exception_id: snowflake('Event exception'), ...exceptionChanges },
+    run: (rest, { guild_id, event_id, exception_id, start_time, end_time, is_canceled }) =>
+      rest.request(
+        'PATCH',
+        `/guilds/${guild_id}/scheduled-events/${event_id}/exceptions/${exception_id}`,
+        {
+          body: {
+            scheduled_start_time: start_time,
+            scheduled_end_time: end_time,
+            is_canceled,
+          },
+        },
+      ),
+  }),
+  defineTool({
+    name: 'discord_delete_event_exception',
+    toolset: 'events',
+    command: ['event', 'delete-exception'],
+    title: 'Restore an occurrence',
+    description:
+      'Delete the change to one occurrence of a recurring event, so it follows the recurrence again.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: [
+      'DELETE /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}',
+    ],
+    input: { ...event, exception_id: snowflake('Event exception') },
+    run: (rest, { guild_id, event_id, exception_id }) =>
+      rest.request(
+        'DELETE',
+        `/guilds/${guild_id}/scheduled-events/${event_id}/exceptions/${exception_id}`,
+      ),
   }),
 ]

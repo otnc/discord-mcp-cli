@@ -71,6 +71,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "DELETE /guilds/{guild_id}/templates/{code}": {
+      "tool": "discord_delete_template",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "DELETE /invites/{code}": {
       "tool": "discord_delete_invite",
       "profile": "bot",
@@ -156,6 +161,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /guilds/templates/{code}": {
+      "tool": "discord_get_template",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /guilds/{guild_id}": {
       "tool": "discord_get_guild",
       "profile": "bot",
@@ -191,6 +201,16 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /guilds/{guild_id}/emojis/{emoji_id}": {
+      "tool": "discord_get_emoji",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/integrations": {
+      "tool": "discord_list_integrations",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /guilds/{guild_id}/invites": {
       "tool": "discord_list_invites",
       "profile": "bot",
@@ -216,8 +236,43 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /guilds/{guild_id}/permissions/member/{user_id}": {
+      "tool": "discord_get_guild_permissions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/permissions/role/{role_id}": {
+      "tool": "discord_get_guild_permissions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/preview": {
+      "tool": "discord_get_guild_preview",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/prune": {
+      "tool": "discord_preview_prune",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/regions": {
+      "tool": "discord_list_voice_regions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /guilds/{guild_id}/roles": {
       "tool": "discord_list_roles",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/roles/member-counts": {
+      "tool": "discord_count_role_members",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/roles/{role_id}": {
+      "tool": "discord_get_role",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -226,8 +281,33 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}": {
+      "tool": "discord_get_event",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users": {
+      "tool": "discord_list_event_users",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts": {
+      "tool": "discord_count_event_users",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/soundboard-sounds": {
+      "tool": "discord_list_sounds",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /guilds/{guild_id}/stickers": {
       "tool": "discord_list_stickers",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/templates": {
+      "tool": "discord_list_templates",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -238,6 +318,21 @@
     },
     "GET /guilds/{guild_id}/webhooks": {
       "tool": "discord_list_webhooks",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/widget": {
+      "tool": "discord_get_widget_settings",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/widget.json": {
+      "tool": "discord_get_widget",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /guilds/{guild_id}/widget.png": {
+      "tool": "discord_get_widget",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -253,6 +348,21 @@
     },
     "GET /soundboard-default-sounds": {
       "tool": "discord_list_default_sounds",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /sticker-packs": {
+      "tool": "discord_list_sticker_packs",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /sticker-packs/{pack_id}": {
+      "tool": "discord_list_sticker_packs",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /stickers/{sticker_id}": {
+      "tool": "discord_get_sticker",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -301,6 +411,11 @@
       "profile": "user",
       "verified": "2026-12-04"
     },
+    "GET /voice/regions": {
+      "tool": "discord_list_voice_regions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /webhooks/{webhook_id}/{webhook_token}": {
       "tool": "discord_get_webhook",
       "profile": "webhook",
@@ -341,8 +456,28 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "PATCH /guilds/{guild_id}/roles": {
+      "tool": "discord_move_roles",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "PATCH /guilds/{guild_id}/roles/{role_id}": {
       "tool": "discord_edit_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}": {
+      "tool": "discord_edit_event",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/templates/{code}": {
+      "tool": "discord_edit_template",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /guilds/{guild_id}/widget": {
+      "tool": "discord_edit_widget_settings",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -406,6 +541,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "POST /guilds/{guild_id}/templates": {
+      "tool": "discord_create_template",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "POST /users/@me/channels": {
       "tool": "discord_open_dm",
       "profile": "bot",
@@ -436,8 +576,18 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "PUT /guilds/{guild_id}/incident-actions": {
+      "tool": "discord_pause_guild_activity",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id}": {
       "tool": "discord_add_member_role",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PUT /guilds/{guild_id}/templates/{code}": {
+      "tool": "discord_sync_template",
       "profile": "bot",
       "verified": "2026-12-04"
     }
