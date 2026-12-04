@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { dataUriToFile } from '../../data-uri/data-uri-to-file'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, dataUri, imageDataUri, snowflake } from '../fields'
 
 const emojiName = z
   .string()
@@ -88,6 +89,37 @@ export const emojiStickerTools = [
     routes: ['GET /guilds/{guild_id}/stickers'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/stickers`),
+  }),
+  defineTool({
+    name: 'discord_create_sticker',
+    toolset: 'emoji-stickers',
+    command: ['sticker', 'create'],
+    title: 'Upload a sticker',
+    description:
+      'Upload a sticker to a guild: a PNG, APNG or GIF of 320 by 320 pixels, or a Lottie JSON for verified and partnered guilds, at most 512 KiB. Needs the Create Expressions permission.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['POST /guilds/{guild_id}/stickers'],
+    input: {
+      guild_id: snowflake('Guild'),
+      name: z.string().min(2).max(30),
+      description: z.string().min(2).max(100).optional(),
+      tags: z
+        .string()
+        .min(1)
+        .max(200)
+        .describe('Autocomplete keywords, such as the name of a related Unicode emoji'),
+      file: dataUri(
+        ['image/png', 'image/apng', 'image/gif', 'application/json'],
+        'The sticker as a data URI, such as data:image/png;base64,iVBORw0...',
+      ),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, name, description, tags, file, reason }) =>
+      rest.request('POST', `/guilds/${guild_id}/stickers`, {
+        form: { name, description: description ?? '', tags, file: dataUriToFile(file, 'sticker') },
+        reason,
+      }),
   }),
   defineTool({
     name: 'discord_edit_sticker',

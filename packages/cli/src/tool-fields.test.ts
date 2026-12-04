@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { allTools } from '@djsk/discord-mcp-cli-core'
 import { describe, expect, it } from 'vitest'
 import { describeToolFields, readToolInput, toolFieldArgs } from './tool-fields'
@@ -33,10 +36,21 @@ describe('describeToolFields', () => {
       kind: 'string',
       nullable: true,
     })
+    expect(field('discord_create_sticker', 'file')).toMatchObject({ kind: 'file' })
+    expect(field('discord_edit_profile', 'avatar')).toMatchObject({ kind: 'file', nullable: true })
   })
 
   it('gives every tool options that do not clash with the shared ones', () => {
-    const shared = ['profile', 'config', 'token', 'token-env', 'token-type', 'json', 'yes']
+    const shared = [
+      'profile',
+      'config',
+      'token',
+      'token-env',
+      'token-type',
+      'json',
+      'yes',
+      'read-only',
+    ]
     const clashes = allTools.flatMap((tool) =>
       describeToolFields(tool.input)
         .filter((candidate) => shared.includes(candidate.flag))
@@ -82,6 +96,52 @@ describe('readToolInput', () => {
         embeds: '[{"title":"hi"}]',
       }),
     ).toEqual({ channel_id: ID, embeds: [{ title: 'hi' }] })
+  })
+
+  describe('a file option', () => {
+    const sticker = toolNamed('discord_create_sticker')
+    const read = (file: string) =>
+      readToolInput(sticker.input, describeToolFields(sticker.input), {
+        'guild-id': ID,
+        name: 'wave',
+        tags: 'wave',
+        file,
+      })
+    const writeFile = (name: string, bytes: string) => {
+      const path = join(mkdtempSync(join(tmpdir(), 'discord-cli-')), name)
+      writeFileSync(path, bytes)
+      return path
+    }
+
+    it.each([
+      ['wave.png', 'data:image/png;base64,UE5H'],
+      ['wave.GIF', 'data:image/gif;base64,UE5H'],
+      ['wave.json', 'data:application/json;base64,UE5H'],
+    ])('reads %s from its path as a data URI', (name, uri) => {
+      expect(read(writeFile(name, 'PNG')).file).toBe(uri)
+    })
+
+    it('takes a data URI as it is', () => {
+      expect(read('data:image/png;base64,UE5H').file).toBe('data:image/png;base64,UE5H')
+    })
+
+    it('names the option when the file has a type it cannot send', () => {
+      expect(() => read(writeFile('wave.bmp', 'BMP'))).toThrow(
+        '--file: wave.bmp is not a .png, .apng, .jpg, .jpeg, .gif, .webp, .avif or .json file',
+      )
+    })
+
+    it('names the option when the file cannot be read', () => {
+      expect(() => read(join(tmpdir(), 'no-such-dir-discord-cli', 'wave.png'))).toThrow(
+        /^--file: cannot read /,
+      )
+    })
+
+    it('notes in the help that it takes a path', () => {
+      expect(toolFieldArgs(describeToolFields(sticker.input)).file.description).toContain(
+        '(file path or data URI)',
+      )
+    })
   })
 
   it('reads the text null as null where null is allowed', () => {

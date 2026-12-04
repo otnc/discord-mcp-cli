@@ -79,6 +79,20 @@ describe('createRestClient', () => {
     expect(headers.get('content-type')).toBeNull()
   })
 
+  it('sends form fields as separate multipart parts, for routes that take no payload_json', async () => {
+    const fetch = createFetch()
+    await client(fetch).request('POST', '/guilds/1/stickers', {
+      form: { name: 'wave', tags: 'wave', file: { name: 'wave.png', data: new Blob(['PNG']) } },
+    })
+    const { init, headers } = sentRequest(fetch)
+    const form = init.body as FormData
+    expect([...form.keys()]).toEqual(['name', 'tags', 'file'])
+    expect(form.get('name')).toBe('wave')
+    expect((form.get('file') as File).name).toBe('wave.png')
+    expect(await (form.get('file') as File).text()).toBe('PNG')
+    expect(headers.get('content-type')).toBeNull()
+  })
+
   it.each([
     ['204', new Response(null, { status: 204 }), undefined],
     ['a text body', new Response('ok', { headers: { 'content-type': 'text/plain' } }), 'ok'],

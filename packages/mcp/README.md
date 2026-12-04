@@ -167,6 +167,7 @@ Add these with `DISCORD_TOOLSETS`, such as `DISCORD_TOOLSETS=default,moderation`
 | `emoji-stickers` | `discord_edit_emoji` | bot, user | write |
 | `emoji-stickers` | `discord_delete_emoji` | bot, user | destructive |
 | `emoji-stickers` | `discord_list_stickers` | bot, user | read |
+| `emoji-stickers` | `discord_create_sticker` | bot, user | write |
 | `emoji-stickers` | `discord_edit_sticker` | bot, user | write |
 | `emoji-stickers` | `discord_delete_sticker` | bot, user | destructive |
 | `automod` | `discord_list_automod_rules` | bot, user | read |
@@ -249,7 +250,7 @@ The `inbox` and `interactions` tools need [`discord-cli gateway`](https://github
 
 Webhook listings leave out tokens and URLs. `discord_create_webhook` returns the new URL, which works as a credential.
 
-`discord_create_emoji` takes the image as a data URI, such as `data:image/png;base64,...`. Uploading a sticker is not supported yet: Discord wants its fields as form parts, which neither the tools nor `discord-cli rest` send. AutoMod triggers and actions are given as JSON objects in the form the Discord API defines.
+`discord_create_emoji`, `discord_create_sticker` and the other tools that upload an image take it as a data URI, such as `data:image/png;base64,...`; `discord-cli` also takes a file path for them. AutoMod triggers and actions are given as JSON objects in the form the Discord API defines.
 
 ### Long messages
 

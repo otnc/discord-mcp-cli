@@ -28,6 +28,12 @@ export type RequestOptions = {
   body?: unknown
   /** Sent as `files[0]`, `files[1]`, ... in a multipart body. */
   files?: readonly FileAttachment[]
+  /**
+   * Sent as a multipart body with one part per field, for routes that read
+   * their fields from the form rather than from `payload_json`. Replaces
+   * `body` and `files`.
+   */
+  form?: Record<string, string | FileAttachment>
   /** Recorded in the guild audit log, through the `X-Audit-Log-Reason` header. */
   reason?: string
   signal?: AbortSignal
@@ -62,7 +68,15 @@ const appendQuery = (url: URL, query: RequestOptions['query']) => {
   }
 }
 
-const encodeBody = ({ body, files }: RequestOptions) => {
+const encodeBody = ({ body, files, form: fields }: RequestOptions) => {
+  if (fields) {
+    const form = new FormData()
+    for (const [name, value] of Object.entries(fields)) {
+      if (typeof value === 'string') form.append(name, value)
+      else form.append(name, value.data, value.name)
+    }
+    return { body: form, contentType: undefined }
+  }
   if (files && files.length > 0) {
     const form = new FormData()
     if (body !== undefined) form.append('payload_json', JSON.stringify(body))

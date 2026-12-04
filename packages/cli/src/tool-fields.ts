@@ -1,13 +1,14 @@
 import type { ArgsDef } from 'citty'
 import { z } from 'zod'
+import { readFileAsDataUri } from './read-file-as-data-uri'
 
 export type ToolField = {
   /** The input property, such as `channel_id`. */
   name: string
   /** The option that sets it, such as `channel-id`. */
   flag: string
-  /** How the option's text becomes the value: lists are comma-separated, json is parsed. */
-  kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json'
+  /** How the option's text becomes the value: lists are comma-separated, json is parsed, a file is read. */
+  kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json' | 'file'
   options: readonly string[]
   required: boolean
   /** Whether `null` is accepted, given as the text `null`. */
@@ -20,6 +21,7 @@ type JsonSchemaProperty = {
   enum?: unknown[]
   items?: JsonSchemaProperty
   anyOf?: JsonSchemaProperty[]
+  format?: string
   description?: string
 }
 
@@ -29,6 +31,7 @@ const JsonSchemaPropertySchema: z.ZodType<JsonSchemaProperty> = z.lazy(() =>
     enum: z.array(z.unknown()).optional(),
     items: JsonSchemaPropertySchema.optional(),
     anyOf: z.array(JsonSchemaPropertySchema).optional(),
+    format: z.string().optional(),
     description: z.string().optional(),
   }),
 )
@@ -52,7 +55,7 @@ const kindOf = (property: JsonSchemaProperty): ToolField['kind'] => {
     case 'number':
       return 'number'
     case 'string':
-      return 'string'
+      return property.format === 'data-uri' ? 'file' : 'string'
     case 'array': {
       const itemKind = property.items === undefined ? 'json' : kindOf(property.items)
       return itemKind === 'string' || itemKind === 'enum' || itemKind === 'number' ? 'list' : 'json'
@@ -94,7 +97,14 @@ const kindHint = ({ kind, options }: ToolField) => {
   if (kind === 'list') {
     return options.length > 0 ? ` (comma-separated: ${options.join(', ')})` : ' (comma-separated)'
   }
-  return kind === 'json' ? ' (JSON)' : ''
+  switch (kind) {
+    case 'json':
+      return ' (JSON)'
+    case 'file':
+      return ' (file path or data URI)'
+    default:
+      return ''
+  }
 }
 
 /** The citty options for the fields. */
@@ -113,7 +123,12 @@ export const toolFieldArgs = (fields: readonly ToolField[]): ArgsDef =>
       }
       return [
         field.flag,
-        { type: 'string', valueHint: field.kind, required: field.required, description },
+        {
+          type: 'string',
+          valueHint: field.kind === 'file' ? 'path' : field.kind,
+          required: field.required,
+          description,
+        },
       ]
     }),
   )
@@ -134,6 +149,13 @@ const readValue = (field: ToolField, value: unknown) => {
         return JSON.parse(value) as unknown
       } catch (error) {
         throw new Error(`--${field.flag} is not valid JSON: ${(error as Error).message}`)
+      }
+    case 'file':
+      if (value.startsWith('data:')) return value
+      try {
+        return readFileAsDataUri(value)
+      } catch (error) {
+        throw new Error(`--${field.flag}: ${(error as Error).message}`, { cause: error })
       }
     default:
       return value

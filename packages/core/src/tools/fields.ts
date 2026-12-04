@@ -11,10 +11,21 @@ export const BOT_OR_USER = ['bot', 'user'] as const
 /** For routes of Discord's client API, which only user accounts may call. */
 export const USER_ONLY = ['user'] as const
 
-export const imageDataUri = z
-  .string()
-  .regex(/^data:image\/(?:png|jpeg|gif|webp|avif);base64,[A-Za-z0-9+/]+=*$/)
-  .describe('The image as a data URI, such as data:image/png;base64,iVBORw0...')
+/**
+ * A file passed as a base64 data URI of one of `types`. The `data-uri` format
+ * lets `discord-cli` read the option from a file path instead.
+ */
+export const dataUri = (types: readonly string[], description: string) =>
+  z
+    .string()
+    .regex(new RegExp(`^data:(?:${types.join('|')});base64,[A-Za-z0-9+/]+=*$`))
+    .meta({ format: 'data-uri' })
+    .describe(description)
+
+export const imageDataUri = dataUri(
+  ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif'],
+  'The image as a data URI, such as data:image/png;base64,iVBORw0...',
+)
 
 export const auditLogReason = z
   .string()
