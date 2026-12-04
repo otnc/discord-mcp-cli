@@ -40,6 +40,7 @@ const SAMPLE_CANDIDATES = [
   '2030-01-01T00:00:00Z',
   'data:image/png;base64,iVBORw0KGgo=',
   'data:audio/mpeg;base64,SUQz',
+  'data:text/csv;base64,MQ==',
   [ID, '223456789012345678'],
   [{}],
   [{ id: ID, position: 1 }],
@@ -63,6 +64,9 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_list_entitlements: [{}, { entitlement_id: ID }],
   discord_list_sku_subscriptions: [{}, { subscription_id: ID }],
   discord_set_commands: [{}, { guild_id: ID }],
+  discord_add_invite_target_users: [{ user_ids: [ID] }, {}],
+  discord_list_invite_target_users: [{}, { job_status: true }],
+  discord_remove_invite_target_users: [{ user_ids: [ID] }, {}],
   discord_get_guild_permissions: [{ target_type: 'member' }, { target_type: 'role' }],
   discord_get_sticker: [{}, { guild_id: ID }],
   discord_get_widget: [{}, { image_style: 'shield' }],
@@ -93,6 +97,8 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
 // a command with the sample name, a modal the bot opened, and the outcome of the interaction just sent.
 const fakeResponse = (path: string, query: unknown) => {
   if (/^\/channels\/\d+$/.test(path)) return {}
+  // A webhook read on its own, by ID or as the webhook profile's own path.
+  if (path === '' || /^\/webhooks\/\d+$/.test(path)) return {}
   if (path.endsWith('/messages') && query !== undefined && 'around' in (query as object)) {
     return [
       {

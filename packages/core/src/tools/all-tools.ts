@@ -17,6 +17,7 @@ import { moderationTools } from './toolsets/moderation-tools'
 import { monetizationTools } from './toolsets/monetization-tools'
 import { roleTools } from './toolsets/role-tools'
 import { soundboardTools } from './toolsets/soundboard-tools'
+import { stageTools } from './toolsets/stage-tools'
 import { threadTools } from './toolsets/thread-tools'
 import { userBillingTools } from './toolsets/user-billing-tools'
 import { userConnectionTools } from './toolsets/user-connection-tools'
@@ -48,6 +49,7 @@ export const allTools = [
   ...automodTools,
   ...voiceStateTools,
   ...soundboardTools,
+  ...stageTools,
   ...auditLogTools,
   ...guildMembershipTools,
   ...joinRequestTools,

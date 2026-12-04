@@ -6,20 +6,21 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 
 | Toolset | Tools |
 | --- | --- |
-| [`default`](#default) | 32 |
+| [`default`](#default) | 36 |
 | [`moderation`](#moderation) | 8 |
 | [`guild-admin`](#guild-admin) | 23 |
 | [`channels-admin`](#channels-admin) | 9 |
 | [`threads`](#threads) | 7 |
 | [`message-extras`](#message-extras) | 6 |
 | [`roles`](#roles) | 9 |
-| [`webhooks-admin`](#webhooks-admin) | 3 |
-| [`invites`](#invites) | 4 |
+| [`webhooks-admin`](#webhooks-admin) | 5 |
+| [`invites`](#invites) | 8 |
 | [`events`](#events) | 10 |
 | [`emoji-stickers`](#emoji-stickers) | 11 |
 | [`automod`](#automod) | 5 |
 | [`voice-state`](#voice-state) | 4 |
 | [`soundboard`](#soundboard) | 6 |
+| [`stage`](#stage) | 4 |
 | [`audit-log`](#audit-log) | 1 |
 | [`guild-membership`](#guild-membership) | 4 |
 | [`join-requests`](#join-requests) | 4 |
@@ -76,6 +77,10 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_get_webhook_message` | `discord-cli webhook get-message` | webhook | read | Get a webhook message |
 | `discord_edit_webhook_message` | `discord-cli webhook edit-message` | webhook | write | Edit a webhook message |
 | `discord_delete_webhook_message` | `discord-cli webhook delete-message` | webhook | destructive | Delete a webhook message |
+| `discord_edit_this_webhook` | `discord-cli webhook edit-self` | webhook | write | Edit this webhook |
+| `discord_delete_this_webhook` | `discord-cli webhook delete-self` | webhook | destructive | Delete this webhook |
+| `discord_execute_slack_webhook` | `discord-cli webhook execute-slack` | webhook | write | Send a Slack-style webhook message |
+| `discord_execute_github_webhook` | `discord-cli webhook execute-github` | webhook | write | Send a GitHub event to the webhook |
 
 ## moderation
 
@@ -176,6 +181,8 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_list_webhooks` | `discord-cli webhook list` | bot, user | read | List webhooks |
 | `discord_create_webhook` | `discord-cli webhook create` | bot, user | write | Create a webhook |
 | `discord_delete_webhook` | `discord-cli webhook delete` | bot, user | destructive | Delete a webhook |
+| `discord_get_webhook_info` | `discord-cli webhook info` | bot, user | read | Get a webhook by ID |
+| `discord_edit_webhook` | `discord-cli webhook edit` | bot, user | write | Edit a webhook |
 
 ## invites
 
@@ -185,6 +192,10 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_list_invites` | `discord-cli invite list` | bot, user | read | List invites |
 | `discord_create_invite` | `discord-cli invite create` | bot, user | write | Create an invite |
 | `discord_delete_invite` | `discord-cli invite delete` | bot, user | destructive | Delete an invite |
+| `discord_list_invite_target_users` | `discord-cli invite target-users` | bot, user | read | List who an invite is for |
+| `discord_set_invite_target_users` | `discord-cli invite set-target-users` | bot, user | write | Replace who an invite is for |
+| `discord_add_invite_target_users` | `discord-cli invite add-target-users` | bot, user | write | Let users use an invite |
+| `discord_remove_invite_target_users` | `discord-cli invite remove-target-users` | bot, user | write | Stop users using an invite |
 
 ## events
 
@@ -246,6 +257,15 @@ Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The
 | `discord_create_sound` | `discord-cli sound create` | bot, user | write | Upload a soundboard sound |
 | `discord_edit_sound` | `discord-cli sound edit` | bot, user | write | Edit a soundboard sound |
 | `discord_delete_sound` | `discord-cli sound delete` | bot, user | destructive | Delete a soundboard sound |
+
+## stage
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_start_stage` | `discord-cli stage start` | bot, user | write | Start a stage |
+| `discord_get_stage` | `discord-cli stage get` | bot, user | read | Get a stage |
+| `discord_edit_stage` | `discord-cli stage edit` | bot, user | write | Change a stage topic |
+| `discord_end_stage` | `discord-cli stage end` | bot, user | write | End a stage |
 
 ## audit-log
 

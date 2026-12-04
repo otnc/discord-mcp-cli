@@ -7,6 +7,7 @@ describe('dataUriToFile', () => {
     ['data:image/apng;base64,UE5H', 'sticker.png', 'image/apng'],
     ['data:image/gif;base64,UE5H', 'sticker.gif', 'image/gif'],
     ['data:application/json;base64,UE5H', 'sticker.json', 'application/json'],
+    ['data:text/csv;base64,UE5H', 'sticker.csv', 'text/csv'],
   ])('decodes %s into %s', async (uri, name, type) => {
     const file = dataUriToFile(uri, 'sticker')
     expect(file.name).toBe(name)

@@ -36,6 +36,8 @@ export type RequestOptions = {
   form?: Record<string, string | FileAttachment>
   /** Recorded in the guild audit log, through the `X-Audit-Log-Reason` header. */
   reason?: string
+  /** Sent on top of the client's headers, such as `X-GitHub-Event`. */
+  headers?: Record<string, string>
   signal?: AbortSignal
 }
 
@@ -132,7 +134,7 @@ export const createRestClient = ({
     const url = new URL(`${baseUrl}${path}`)
     appendQuery(url, requestOptions.query)
     const { body, contentType } = encodeBody(requestOptions)
-    const requestHeaders = new Headers(headers)
+    const requestHeaders = new Headers({ ...headers, ...requestOptions.headers })
     if (contentType) requestHeaders.set('Content-Type', contentType)
     if (requestOptions.reason !== undefined) {
       requestHeaders.set('X-Audit-Log-Reason', encodeURIComponent(requestOptions.reason))

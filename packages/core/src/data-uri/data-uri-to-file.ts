@@ -24,6 +24,8 @@ const extensionOf = (type: string) => {
       return 'avif'
     case 'application/json':
       return 'json'
+    case 'text/csv':
+      return 'csv'
     default:
       throw new Error(`No file name extension for ${type}`)
   }

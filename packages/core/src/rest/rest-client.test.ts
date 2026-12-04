@@ -62,6 +62,15 @@ describe('createRestClient', () => {
     )
   })
 
+  it('adds the headers of one request to the base headers', async () => {
+    const fetch = createFetch()
+    await client(fetch).request('POST', '/webhooks/1/token/github', {
+      headers: { 'X-GitHub-Event': 'push' },
+    })
+    expect(sentRequest(fetch).headers.get('x-github-event')).toBe('push')
+    expect(sentRequest(fetch).headers.get('authorization')).not.toBeNull()
+  })
+
   it('sends files as multipart with the body in payload_json', async () => {
     const fetch = createFetch()
     await client(fetch).request('POST', '/channels/1/messages', {

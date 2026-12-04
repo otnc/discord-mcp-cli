@@ -91,9 +91,19 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "DELETE /invites/{code}/target-users/{user_id}": {
+      "tool": "discord_remove_invite_target_users",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "DELETE /webhooks/{webhook_id}": {
       "tool": "discord_delete_webhook",
       "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "DELETE /webhooks/{webhook_id}/{webhook_token}": {
+      "tool": "discord_delete_this_webhook",
+      "profile": "webhook",
       "verified": "2026-12-04"
     },
     "DELETE /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}": {
@@ -411,6 +421,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /invites/{code}/target-users": {
+      "tool": "discord_list_invite_target_users",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
     "GET /oauth2/applications/@me": {
       "tool": "discord_get_oauth2_application",
       "profile": "bot",
@@ -488,6 +503,11 @@
     },
     "GET /voice/regions": {
       "tool": "discord_list_voice_regions",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "GET /webhooks/{webhook_id}": {
+      "tool": "discord_get_webhook_info",
       "profile": "bot",
       "verified": "2026-12-04"
     },
@@ -576,6 +596,16 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "PATCH /webhooks/{webhook_id}": {
+      "tool": "discord_edit_webhook",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PATCH /webhooks/{webhook_id}/{webhook_token}": {
+      "tool": "discord_edit_this_webhook",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
     "PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}": {
       "tool": "discord_edit_webhook_message",
       "profile": "webhook",
@@ -661,6 +691,16 @@
       "profile": "webhook",
       "verified": "2026-12-04"
     },
+    "POST /webhooks/{webhook_id}/{webhook_token}/github": {
+      "tool": "discord_execute_github_webhook",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
+    "POST /webhooks/{webhook_id}/{webhook_token}/slack": {
+      "tool": "discord_execute_slack_webhook",
+      "profile": "webhook",
+      "verified": "2026-12-04"
+    },
     "PUT /applications/{application_id}/guilds/{guild_id}/commands": {
       "tool": "discord_set_commands",
       "profile": "bot",
@@ -698,6 +738,11 @@
     },
     "PUT /guilds/{guild_id}/templates/{code}": {
       "tool": "discord_sync_template",
+      "profile": "bot",
+      "verified": "2026-12-04"
+    },
+    "PUT /invites/{code}/target-users/{user_id}": {
+      "tool": "discord_add_invite_target_users",
       "profile": "bot",
       "verified": "2026-12-04"
     }

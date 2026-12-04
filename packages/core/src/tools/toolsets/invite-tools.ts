@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { dataUriToFile } from '../../data-uri/data-uri-to-file'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, dataUri, snowflake } from '../fields'
 
 const inviteCode = z
   .string()
@@ -86,5 +87,80 @@ export const inviteTools = [
     routes: ['DELETE /invites/{code}'],
     input: { code: inviteCode, reason: auditLogReason },
     run: (rest, { code, reason }) => rest.request('DELETE', `/invites/${code}`, { reason }),
+  }),
+  defineTool({
+    name: 'discord_list_invite_target_users',
+    toolset: 'invites',
+    command: ['invite', 'target-users'],
+    title: 'List who an invite is for',
+    description:
+      'Get the users an invite is limited to, as Discord stores them, or the status of the job that is updating them when job_status is true.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /invites/{code}/target-users', 'GET /invites/{code}/target-users/job-status'],
+    input: { code: inviteCode, job_status: z.boolean().optional() },
+    run: (rest, { code, job_status }) =>
+      rest.request('GET', `/invites/${code}/target-users${job_status ? '/job-status' : ''}`),
+  }),
+  defineTool({
+    name: 'discord_set_invite_target_users',
+    toolset: 'invites',
+    command: ['invite', 'set-target-users'],
+    title: 'Replace who an invite is for',
+    description:
+      'Replace the users an invite is limited to with those in a CSV file of user IDs, given as a data:text/csv data URI. Discord updates them in a background job.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PUT /invites/{code}/target-users'],
+    input: {
+      code: inviteCode,
+      target_users_file: dataUri(['text/csv'], 'User IDs as CSV, such as data:text/csv;base64,...'),
+    },
+    run: (rest, { code, target_users_file }) =>
+      rest.request('PUT', `/invites/${code}/target-users`, {
+        form: { target_users_file: dataUriToFile(target_users_file, 'target-users') },
+      }),
+  }),
+  defineTool({
+    name: 'discord_add_invite_target_users',
+    toolset: 'invites',
+    command: ['invite', 'add-target-users'],
+    title: 'Let users use an invite',
+    description: 'Add users to those an invite is limited to: one user, or several at once.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: [
+      'PUT /invites/{code}/target-users/{user_id}',
+      'POST /invites/{code}/target-users/bulk-add',
+    ],
+    input: { code: inviteCode, user_ids: z.array(snowflake('User')).min(1) },
+    run: (rest, { code, user_ids }) => {
+      const path = `/invites/${code}/target-users`
+      const [only] = user_ids
+      return user_ids.length === 1 && only !== undefined
+        ? rest.request('PUT', `${path}/${only}`)
+        : rest.request('POST', `${path}/bulk-add`, { body: { user_ids } })
+    },
+  }),
+  defineTool({
+    name: 'discord_remove_invite_target_users',
+    toolset: 'invites',
+    command: ['invite', 'remove-target-users'],
+    title: 'Stop users using an invite',
+    description: 'Remove users from those an invite is limited to: one user, or several at once.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: [
+      'DELETE /invites/{code}/target-users/{user_id}',
+      'POST /invites/{code}/target-users/bulk-delete',
+    ],
+    input: { code: inviteCode, user_ids: z.array(snowflake('User')).min(1) },
+    run: (rest, { code, user_ids }) => {
+      const path = `/invites/${code}/target-users`
+      const [only] = user_ids
+      return user_ids.length === 1 && only !== undefined
+        ? rest.request('DELETE', `${path}/${only}`)
+        : rest.request('POST', `${path}/bulk-delete`, { body: { user_ids } })
+    },
   }),
 ]

@@ -14,6 +14,7 @@ export const TOOLSETS = [
   'automod',
   'voice-state',
   'soundboard',
+  'stage',
   'audit-log',
   'guild-membership',
   'join-requests',

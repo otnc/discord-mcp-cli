@@ -309,6 +309,8 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     state.webhookToken = webhook.token
     cleanups.set('webhook', () => run('discord_delete_webhook', { webhook_id: state.webhookId }))
     await run('discord_list_webhooks', { channel_id: state.channelId })
+    await run('discord_get_webhook_info', { webhook_id: webhook.id })
+    await run('discord_edit_webhook', { webhook_id: webhook.id, name: 'live, edited' })
 
     const runAsWebhook = connectOnFirstRun(() =>
       ProfileSchema.parse({
@@ -321,8 +323,40 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await runAsWebhook('discord_get_webhook_message', { message_id })
     await runAsWebhook('discord_edit_webhook_message', { message_id, content: 'hook, edited' })
     await runAsWebhook('discord_delete_webhook_message', { message_id })
+    await runAsWebhook('discord_edit_this_webhook', { name: 'live, edited by itself' })
+    await runAsWebhook('discord_execute_slack_webhook', { text: 'slack-style' })
+    const user = {
+      id: 1,
+      login: 'octocat',
+      html_url: 'https://github.com/octocat',
+      avatar_url: 'https://github.com/octocat.png',
+    }
+    await runAsWebhook('discord_execute_github_webhook', {
+      event: 'push',
+      payload: {
+        ref: 'refs/heads/main',
+        compare: 'https://github.com/octocat/hello/compare/a...b',
+        forced: false,
+        repository: {
+          id: 1,
+          name: 'hello',
+          full_name: 'octocat/hello',
+          html_url: 'https://github.com/octocat/hello',
+        },
+        sender: user,
+        commits: [
+          {
+            id: 'b'.repeat(40),
+            url: `https://github.com/octocat/hello/commit/${'b'.repeat(40)}`,
+            message: 'live smoke test',
+            author: { name: 'octocat', username: 'octocat' },
+          },
+        ],
+      },
+    })
 
-    await run('discord_delete_webhook', { webhook_id: state.webhookId })
+    // The webhook profile deletes its own webhook, which the bot made for the test.
+    await runAsWebhook('discord_delete_this_webhook')
     cleanups.delete('webhook')
   })
 
@@ -333,6 +367,12 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     cleanups.set('invite', () => run('discord_delete_invite', { code: invite.code }))
     await run('discord_get_invite', { code: invite.code })
     await run('discord_list_invites', { channel_id: state.channelId })
+    await run('discord_add_invite_target_users', { code: invite.code, user_ids: [state.botUserId] })
+    await run('discord_list_invite_target_users', { code: invite.code })
+    await run('discord_remove_invite_target_users', {
+      code: invite.code,
+      user_ids: [state.botUserId],
+    })
     await run('discord_delete_invite', { code: invite.code })
     cleanups.delete('invite')
   })
