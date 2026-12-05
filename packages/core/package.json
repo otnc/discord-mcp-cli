@@ -16,6 +16,7 @@
   "dependencies": {
     "discord-protos": "catalog:",
     "jsonc-parser": "catalog:",
+    "top-user-agents": "catalog:",
     "zod": "catalog:"
   }
 }

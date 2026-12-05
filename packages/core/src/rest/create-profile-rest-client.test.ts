@@ -1,6 +1,8 @@
+import desktopUserAgents from 'top-user-agents/desktop'
 import { describe, expect, it, vi } from 'vitest'
 import { ProfileSchema } from '../config/config-schema'
 import { resolveProfile } from '../config/resolve-profile'
+import { newestListedChromeMajorVersion } from '../user-client/newest-listed-chrome-major-version'
 import { createProfileRestClient } from './create-profile-rest-client'
 
 /** Answers the client lookups and records every Discord API request. */
@@ -83,10 +85,11 @@ describe('createProfileRestClient', () => {
       false,
     )
     expect(headers.get('authorization')).toBe('user-token')
-    expect(headers.get('user-agent')).toContain('Chrome/159.0.0.0')
+    const listedMajor = newestListedChromeMajorVersion(desktopUserAgents)
+    expect(headers.get('user-agent')).toContain(`Chrome/${listedMajor}.0.0.0`)
     expect(warnings).toEqual([
       expect.stringMatching(/^Sending requests without a client build number: .*503/),
-      expect.stringMatching(/^Using Chrome 159 in the user agent: .*503/),
+      expect.stringMatching(new RegExp(`^Using Chrome ${listedMajor} in the user agent: .*503`)),
     ])
   })
 

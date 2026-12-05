@@ -222,6 +222,9 @@ catalogs:
     semver:
       specifier: ^7.8.6
       version: 7.8.6
+    top-user-agents:
+      specifier: ^2.1.149
+      version: 2.1.149
     tsdown:
       specifier: ^0.23.7
       version: 0.23.7
@@ -275,6 +278,9 @@ importers:
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
+      top-user-agents:
+        specifier: 'catalog:'
+        version: 2.1.149
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -294,6 +300,9 @@ importers:
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
+      top-user-agents:
+        specifier: 'catalog:'
+        version: 2.1.149
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -318,6 +327,9 @@ importers:
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
+      top-user-agents:
+        specifier: 'catalog:'
+        version: 2.1.149
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1068,6 +1080,10 @@ packages:
     resolution: {integrity: sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A==}
     engines: {node: '>=14.0.0'}
 
+  top-user-agents@2.1.149:
+    resolution: {integrity: sha512-un9nW0a9/hPfL5MWOb864iGzStBv75Go0S7539MNm59upokqZZXwQ/MUZLsYK9ndPPvDPuUuCA5iSrZ6lJw+ZQ==}
+    engines: {node: '>= 16'}
+
   tsdown@0.23.7:
     resolution: {integrity: sha512-w9nmWyEimfqQ7/HpVeKTldAeBvWGXiaWyNP7xaxSrr0GhKxsngEyTWqk1nOruRqvqRSkdpMMkpV2BcoWfLB4Uw==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
@@ -1724,6 +1740,8 @@ snapshots:
   tinyps@0.5.2: {}
 
   tinyrainbow@3.2.0: {}
+
+  top-user-agents@2.1.149: {}
 
   tsdown@0.23.7(typescript@7.0.2):
     dependencies:

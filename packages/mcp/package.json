@@ -53,6 +53,7 @@
     "discord-protos": "catalog:",
     "hono": "catalog:",
     "jsonc-parser": "catalog:",
+    "top-user-agents": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
