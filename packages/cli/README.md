@@ -2,8 +2,11 @@
 
 > Discord operations from the command line, with bot, webhook and OAuth2 auth.
 
-> [!WARNING]
-> This package is under early development. Nothing is published to npm yet.
+## Install
+
+```sh
+npm install -g @djsk/discord-cli
+```
 
 ## Usage
 

@@ -4,7 +4,10 @@
 
 Each tool is an MCP tool of `@djsk/discord-mcp` and a `discord-cli` command. The MCP server offers the `default` toolset unless `DISCORD_TOOLSETS` names others, and only the tools that work with the type of its profile. Kind `read` tools stay in read-only mode, `destructive` tools are marked for client confirmation, and `confirmed` tools ask a person before sending anything.
 
-Toolsets named `user-*`, and `interactions`, work only with user profiles. A user profile automates a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned. User profiles are not recommended and work only as a byproduct of the bot implementation. They stay disabled until the risk is explicitly accepted, and are used entirely at your own risk.
+Toolsets named `user-*`, and `interactions`, work only with user profiles.
+
+> [!CAUTION]
+> A user profile automates a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned. **User profiles are not recommended** and work only as a byproduct of the bot implementation. They stay disabled until the risk is explicitly accepted, and are used entirely at your own risk.
 
 | Toolset | Tools |
 | --- | --- |

@@ -2,9 +2,6 @@
 
 > MCP server for Discord operations, with bot, webhook and OAuth2 auth.
 
-> [!WARNING]
-> This package is under early development.
-
 ## Usage
 
 Add the server to your MCP client. For Claude Code:

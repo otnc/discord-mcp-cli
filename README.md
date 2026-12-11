@@ -5,9 +5,6 @@
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/otnc/discord-mcp-cli/ci.yml?branch=main)](https://github.com/otnc/discord-mcp-cli/actions)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-> [!WARNING]
-> This project is under early development. Nothing is published to npm yet.
-
 ## Packages
 
 | Package | Description |
@@ -31,7 +28,10 @@ npx skills add otnc/discord-mcp-cli
 
 ## User tokens (not recommended)
 
-This project is built for bot accounts, webhooks and OAuth2. **User profiles are not recommended.** They automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned, and the unofficial client API they rely on can change or break at any time. They work only because the bot implementation happens to make them possible, and are kept in working order as a byproduct of it — nothing more. They stay disabled until you accept the risk explicitly, and you use them entirely at your own risk.
+> [!CAUTION]
+> This project is built for bot accounts, webhooks and OAuth2. **User profiles are not recommended.** They automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned, and the unofficial client API they rely on can change or break at any time. They work only because the bot implementation happens to make them possible, and are kept in working order as a byproduct of it, nothing more. They stay disabled until you accept the risk explicitly, and you use them entirely at your own risk.
+
+A user profile is enabled per profile with `"acceptUserTokenRisk": true` in the config file, or with `--accept-user-token-risk` on the CLI and `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1` for the MCP server. It unlocks the `user-*` toolsets and `interactions` in [`docs/tools.md`](./docs/tools.md), which work only with a user profile. Profile setup is covered in the [cli](./packages/cli) and [mcp](./packages/mcp) READMEs.
 
 ## Requirements
 
