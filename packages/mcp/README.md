@@ -2,6 +2,8 @@
 
 > MCP server for Discord operations, with bot, webhook and OAuth2 auth.
 
+[![技術者倫理|遵守済み](https://gijutsusharin.li/badge.svg)](https://gijutsusharin.li)
+
 ## Usage
 
 Add the server to your MCP client. For Claude Code:

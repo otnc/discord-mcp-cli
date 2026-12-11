@@ -2,6 +2,8 @@
 
 > Discord operations from the command line, with bot, webhook and OAuth2 auth.
 
+[![技術者倫理|遵守済み](https://gijutsusharin.li/badge.svg)](https://gijutsusharin.li)
+
 ## Install
 
 ```sh
