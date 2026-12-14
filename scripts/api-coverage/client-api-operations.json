@@ -6,6 +6,16 @@
   "operations": [
     {
       "method": "GET",
+      "path": "/applications/{application_id}/assets",
+      "name": "Get Application Assets"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/{asset_key}",
+      "name": "Delete Application Asset"
+    },
+    {
+      "method": "GET",
       "path": "/auth/sessions",
       "name": "Get Auth Sessions"
     },
@@ -50,6 +60,21 @@
       "name": "Update Message Request"
     },
     {
+      "method": "POST",
+      "path": "/channels/{channel_id}/tags",
+      "name": "Create Channel Tag"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/tags/{tag_id}",
+      "name": "Delete Channel Tag"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/tags/{tag_id}",
+      "name": "Modify Channel Tag"
+    },
+    {
       "method": "GET",
       "path": "/entitlements/gift-codes/{code}",
       "name": "Get Gift Code"
@@ -78,6 +103,16 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/member-verification",
       "name": "Get Guild Member Verification"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/member-verification",
+      "name": "Modify Guild Member Verification"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/members-search",
+      "name": "Search Guild Members"
     },
     {
       "method": "PUT",
@@ -233,6 +268,11 @@
       "method": "PATCH",
       "path": "/users/@me/connections/{connection_type}/{connection_id}",
       "name": "Modify User Connection"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/dms/{user_id}",
+      "name": "Get DM Channel"
     },
     {
       "method": "GET",

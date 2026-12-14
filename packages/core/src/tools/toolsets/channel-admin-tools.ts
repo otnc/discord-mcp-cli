@@ -41,6 +41,18 @@ const emojiFields = {
   emoji_name: z.string().max(100).nullable().optional().describe('A Unicode emoji such as 👍'),
 }
 
+const forumTag = {
+  name: z.string().min(1).max(50).describe('Tag name'),
+  moderated: z
+    .boolean()
+    .optional()
+    .describe('Only members with Manage Threads can add it to or remove it from posts'),
+  emoji_id: emojiFields.emoji_id.describe(
+    'Custom emoji shown with the tag; set this or emoji_name',
+  ),
+  emoji_name: emojiFields.emoji_name,
+}
+
 const channelSettings = {
   topic: z.string().max(4096).optional().describe('Channel topic (1024 characters outside forums)'),
   parent_id: snowflake('Category')
@@ -361,5 +373,56 @@ export const channelAdminTools = [
     },
     run: (rest, { guild_id, positions, reason }) =>
       rest.request('PATCH', `/guilds/${guild_id}/channels`, { body: positions, reason }),
+  }),
+  defineTool({
+    name: 'discord_create_forum_tag',
+    toolset: 'channels-admin',
+    command: ['channel', 'create-tag'],
+    title: 'Add a forum tag',
+    description:
+      'Add one tag to a forum or media channel, leaving its other tags as they are. Returns the channel. Needs Manage Channels.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['POST /channels/{channel_id}/tags'],
+    input: { channel_id: snowflake('Forum or media channel'), ...forumTag, reason: auditLogReason },
+    run: (rest, { channel_id, reason, ...tag }) =>
+      rest.request('POST', `/channels/${channel_id}/tags`, { body: tag, reason }),
+  }),
+  defineTool({
+    name: 'discord_edit_forum_tag',
+    toolset: 'channels-admin',
+    command: ['channel', 'edit-tag'],
+    title: 'Replace a forum tag',
+    description:
+      'Replace one tag of a forum or media channel, leaving its other tags as they are. Fields left out are reset rather than kept. Returns the channel. Needs Manage Channels.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PUT /channels/{channel_id}/tags/{tag_id}'],
+    input: {
+      channel_id: snowflake('Forum or media channel'),
+      tag_id: snowflake('Forum tag'),
+      ...forumTag,
+      reason: auditLogReason,
+    },
+    run: (rest, { channel_id, tag_id, reason, ...tag }) =>
+      rest.request('PUT', `/channels/${channel_id}/tags/${tag_id}`, { body: tag, reason }),
+  }),
+  defineTool({
+    name: 'discord_delete_forum_tag',
+    toolset: 'channels-admin',
+    command: ['channel', 'delete-tag'],
+    title: 'Delete a forum tag',
+    description:
+      'Delete one tag of a forum or media channel, leaving its other tags as they are. Returns the channel. Needs Manage Channels.',
+    profileTypes: BOT_OR_USER,
+    access: 'destructive',
+    routes: ['DELETE /channels/{channel_id}/tags/{tag_id}'],
+    input: {
+      channel_id: snowflake('Forum or media channel'),
+      tag_id: snowflake('Forum tag'),
+      reason: auditLogReason,
+    },
+    run: (rest, { channel_id, tag_id, reason }) =>
+      rest.request('DELETE', `/channels/${channel_id}/tags/${tag_id}`, { reason }),
   }),
 ]

@@ -65,4 +65,17 @@ export const accountTools = [
     run: (rest, { user_id }) =>
       rest.request('POST', '/users/@me/channels', { body: { recipient_id: user_id } }),
   }),
+  defineTool({
+    name: 'discord_get_dm_channel',
+    toolset: 'default',
+    command: ['dm', 'get'],
+    title: 'Get a DM channel',
+    description:
+      'Get the DM channel the account already has with a user, without creating one as discord_open_dm does.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /users/@me/dms/{user_id}'],
+    input: { user_id: snowflake('User') },
+    run: (rest, { user_id }) => rest.request('GET', `/users/@me/dms/${user_id}`),
+  }),
 ]

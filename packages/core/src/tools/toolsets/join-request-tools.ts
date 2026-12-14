@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { BOT_OR_USER, snowflake, USER_ONLY } from '../fields'
+import { auditLogReason, BOT_OR_USER, snowflake, USER_ONLY } from '../fields'
 
 const joinRequest = { guild_id: snowflake('Guild'), request_id: snowflake('Join request') }
 
@@ -24,6 +24,69 @@ export const joinRequestTools = [
     routes: ['GET /guilds/{guild_id}/member-verification'],
     input: { guild_id: snowflake('Guild') },
     run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/member-verification`),
+  }),
+  defineTool({
+    name: 'discord_edit_member_verification',
+    toolset: 'join-requests',
+    command: ['join-request', 'edit-form'],
+    title: 'Edit the membership screening form',
+    description:
+      'Turn the membership screening form of a guild on or off, or change its description, rules and questions. Fields left out stay as they are. Returns the form. Needs Manage Guild.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/member-verification'],
+    input: {
+      guild_id: snowflake('Guild'),
+      enabled: z.boolean().optional().describe('Whether people who join must fill in the form'),
+      description: z
+        .string()
+        .max(300)
+        .nullable()
+        .optional()
+        .describe('What the guild is about, shown on the form; null clears it'),
+      form_fields: z
+        .array(
+          z.strictObject({
+            field_type: z
+              .enum(['TERMS', 'TEXT_INPUT', 'PARAGRAPH', 'MULTIPLE_CHOICE'])
+              .describe(
+                'TERMS: rules to agree to; TEXT_INPUT: a short answer; PARAGRAPH: a long answer; MULTIPLE_CHOICE: one of the choices',
+              ),
+            label: z.string().min(1).max(300).describe('The question, or the heading of the rules'),
+            description: z.string().nullable().optional().describe('Text shown under the label'),
+            required: z.boolean().describe('Whether it must be answered'),
+            values: z
+              .array(z.string().min(1).max(300))
+              .min(1)
+              .max(16)
+              .optional()
+              .describe('The rules, for TERMS'),
+            choices: z
+              .array(z.string().min(1).max(150))
+              .min(1)
+              .max(8)
+              .optional()
+              .describe('The answers to choose from, for MULTIPLE_CHOICE'),
+            placeholder: z
+              .string()
+              .nullable()
+              .optional()
+              .describe('Hint shown in an empty answer box'),
+          }),
+        )
+        .max(5)
+        .optional()
+        .describe('Every field of the form, replacing the current ones'),
+      bulk_action: z
+        .enum(['APPROVED', 'REJECTED'])
+        .optional()
+        .describe(
+          'When turning the form off, approve (the default) or reject the join requests still waiting',
+        ),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, reason, ...body }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/member-verification`, { body, reason }),
   }),
   defineTool({
     name: 'discord_list_join_requests',

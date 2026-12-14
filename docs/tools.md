@@ -11,10 +11,10 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 
 | Toolset | Tools |
 | --- | --- |
-| [`default`](#default) | 36 |
-| [`moderation`](#moderation) | 9 |
+| [`default`](#default) | 37 |
+| [`moderation`](#moderation) | 10 |
 | [`guild-admin`](#guild-admin) | 23 |
-| [`channels-admin`](#channels-admin) | 9 |
+| [`channels-admin`](#channels-admin) | 12 |
 | [`threads`](#threads) | 7 |
 | [`message-extras`](#message-extras) | 7 |
 | [`roles`](#roles) | 9 |
@@ -28,7 +28,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`stage`](#stage) | 4 |
 | [`audit-log`](#audit-log) | 1 |
 | [`guild-membership`](#guild-membership) | 8 |
-| [`join-requests`](#join-requests) | 8 |
+| [`join-requests`](#join-requests) | 9 |
 | [`user-relationships`](#user-relationships) | 11 |
 | [`user-dms`](#user-dms) | 8 |
 | [`user-profile`](#user-profile) | 9 |
@@ -40,7 +40,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`user-saved-messages`](#user-saved-messages) | 3 |
 | [`user-connections`](#user-connections) | 3 |
 | [`user-sessions`](#user-sessions) | 2 |
-| [`applications`](#applications) | 21 |
+| [`applications`](#applications) | 23 |
 | [`monetization`](#monetization) | 5 |
 | [`interaction-responses`](#interaction-responses) | 4 |
 | [`social-sdk`](#social-sdk) | 16 |
@@ -56,6 +56,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_get_user` | `discord-cli user get` | bot, user | read | Get a user |
 | `discord_list_guilds` | `discord-cli guild list` | bot, user, oauth | read | List guilds |
 | `discord_open_dm` | `discord-cli dm open` | bot, user | write | Open a DM channel |
+| `discord_get_dm_channel` | `discord-cli dm get` | bot, user | read | Get a DM channel |
 | `discord_get_guild` | `discord-cli guild get` | bot, user | read | Get a guild |
 | `discord_list_channels` | `discord-cli channel list` | bot, user | read | List channels |
 | `discord_list_roles` | `discord-cli role list` | bot, user | read | List roles |
@@ -102,6 +103,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_bulk_delete_messages` | `discord-cli message bulk-delete` | bot | destructive | Delete messages in bulk |
 | `discord_get_ban` | `discord-cli ban get` | bot, user | read | Get a ban |
 | `discord_bulk_ban_members` | `discord-cli ban bulk` | bot, user | destructive | Ban several users |
+| `discord_filter_members` | `discord-cli member filter` | bot, user | read | Filter members |
 
 ## guild-admin
 
@@ -144,6 +146,9 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_follow_channel` | `discord-cli channel follow` | bot, user | write | Follow an announcement channel |
 | `discord_set_voice_channel_status` | `discord-cli channel set-voice-status` | bot, user | write | Set a voice channel status |
 | `discord_move_channels` | `discord-cli channel move` | bot, user | write | Reorder channels |
+| `discord_create_forum_tag` | `discord-cli channel create-tag` | bot, user | write | Add a forum tag |
+| `discord_edit_forum_tag` | `discord-cli channel edit-tag` | bot, user | write | Replace a forum tag |
+| `discord_delete_forum_tag` | `discord-cli channel delete-tag` | bot, user | destructive | Delete a forum tag |
 
 ## threads
 
@@ -302,6 +307,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_get_member_verification` | `discord-cli join-request form` | bot, user | read | Get the membership screening form |
+| `discord_edit_member_verification` | `discord-cli join-request edit-form` | bot, user | write | Edit the membership screening form |
 | `discord_list_join_requests` | `discord-cli join-request list` | bot, user | read | List join requests |
 | `discord_approve_join_request` | `discord-cli join-request approve` | bot, user | write | Approve a join request |
 | `discord_reject_join_request` | `discord-cli join-request reject` | bot, user | write | Reject a join request |
@@ -433,6 +439,8 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_edit_application` | `discord-cli app edit` | bot | write | Edit an application |
 | `discord_edit_bot_user` | `discord-cli bot edit` | bot | write | Edit the bot's user |
 | `discord_get_activity_instance` | `discord-cli app activity-instance` | bot | read | Get an Activity instance |
+| `discord_list_application_assets` | `discord-cli app assets` | bot, user | read | List rich presence assets |
+| `discord_delete_application_asset` | `discord-cli app delete-asset` | bot, user | destructive | Delete a rich presence asset |
 | `discord_upload_application_attachment` | `discord-cli app upload-attachment` | bot | write | Upload an application attachment |
 | `discord_list_commands` | `discord-cli app-command list` | bot | read | List application commands |
 | `discord_get_command` | `discord-cli app-command get` | bot | read | Get an application command |

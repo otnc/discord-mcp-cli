@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DiscordRestError } from '../../rest/errors'
 import { defineTool } from '../define-tool'
 import {
   auditLogReason,
@@ -11,6 +12,41 @@ import {
 /** Discord caps a timeout at 28 days. */
 const MAX_TIMEOUT_MINUTES = 28 * 24 * 60
 const MAX_BAN_MESSAGE_DELETE_SECONDS = 7 * 24 * 60 * 60
+
+const MEMBER_SORTS = ['joined_newest', 'joined_oldest', 'account_newest', 'account_oldest'] as const
+type MemberSort = (typeof MEMBER_SORTS)[number]
+
+const memberSortType = (sort: MemberSort) => {
+  switch (sort) {
+    case 'joined_newest':
+      return 1
+    case 'joined_oldest':
+      return 2
+    case 'account_newest':
+      return 3
+    case 'account_oldest':
+      return 4
+  }
+}
+
+const memberCursor = (what: string) =>
+  z
+    .strictObject({
+      user_id: snowflake('Member'),
+      guild_joined_at: z.int().describe("The member's joined_at as Unix time in milliseconds"),
+    })
+    .optional()
+    .describe(`Return members ${what} this one, taken from a member of the previous page`)
+
+const queryValues = <T extends z.ZodType>(value: T) => z.array(value).min(1).max(10)
+
+const IndexNotReadySchema = z.looseObject({
+  code: z.literal(110000),
+  retry_after: z.number().nonnegative(),
+})
+
+const unixMillis = (iso: string | undefined) =>
+  iso === undefined ? undefined : new Date(iso).getTime()
 
 export const moderationTools = [
   defineTool({
@@ -201,5 +237,132 @@ export const moderationTools = [
     },
     run: (rest, { guild_id, reason, ...body }) =>
       rest.request('POST', `/guilds/${guild_id}/bulk-ban`, { body, reason }),
+  }),
+  defineTool({
+    name: 'discord_filter_members',
+    toolset: 'moderation',
+    command: ['member', 'filter'],
+    title: 'Filter members',
+    description:
+      'Find guild members by name, role, join time, how they joined and safety flags; a member must match every filter given. Returns the members with how they joined, and the total count. Needs Manage Guild, and for a bot the Server Members intent. Members who joined in the last moments may be missing until Discord indexes them.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['POST /guilds/{guild_id}/members-search'],
+    input: {
+      guild_id: snowflake('Guild'),
+      usernames: queryValues(z.string().min(1).max(100))
+        .optional()
+        .describe(
+          'Match members whose username, display name or nickname starts with any of these',
+        ),
+      user_ids: queryValues(snowflake('User')).optional().describe('Match any of these members'),
+      role_ids: queryValues(snowflake('Role'))
+        .optional()
+        .describe('Match members who have every one of these roles'),
+      any_role_ids: queryValues(snowflake('Role'))
+        .optional()
+        .describe('Match members who have at least one of these roles'),
+      joined_after: z.iso
+        .datetime({ offset: true })
+        .optional()
+        .describe('Match members who joined the guild at or after this time'),
+      joined_before: z.iso
+        .datetime({ offset: true })
+        .optional()
+        .describe('Match members who joined the guild at or before this time'),
+      join_source_types: queryValues(z.int().min(0))
+        .optional()
+        .describe(
+          'Match members who joined in any of these ways, as Discord join source type numbers',
+        ),
+      invite_codes: queryValues(z.string().min(1).max(100))
+        .optional()
+        .describe('Match members who joined with any of these invite codes or the vanity code'),
+      pending: z
+        .boolean()
+        .optional()
+        .describe(
+          'true: only members who have not passed membership screening; false: only those who have',
+        ),
+      rejoined: z
+        .boolean()
+        .optional()
+        .describe('true: only members who left and joined again; false: only those who did not'),
+      flagged_for_spam: z
+        .boolean()
+        .optional()
+        .describe(
+          'true: only members Discord flags as likely spammers; false: only those it does not',
+        ),
+      username_quarantined: z
+        .boolean()
+        .optional()
+        .describe(
+          'true: only members an AutoMod rule quarantined for their name; false: only those it did not',
+        ),
+      only_timed_out: z.boolean().optional().describe('Only members in a timeout now'),
+      only_unusual_dm_activity: z
+        .boolean()
+        .optional()
+        .describe('Only members flagged for unusual DM activity now'),
+      sort: z
+        .enum(MEMBER_SORTS)
+        .optional()
+        .describe(
+          'Order by when they joined the guild or when their account was made; joined_newest by default',
+        ),
+      limit: z.int().min(1).max(1000).optional().describe('Most members to return (default 25)'),
+      after: memberCursor('after'),
+      before: memberCursor('before'),
+    },
+    run: async (rest, { guild_id, sort, limit, after, before, ...filters }) => {
+      const now = { gte: Date.now() }
+      const safetySignals = {
+        unusual_account_activity: filters.flagged_for_spam,
+        automod_quarantined_username: filters.username_quarantined,
+        communication_disabled_until: filters.only_timed_out ? { range: now } : undefined,
+        unusual_dm_activity_until: filters.only_unusual_dm_activity ? { range: now } : undefined,
+      }
+      const response = await rest.request('POST', `/guilds/${guild_id}/members-search`, {
+        body: {
+          limit,
+          sort: sort === undefined ? undefined : memberSortType(sort),
+          after,
+          before,
+          and_query: {
+            usernames: filters.usernames && { or_query: filters.usernames },
+            user_id: filters.user_ids && { or_query: filters.user_ids },
+            role_ids:
+              filters.role_ids || filters.any_role_ids
+                ? { and_query: filters.role_ids, or_query: filters.any_role_ids }
+                : undefined,
+            guild_joined_at:
+              filters.joined_after || filters.joined_before
+                ? {
+                    range: {
+                      gte: unixMillis(filters.joined_after),
+                      lte: unixMillis(filters.joined_before),
+                    },
+                  }
+                : undefined,
+            join_source_type: filters.join_source_types && { or_query: filters.join_source_types },
+            source_invite_code: filters.invite_codes && { or_query: filters.invite_codes },
+            is_pending: filters.pending,
+            did_rejoin: filters.rejoined,
+            safety_signals: Object.values(safetySignals).some((value) => value !== undefined)
+              ? safetySignals
+              : undefined,
+          },
+        },
+      })
+      const notReady = IndexNotReadySchema.safeParse(response)
+      if (notReady.success) {
+        const seconds = Math.max(1, Math.ceil(notReady.data.retry_after))
+        throw new DiscordRestError(
+          `Discord is still indexing the members of this guild for search. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.`,
+        )
+      }
+      return response
+    },
   }),
 ]

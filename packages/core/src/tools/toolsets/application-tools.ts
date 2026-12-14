@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { dataUriToFile } from '../../data-uri/data-uri-to-file'
 import { defineTool } from '../define-tool'
-import { imageDataUri, snowflake } from '../fields'
+import { BOT_OR_USER, imageDataUri, snowflake } from '../fields'
 
 const BOT_ONLY = ['bot'] as const
 const COMMAND_TYPES = { slash: 1, user: 2, message: 3, primary_entry_point: 4 } as const
@@ -281,6 +281,34 @@ export const applicationTools = [
         'GET',
         `/applications/${application_id}/activity-instances/${encodeURIComponent(instance_id)}`,
       ),
+  }),
+  defineTool({
+    name: 'discord_list_application_assets',
+    toolset: 'applications',
+    command: ['app', 'assets'],
+    title: 'List rich presence assets',
+    description:
+      'List the art assets of an application that its rich presence can show, with their keys. The account must own the application or be on its team.',
+    profileTypes: BOT_OR_USER,
+    access: 'read',
+    routes: ['GET /applications/{application_id}/assets'],
+    input: application,
+    run: (rest, { application_id }) =>
+      rest.request('GET', `/applications/${application_id}/assets`),
+  }),
+  defineTool({
+    name: 'discord_delete_application_asset',
+    toolset: 'applications',
+    command: ['app', 'delete-asset'],
+    title: 'Delete a rich presence asset',
+    description:
+      'Delete an art asset of an application by its key, as discord_list_application_assets lists it. The account must own the application or be on its team.',
+    profileTypes: BOT_OR_USER,
+    access: 'destructive',
+    routes: ['DELETE /applications/{application_id}/{asset_key}'],
+    input: { ...application, asset_key: z.string().min(1).describe('Key of the asset') },
+    run: (rest, { application_id, asset_key }) =>
+      rest.request('DELETE', `/applications/${application_id}/${encodeURIComponent(asset_key)}`),
   }),
   defineTool({
     name: 'discord_upload_application_attachment',

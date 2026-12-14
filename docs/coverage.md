@@ -369,6 +369,8 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
+| GET | `/applications/{application_id}/assets` | Get Application Assets | `discord_list_application_assets` |  |
+| DELETE | `/applications/{application_id}/{asset_key}` | Delete Application Asset | `discord_delete_application_asset` |  |
 | GET | `/auth/sessions` | Get Auth Sessions | `discord_list_sessions` | 2026-12-04 |
 | POST | `/auth/sessions/logout` | Logout Auth Sessions | `discord_log_out_sessions` |  |
 | GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
@@ -378,12 +380,17 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | PUT | `/channels/{channel_id}/polls/{message_id}/answers/@me` | Create Poll Vote | `discord_vote_poll` |  |
 | DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
+| POST | `/channels/{channel_id}/tags` | Create Channel Tag | `discord_create_forum_tag` |  |
+| DELETE | `/channels/{channel_id}/tags/{tag_id}` | Delete Channel Tag | `discord_delete_forum_tag` |  |
+| PUT | `/channels/{channel_id}/tags/{tag_id}` | Modify Channel Tag | `discord_edit_forum_tag` |  |
 | GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
 | POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
 | GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
 | DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
 | GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification`, `discord_submit_join_request` | 2026-12-14 |
+| PATCH | `/guilds/{guild_id}/member-verification` | Modify Guild Member Verification | `discord_edit_member_verification` |  |
+| POST | `/guilds/{guild_id}/members-search` | Search Guild Members | `discord_filter_members` |  |
 | PUT | `/guilds/{guild_id}/members/@me` | Join Guild | `discord_join_guild` |  |
 | POST | `/guilds/{guild_id}/onboarding-responses` | Create Guild Onboarding Responses | `discord_answer_onboarding` |  |
 | PUT | `/guilds/{guild_id}/onboarding-responses` | Modify Guild Onboarding Responses | `discord_answer_onboarding` |  |
@@ -415,6 +422,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` | 2026-12-04 |
 | DELETE | `/users/@me/connections/{connection_type}/{connection_id}` | Delete User Connection | `discord_remove_connection` |  |
 | PATCH | `/users/@me/connections/{connection_type}/{connection_id}` | Modify User Connection | `discord_edit_connection` |  |
+| GET | `/users/@me/dms/{user_id}` | Get DM Channel | `discord_get_dm_channel` |  |
 | GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |  |
 | POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |  |
 | DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
