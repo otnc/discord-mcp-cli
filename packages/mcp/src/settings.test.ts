@@ -68,6 +68,24 @@ describe('SettingsSchema', () => {
     expect(settings.DISCORD_MCP_ALLOWED_CHANNELS).toBeUndefined()
   })
 
+  it('reads the tool lists as sets of names, and an empty value as no list', () => {
+    const settings = SettingsSchema.parse({
+      DISCORD_MCP_TOOLS: ' discord_send_message , discord_rest',
+      DISCORD_MCP_DISABLED_TOOLS: '',
+    })
+    expect(settings.DISCORD_MCP_TOOLS).toEqual(new Set(['discord_send_message', 'discord_rest']))
+    expect(settings.DISCORD_MCP_DISABLED_TOOLS).toBeUndefined()
+  })
+
+  it.each(['DISCORD_MCP_TOOLS', 'DISCORD_MCP_DISABLED_TOOLS'])(
+    'rejects a tool name in %s that no tool has, so a typo does not expose or hide the wrong tools',
+    (variable) => {
+      expect(() => parseSettings({ [variable]: 'discord_send_mesage' })).toThrow(
+        new RegExp(`discord_send_mesage[^]*${variable}`),
+      )
+    },
+  )
+
   it('rejects an allowlist entry that is not an ID', () => {
     expect(() => parseSettings({ DISCORD_MCP_ALLOWED_CHANNELS: 'general' })).toThrow(
       /DISCORD_MCP_ALLOWED_CHANNELS/,

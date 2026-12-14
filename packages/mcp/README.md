@@ -68,6 +68,8 @@ Set these in the `env` of the MCP client config.
 | `DISCORD_PROFILE` | Profile used when a tool call names none. Without it, `DISCORD_BOT_TOKEN` and then `defaultProfile` in the config are used. |
 | `DISCORD_MCP_CLI_CONFIG` | Path of the config file. |
 | `DISCORD_TOOLSETS` | Comma-separated toolsets to expose, or `all`. Defaults to `default`. |
+| `DISCORD_MCP_TOOLS` | Comma-separated tool names. Of the tools the other settings select, only these are exposed. |
+| `DISCORD_MCP_DISABLED_TOOLS` | Comma-separated tool names that are never exposed, `discord_rest` included. |
 | `DISCORD_MCP_READ_ONLY` | `1` exposes only tools that change nothing. |
 | `DISCORD_MCP_ENABLE_REST` | `1` exposes `discord_rest`, which sends any request. It stays hidden in read-only mode. |
 | `DISCORD_MCP_ALLOWED_GUILDS` | Comma-separated guild IDs that tools may act on. Overrides `allowedGuilds` in the config. |
@@ -81,6 +83,8 @@ Set these in the `env` of the MCP client config.
 | `DISCORD_MCP_ACCEPT_USER_TOKEN_RISK` | `1` allows user profiles, like `acceptUserTokenRisk` in the config. |
 
 Flags accept `1`, `true`, `0`, `false` or an empty value. Any other value stops the server, so a typo does not silently turn a safety switch off.
+
+`DISCORD_MCP_TOOLS` and `DISCORD_MCP_DISABLED_TOOLS` choose single tools when a toolset is too coarse, such as `DISCORD_MCP_TOOLS=discord_send_message,discord_get_messages` to offer sending and reading without deleting or pinning. `DISCORD_MCP_TOOLS` only narrows what `DISCORD_TOOLSETS`, `DISCORD_MCP_ENABLE_REST` and `DISCORD_MCP_READ_ONLY` select, so a tool that a later release adds to a toolset stays hidden until it is listed; a listed tool that the other settings leave out is reported on stderr at startup. A name that no tool has stops the server. [`docs/tools.md`](https://github.com/otnc/discord-mcp-cli/blob/main/docs/tools.md) lists the tool names.
 
 The allowlists can also be set as `"allowedGuilds"` and `"allowedChannels"` arrays in the config file, which `discord-cli rest` reads too; each variable that is set replaces the matching config list. With an allowlist set, a bot, user or OAuth2 call whose `guild_id`, `channel_id`, `thread_id`, `webhook_id` or invite `code` points outside it is refused before it reaches Discord. The server looks up a channel's guild and parents once and remembers them. With only a guild allowlist, DM channels are refused. With a channel allowlist, `discord_search_messages` needs `channel_ids` within the list. `discord_rest` is then limited to `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths. Tools that name no guild or channel, such as `discord_list_guilds`, are not restricted. Webhook profiles are not checked, since a webhook only reaches its own channel.
 

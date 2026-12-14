@@ -53,6 +53,25 @@ describe('selectTools', () => {
     expect(names(selectTools(tools, rest, selection))).toEqual(['read'])
   })
 
+  it('narrows the selection to the tools named, without adding any', () => {
+    const selection = {
+      ...base,
+      tools: new Set(['write', 'webhook', 'rest']),
+      profileType: 'bot' as const,
+    }
+    expect(names(selectTools(tools, rest, selection))).toEqual(['write'])
+  })
+
+  it('leaves out the disabled tools, the REST tool included', () => {
+    const selection = {
+      ...base,
+      enableRest: true,
+      disabledTools: new Set(['delete', 'rest']),
+      profileType: 'bot' as const,
+    }
+    expect(names(selectTools(tools, rest, selection))).toEqual(['read', 'write'])
+  })
+
   it('exposes nothing from toolsets that are not enabled', () => {
     expect(selectTools(tools, rest, { ...base, toolsets: [], profileType: 'bot' })).toEqual([])
   })

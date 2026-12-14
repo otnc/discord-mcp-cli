@@ -15,6 +15,16 @@ export const serverArgs = {
     valueHint: 'names',
     description: 'Comma-separated toolsets, or all (default: default)',
   },
+  tools: {
+    type: 'string',
+    valueHint: 'names',
+    description: 'Comma-separated tool names to keep out of those the other options select',
+  },
+  'disabled-tools': {
+    type: 'string',
+    valueHint: 'names',
+    description: 'Comma-separated tool names never to expose',
+  },
   'read-only': { type: 'boolean', description: 'Expose only tools that change nothing' },
   'enable-rest': { type: 'boolean', description: 'Expose discord_rest, which sends any request' },
   'allowed-guilds': {
@@ -64,6 +74,8 @@ export const serverEnvFromArgs = (args: Partial<ParsedArgs<typeof serverArgs>>) 
     // An MCP client starts the server from its own directory, so relative paths would break.
     DISCORD_MCP_CLI_CONFIG: args.config === undefined ? undefined : resolve(args.config),
     DISCORD_TOOLSETS: args.toolsets,
+    DISCORD_MCP_TOOLS: args.tools,
+    DISCORD_MCP_DISABLED_TOOLS: args['disabled-tools'],
     DISCORD_MCP_READ_ONLY: args['read-only'] ? '1' : undefined,
     DISCORD_MCP_ENABLE_REST: args['enable-rest'] ? '1' : undefined,
     DISCORD_MCP_ALLOWED_GUILDS: args['allowed-guilds'],

@@ -173,6 +173,26 @@ describe('createDiscordMcpApp', () => {
     expect(response.status).toBe(403)
   })
 
+  it('serves only the tools DISCORD_MCP_TOOLS names, and warns about named tools it cannot serve', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const app = createDiscordMcpApp({
+      env: {
+        DISCORD_MCP_HTTP_TOKEN: TOKEN,
+        DISCORD_BOT_TOKEN: 'bot-token',
+        DISCORD_MCP_TOOLS: 'discord_send_message,discord_get_messages,discord_ban_member',
+        DISCORD_MCP_DISABLED_TOOLS: 'discord_get_messages',
+      },
+    })
+    expect(await toolNames(app)).toEqual(['discord_send_message'])
+    expect(warn).toHaveBeenCalledWith(
+      'discord-mcp: DISCORD_MCP_TOOLS names discord_ban_member, which the other settings leave out: its toolset is not enabled, it does not work with the server profile type, or read-only mode or DISCORD_MCP_DISABLED_TOOLS removes it.',
+    )
+    expect(warn.mock.calls.map(([message]) => String(message).split(',')[0])).toEqual([
+      'discord-mcp: DISCORD_MCP_TOOLS names discord_get_messages',
+      'discord-mcp: DISCORD_MCP_TOOLS names discord_ban_member',
+    ])
+  })
+
   it('warns and still serves when no profile can be selected', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const app = createDiscordMcpApp({ env: { DISCORD_MCP_HTTP_TOKEN: TOKEN } })

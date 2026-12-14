@@ -1,6 +1,7 @@
-import { TOOLSETS, type Toolset } from '@djsk/discord-mcp-cli-core'
+import { allTools, TOOLSETS, type Toolset } from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
 import { HostListSchema } from './host-list-schema'
+import { restTool } from './tools/rest-tool'
 
 const flagSchema = z
   .enum(['', '0', '1', 'false', 'true'])
@@ -33,12 +34,36 @@ const snowflakeListSchema = z
   .pipe(z.array(z.string().regex(/^\d{17,20}$/, 'Expected a comma-separated list of IDs')))
   .transform((ids) => (ids.length === 0 ? undefined : new Set(ids)))
 
+const TOOL_NAMES = new Set([...allTools.map((tool) => tool.name), restTool.name])
+
+const toolNamesSchema = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean),
+  )
+  .pipe(
+    z.array(
+      z.string().refine((name) => TOOL_NAMES.has(name), {
+        error: (issue) => `No tool is named ${String(issue.input)}`,
+      }),
+    ),
+  )
+  .transform((names) => (names.length === 0 ? undefined : new Set(names)))
+
 /** Server settings read from the environment that the MCP client starts the server with. */
 export const SettingsSchema = z.object({
   /** Config profile used when a tool call names none. */
   DISCORD_PROFILE: z.string().min(1).optional(),
   /** Comma-separated toolsets to expose, or `all`. */
   DISCORD_TOOLSETS: toolsetsSchema,
+  /** Tool names to expose, out of those the other settings select; unset keeps them all. */
+  DISCORD_MCP_TOOLS: toolNamesSchema,
+  /** Tool names never to expose, `discord_rest` included. */
+  DISCORD_MCP_DISABLED_TOOLS: toolNamesSchema,
   /** Exposes only tools that do not change anything, whatever the toolsets say. */
   DISCORD_MCP_READ_ONLY: flagSchema,
   /** Exposes `discord_rest`, which can send any request. */

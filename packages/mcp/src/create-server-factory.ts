@@ -65,7 +65,16 @@ export const createServerFactory = ({
     readOnly: settings.DISCORD_MCP_READ_ONLY,
     enableRest: settings.DISCORD_MCP_ENABLE_REST,
     profileType,
+    tools: settings.DISCORD_MCP_TOOLS,
+    disabledTools: settings.DISCORD_MCP_DISABLED_TOOLS,
   })
+  for (const name of settings.DISCORD_MCP_TOOLS ?? []) {
+    if (!tools.some((tool) => tool.name === name)) {
+      warn(
+        `DISCORD_MCP_TOOLS names ${name}, which the other settings leave out: its toolset is not enabled, it does not work with the server profile type, or read-only mode or DISCORD_MCP_DISABLED_TOOLS removes it.`,
+      )
+    }
+  }
   const clients = createProfileClients({
     config,
     env,
