@@ -382,6 +382,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` | 2026-12-14 |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
 | DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
+| PATCH | `/guilds/{guild_id}/profile/@me` | Modify Guild Member Profile | `discord_edit_guild_profile` |  |
 | DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
 | POST | `/hypesquad/online` | Join HypeSquad Online | `discord_join_hypesquad` |  |
 | POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |
@@ -390,6 +391,8 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
 | GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
+| GET | `/users/@me/avatars` | List Recent Avatars | `discord_list_recent_avatars` |  |
+| DELETE | `/users/@me/avatars/{avatar_id}` | Delete Recent Avatar | `discord_delete_recent_avatar` |  |
 | GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` | 2026-12-04 |
 | GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` | 2026-12-04 |
 | GET | `/users/@me/billing/subscriptions` | List Subscriptions | `discord_list_subscriptions` | 2026-12-04 |
@@ -405,6 +408,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |  |
 | GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |  |
 | PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |  |
+| PATCH | `/users/@me/profile` | Modify User Profile | `discord_edit_profile` |  |
 | GET | `/users/@me/relationships` | List Relationships | `discord_list_relationships` | 2026-12-04 |
 | POST | `/users/@me/relationships` | Send Friend Request | `discord_send_friend_request` |  |
 | DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |  |

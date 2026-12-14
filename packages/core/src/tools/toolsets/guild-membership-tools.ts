@@ -1,6 +1,13 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { BOT_OR_USER, imageDataUri, snowflake, USER_ONLY } from '../fields'
+import {
+  BOT_OR_USER,
+  displayNameStyle,
+  imageDataUri,
+  profileTheme,
+  snowflake,
+  USER_ONLY,
+} from '../fields'
 
 const NOTIFICATION_LEVELS = { all: 0, mentions: 1, nothing: 2 } as const
 const INDEFINITE = -1
@@ -43,7 +50,7 @@ export const guildMembershipTools = [
     command: ['guild', 'set-nickname'],
     title: 'Edit your guild profile',
     description:
-      'Change your own nickname, pronouns, avatar, banner or bio in one guild. The avatar, banner and bio need Nitro on a user account. Fields left out stay as they are; null clears one.',
+      'Change your own nickname, pronouns, avatar, banner, bio or display name style in one guild. The avatar, banner, bio and display name style need Nitro on a user account. Fields left out stay as they are; null clears one. discord_edit_guild_profile sets the colors and profile effect.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['PATCH /guilds/{guild_id}/members/@me'],
@@ -61,6 +68,17 @@ export const guildMembershipTools = [
         .nullable()
         .optional()
         .describe('Avatar in this guild; a user account needs Nitro'),
+      avatar_description: z
+        .string()
+        .max(1024)
+        .nullable()
+        .optional()
+        .describe('Description of the new guild avatar'),
+      avatar_id: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('ID of a recent avatar to use in this guild, from discord_list_recent_avatars'),
       banner: imageDataUri
         .nullable()
         .optional()
@@ -71,9 +89,26 @@ export const guildMembershipTools = [
         .nullable()
         .optional()
         .describe('About me in this guild; a user account needs Nitro'),
+      ...displayNameStyle,
     },
     run: (rest, { guild_id, ...body }) =>
       rest.request('PATCH', `/guilds/${guild_id}/members/@me`, { body }),
+  }),
+  defineTool({
+    name: 'discord_edit_guild_profile',
+    toolset: 'guild-membership',
+    command: ['guild', 'edit-profile'],
+    title: 'Edit your guild profile colors',
+    description:
+      'Change your banner color, theme colors or profile effect in one guild; they need Nitro. Fields left out stay as they are; null clears one. discord_set_my_nickname changes the nickname, avatar, banner, bio and pronouns.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/profile/@me'],
+    input: { guild_id: snowflake('Guild'), ...profileTheme },
+    run: (rest, { guild_id, ...body }) => {
+      if (Object.keys(body).length === 0) throw new Error('Give at least one field to change.')
+      return rest.request('PATCH', `/guilds/${guild_id}/profile/@me`, { body })
+    },
   }),
   defineTool({
     name: 'discord_edit_guild_notifications',

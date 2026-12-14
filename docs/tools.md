@@ -27,11 +27,11 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`soundboard`](#soundboard) | 6 |
 | [`stage`](#stage) | 4 |
 | [`audit-log`](#audit-log) | 1 |
-| [`guild-membership`](#guild-membership) | 4 |
+| [`guild-membership`](#guild-membership) | 5 |
 | [`join-requests`](#join-requests) | 4 |
 | [`user-relationships`](#user-relationships) | 6 |
 | [`user-dms`](#user-dms) | 7 |
-| [`user-profile`](#user-profile) | 6 |
+| [`user-profile`](#user-profile) | 8 |
 | [`user-read-states`](#user-read-states) | 1 |
 | [`user-billing`](#user-billing) | 7 |
 | [`user-gifts`](#user-gifts) | 6 |
@@ -288,6 +288,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_accept_invite` | `discord-cli invite accept` | user | write | Join a guild with an invite |
 | `discord_leave_guild` | `discord-cli guild leave` | bot, user | destructive | Leave a guild |
 | `discord_set_my_nickname` | `discord-cli guild set-nickname` | bot, user | write | Edit your guild profile |
+| `discord_edit_guild_profile` | `discord-cli guild edit-profile` | user | write | Edit your guild profile colors |
 | `discord_edit_guild_notifications` | `discord-cli guild set-notifications` | user | write | Mute a guild or change its notifications |
 
 ## join-requests
@@ -328,6 +329,8 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | --- | --- | --- | --- | --- |
 | `discord_get_user_profile` | `discord-cli profile get` | user | read | Get a user profile |
 | `discord_edit_profile` | `discord-cli profile edit` | user | write | Edit your profile |
+| `discord_list_recent_avatars` | `discord-cli avatar list` | user | read | List your recent avatars |
+| `discord_delete_recent_avatar` | `discord-cli avatar delete` | user | destructive | Delete a recent avatar |
 | `discord_get_note` | `discord-cli note get` | user | read | Get your note on a user |
 | `discord_set_note` | `discord-cli note set` | user | write | Set your note on a user |
 | `discord_join_hypesquad` | `discord-cli hypesquad join` | user | write | Join a HypeSquad house |

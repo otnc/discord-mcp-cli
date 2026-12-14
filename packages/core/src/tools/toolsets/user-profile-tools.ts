@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { imageDataUri, snowflake, USER_ONLY } from '../fields'
+import { displayNameStyle, imageDataUri, profileTheme, snowflake, USER_ONLY } from '../fields'
 
 const houseId = (house: 'bravery' | 'brilliance' | 'balance') => {
   switch (house) {
@@ -20,7 +20,7 @@ export const userProfileTools = [
     command: ['profile', 'get'],
     title: 'Get a user profile',
     description:
-      "Get a user's profile: bio, pronouns, connected accounts and mutual guilds. Works for users you share a guild with, friends and bots.",
+      "Get a user's profile: bio, pronouns, connected accounts and mutual guilds. Works for users you share a guild with, friends, friend suggestions, people with a friend request to you and bots, and for someone who applied to join a guild you moderate with join_request_id.",
     profileTypes: USER_ONLY,
     access: 'read',
     routes: ['GET /users/{user_id}/profile'],
@@ -29,7 +29,23 @@ export const userProfileTools = [
       guild_id: snowflake('Guild')
         .optional()
         .describe('Also return their member profile in this guild'),
+      with_mutual_guilds: z
+        .boolean()
+        .optional()
+        .describe('Return the guilds you share (default true)'),
       with_mutual_friends: z.boolean().optional().describe('Also return the friends you share'),
+      with_mutual_friends_count: z
+        .boolean()
+        .optional()
+        .describe('Also return how many friends you share'),
+      connections_role_id: snowflake('Role')
+        .optional()
+        .describe('Linked role of guild_id whose app connection metadata to return for this user'),
+      join_request_id: snowflake('Join request')
+        .optional()
+        .describe(
+          'Join request of this user to a guild you moderate, which lets you see the profile',
+        ),
     },
     run: (rest, { user_id, ...query }) =>
       rest.request('GET', `/users/${user_id}/profile`, { query }),
@@ -40,30 +56,84 @@ export const userProfileTools = [
     command: ['profile', 'edit'],
     title: 'Edit your profile',
     description:
-      'Change your display name, avatar, banner, bio, pronouns or accent color. Fields left out stay as they are; null clears one.',
+      'Change your display name and its style, avatar, avatar decoration, nameplate, banner, bio, pronouns, colors or profile effect. Fields left out stay as they are; null clears one. Returns the changed user and profile.',
     profileTypes: USER_ONLY,
     access: 'write',
-    routes: ['PATCH /users/@me'],
+    routes: ['PATCH /users/@me', 'PATCH /users/@me/profile'],
     input: {
       global_name: z.string().min(1).max(32).nullable().optional().describe('Display name'),
       avatar: imageDataUri.nullable().optional().describe('Avatar; an animated one needs Nitro'),
+      avatar_description: z
+        .string()
+        .max(1024)
+        .nullable()
+        .optional()
+        .describe('Description of the new avatar, kept with it in your recent avatars'),
+      avatar_id: z
+        .string()
+        .min(1)
+        .optional()
+        .describe('ID of a recent avatar to use again, from discord_list_recent_avatars'),
+      avatar_decoration_sku_id: snowflake('Avatar decoration SKU')
+        .nullable()
+        .optional()
+        .describe('SKU ID of an owned avatar decoration; null removes it'),
+      nameplate_sku_id: snowflake('Nameplate SKU')
+        .nullable()
+        .optional()
+        .describe('SKU ID of an owned nameplate; null removes it'),
+      ...displayNameStyle,
       banner: imageDataUri.nullable().optional().describe('Profile banner, which needs Nitro'),
       bio: z.string().max(190).nullable().optional().describe('About me, up to 190 characters'),
       pronouns: z.string().max(40).nullable().optional().describe('Up to 40 characters'),
-      accent_color: z
-        .int()
-        .min(0)
-        .max(0xffffff)
-        .nullable()
-        .optional()
-        .describe('Banner color as an RGB integer, such as 16711680 (0xff0000) for red'),
+      ...profileTheme,
     },
-    run: (rest, body) => {
-      if (Object.keys(body).length === 0) {
+    run: async (rest, input) => {
+      const { banner, bio, pronouns, accent_color, theme_colors, profile_effect_id, ...account } =
+        input
+      const profile = { banner, bio, pronouns, accent_color, theme_colors, profile_effect_id }
+      const changes = (fields: object) => Object.values(fields).some((value) => value !== undefined)
+      if (!changes(account) && !changes(profile)) {
         throw new Error('Give at least one field to change.')
       }
-      return rest.request('PATCH', '/users/@me', { body })
+      // The client sends account fields and profile fields to separate routes.
+      return {
+        ...(changes(account)
+          ? { user: await rest.request('PATCH', '/users/@me', { body: account }) }
+          : {}),
+        ...(changes(profile)
+          ? { profile: await rest.request('PATCH', '/users/@me/profile', { body: profile }) }
+          : {}),
+      }
     },
+  }),
+  defineTool({
+    name: 'discord_list_recent_avatars',
+    toolset: 'user-profile',
+    command: ['avatar', 'list'],
+    title: 'List your recent avatars',
+    description:
+      'List your 6 most recent avatars, with the IDs that discord_edit_profile and discord_set_my_nickname take as avatar_id.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /users/@me/avatars'],
+    input: {},
+    run: (rest) => rest.request('GET', '/users/@me/avatars'),
+  }),
+  defineTool({
+    name: 'discord_delete_recent_avatar',
+    toolset: 'user-profile',
+    command: ['avatar', 'delete'],
+    title: 'Delete a recent avatar',
+    description: 'Remove an avatar from your recent avatars.',
+    profileTypes: USER_ONLY,
+    access: 'destructive',
+    routes: ['DELETE /users/@me/avatars/{avatar_id}'],
+    input: {
+      avatar_id: z.string().min(1).describe('Avatar ID from discord_list_recent_avatars'),
+    },
+    run: (rest, { avatar_id }) =>
+      rest.request('DELETE', `/users/@me/avatars/${encodeURIComponent(avatar_id)}`),
   }),
   defineTool({
     name: 'discord_get_note',

@@ -70,6 +70,11 @@
       "name": "Delete Premium Guild Subscription"
     },
     {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/profile/@me",
+      "name": "Modify Guild Member Profile"
+    },
+    {
       "method": "DELETE",
       "path": "/hypesquad/online",
       "name": "Leave HypeSquad Online"
@@ -108,6 +113,16 @@
       "method": "GET",
       "path": "/users/@me/application-command-index",
       "name": "Get User Application Command Index"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/avatars",
+      "name": "List Recent Avatars"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/avatars/{avatar_id}",
+      "name": "Delete Recent Avatar"
     },
     {
       "method": "GET",
@@ -183,6 +198,11 @@
       "method": "PUT",
       "path": "/users/@me/notes/{user_id}",
       "name": "Modify User Note"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/profile",
+      "name": "Modify User Profile"
     },
     {
       "method": "GET",

@@ -7,6 +7,52 @@ export const snowflake = (what: string) =>
     .regex(/^\d{17,20}$/)
     .describe(`${what} ID (snowflake)`)
 
+/** A color as an RGB integer, such as 16711680 (0xff0000) for red. */
+export const rgbColor = z.int().min(0).max(0xffffff)
+
+/** Display name styles, which need Nitro on a user account. */
+export const displayNameStyle = {
+  display_name_font_id: z
+    .int()
+    .nullable()
+    .optional()
+    .describe(
+      'Display name font: 11 gg Sans (default), 3 Sakura, 4 Jellybean, 6 Modern, 7 Medieval, 8 8Bit, 10 Vampyre, 12 Tempo, 13 Monkey Bars, 14 Mainframe, 15 Headbang, 16 Journal. Needs Nitro on a user account',
+    ),
+  display_name_effect_id: z
+    .int()
+    .nullable()
+    .optional()
+    .describe(
+      'Display name effect: 1 solid, 2 gradient, 3 neon, 4 toon, 5 pop, 6 glow, 7 prism, 8 gummy. Needs Nitro on a user account',
+    ),
+  display_name_colors: z
+    .array(rgbColor)
+    .min(1)
+    .max(2)
+    .nullable()
+    .optional()
+    .describe('Up to 2 display name colors as RGB integers. Needs Nitro on a user account'),
+}
+
+/** Profile theme fields, which need Nitro, for the account profile and a guild profile alike. */
+export const profileTheme = {
+  accent_color: rgbColor
+    .nullable()
+    .optional()
+    .describe('Banner color as an RGB integer, shown when there is no banner image'),
+  theme_colors: z
+    .array(rgbColor)
+    .length(2)
+    .nullable()
+    .optional()
+    .describe('Primary and accent profile theme colors as RGB integers. Needs Nitro'),
+  profile_effect_id: snowflake('Profile effect')
+    .nullable()
+    .optional()
+    .describe('ID of an owned profile effect, which animates over the profile. Needs Nitro'),
+}
+
 export const BOT_OR_USER = ['bot', 'user'] as const
 
 /** For routes of Discord's client API, which only user accounts may call. */
