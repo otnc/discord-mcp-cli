@@ -82,6 +82,22 @@ describe('guild owner tools', () => {
   })
 })
 
+describe('discord_add_role_members', () => {
+  it('sends the members to the role in one request', async () => {
+    const ROLE = '423456789012345678'
+    expect(
+      await sentRequest('discord_add_role_members', {
+        guild_id: GUILD,
+        role_id: ROLE,
+        member_ids: [USER],
+      }),
+    ).toEqual({
+      route: `PATCH /guilds/${GUILD}/roles/${ROLE}/members`,
+      body: { member_ids: [USER] },
+    })
+  })
+})
+
 describe('discord_get_guild_insights', () => {
   it.each([
     ['hourly', 0],
