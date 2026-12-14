@@ -2,6 +2,7 @@ import desktopUserAgents from 'top-user-agents/desktop'
 import { describe, expect, it, vi } from 'vitest'
 import { ProfileSchema } from '../config/config-schema'
 import { resolveProfile } from '../config/resolve-profile'
+import { launchSignatureFrom } from '../user-client/launch-signature-from'
 import { newestListedChromeMajorVersion } from '../user-client/newest-listed-chrome-major-version'
 import { createProfileRestClient } from './create-profile-rest-client'
 
@@ -21,6 +22,9 @@ const createFetch = (lookupsSucceed: boolean) =>
     }
     return new Response(null, { status: 204 })
   })
+
+const decodeSuperProperties = (headers: Headers) =>
+  JSON.parse(Buffer.from(headers.get('x-super-properties') ?? '', 'base64').toString())
 
 const send = async (profileInput: unknown, path: string, lookupsSucceed = true) => {
   const fetch = createFetch(lookupsSucceed)
@@ -59,9 +63,7 @@ describe('createProfileRestClient', () => {
     expect(url).toBe('https://discord.com/api/v9/users/@me')
     expect(headers.get('authorization')).toBe('user-token')
     expect(headers.get('user-agent')).toContain('Chrome/160.0.0.0')
-    const superProperties = JSON.parse(
-      Buffer.from(headers.get('x-super-properties') ?? '', 'base64').toString(),
-    )
+    const superProperties = decodeSuperProperties(headers)
     expect(superProperties).toMatchObject({
       client_build_number: 684718,
       browser_version: '160.0.0.0',
@@ -76,6 +78,37 @@ describe('createProfileRestClient', () => {
     expect(new Set(launchIds).size).toBe(3)
     expect(headers.get('x-discord-timezone')).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone)
     expect(warnings).toEqual([])
+  })
+
+  it('sends a launch signature that reports no client mods', async () => {
+    const { headers } = await send({ type: 'user', token: 'user-token' }, '/users/@me')
+    const { launch_signature } = decodeSuperProperties(headers)
+    expect(launchSignatureFrom(launch_signature)).toBe(launch_signature)
+  })
+
+  it('replaces only the heartbeat session ID after 30 minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const fetch = createFetch(true)
+      const profile = resolveProfile(ProfileSchema.parse({ type: 'user', token: 't' }), {})
+      const { rest, superProperties } = await createProfileRestClient(profile, {
+        clientVersion: '1.2.3',
+        fetch,
+      })
+      const sentSuperProperties = async () => {
+        await rest.request('GET', '/users/@me')
+        return decodeSuperProperties(new Headers(fetch.mock.calls.at(-1)?.[1]?.headers))
+      }
+      const first = await sentSuperProperties()
+      vi.advanceTimersByTime(30 * 60_000)
+      const second = await sentSuperProperties()
+      expect(second.client_heartbeat_session_id).not.toBe(first.client_heartbeat_session_id)
+      expect(second.client_launch_id).toBe(first.client_launch_id)
+      expect(second.launch_signature).toBe(first.launch_signature)
+      expect(superProperties?.()).toEqual(second)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('still creates a user client when the lookups fail, and reports why', async () => {

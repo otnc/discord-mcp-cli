@@ -45,6 +45,30 @@ describe('createUserClientHeaders', () => {
     expect(headers['X-Discord-Timezone']).toBe('Asia/Tokyo')
   })
 
+  it('sends the keys in the order of the web client example on Userdoccers', () => {
+    const { headers } = createUserClientHeaders({ ...base, clientBuildNumber: 684718 })
+    expect(Object.keys(decodeSuperProperties(headers))).toEqual([
+      'os',
+      'browser',
+      'device',
+      'system_locale',
+      'browser_user_agent',
+      'browser_version',
+      'os_version',
+      'referrer',
+      'referring_domain',
+      'referrer_current',
+      'referring_domain_current',
+      'release_channel',
+      'client_build_number',
+      'client_event_source',
+      'has_client_mods',
+      'client_launch_id',
+      'launch_signature',
+      'client_heartbeat_session_id',
+    ])
+  })
+
   it('leaves the build number out when it is unknown', () => {
     const { headers } = createUserClientHeaders({ ...base, clientBuildNumber: undefined })
     expect(decodeSuperProperties(headers)).not.toHaveProperty('client_build_number')

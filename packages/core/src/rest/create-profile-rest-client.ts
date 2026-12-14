@@ -21,26 +21,32 @@ const createUnlimitedRestClient = async (
       const rest = createRestClient({
         ...options,
         baseUrl: restBaseUrl(profile.apiVersion),
-        headers: { Authorization: `Bot ${profile.token.reveal()}`, 'User-Agent': botUserAgent },
+        headers: () => ({
+          Authorization: `Bot ${profile.token.reveal()}`,
+          'User-Agent': botUserAgent,
+        }),
       })
       return { rest, warnings: [], superProperties: undefined }
     }
     case 'user': {
-      const { headers, superProperties, warnings } = await resolveUserClientHeaders(
+      const { userClientHeaders, warnings } = await resolveUserClientHeaders(
         options.fetch ?? globalThis.fetch,
       )
       const rest = createRestClient({
         ...options,
         baseUrl: restBaseUrl(profile.apiVersion),
-        headers: { ...headers, Authorization: profile.token.reveal() },
+        headers: () => ({ ...userClientHeaders().headers, Authorization: profile.token.reveal() }),
       })
-      return { rest, warnings, superProperties }
+      return { rest, warnings, superProperties: () => userClientHeaders().superProperties }
     }
     case 'oauth': {
       const rest = createRestClient({
         ...options,
         baseUrl: restBaseUrl(profile.apiVersion),
-        headers: { Authorization: `Bearer ${profile.token.reveal()}`, 'User-Agent': botUserAgent },
+        headers: () => ({
+          Authorization: `Bearer ${profile.token.reveal()}`,
+          'User-Agent': botUserAgent,
+        }),
       })
       return { rest, warnings: [], superProperties: undefined }
     }
@@ -48,7 +54,7 @@ const createUnlimitedRestClient = async (
       const rest = createRestClient({
         ...options,
         baseUrl: `https://discord.com/api/webhooks/${profile.id}/${profile.token.reveal()}`,
-        headers: { 'User-Agent': botUserAgent },
+        headers: () => ({ 'User-Agent': botUserAgent }),
       })
       return { rest, warnings: [], superProperties: undefined }
     }
@@ -70,8 +76,8 @@ const createUnlimitedRestClient = async (
  * mention types (see `limitMentions`).
  *
  * `warnings` lists lookups that failed for a user profile; the client still
- * works, with fallback values. `superProperties` is the web client identity a
- * user profile's headers carry, for the Gateway Identify to send the same.
+ * works, with fallback values. `superProperties` gives the web client identity
+ * a user profile's headers carry at the moment, for the Gateway Identify to send the same.
  *
  * @example
  * const { rest, warnings } = await createProfileRestClient(profile, { clientVersion: '1.0.0' })

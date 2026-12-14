@@ -20,7 +20,8 @@ export type GatewayClientOptions = {
   url: string
   /** Gateway version, sent as `?v=`. */
   version: number
-  identify: IdentifyPayload
+  /** Called for each Identify for its payload, so the properties of a user session stay current. */
+  identify: () => IdentifyPayload
   connect?: (url: string) => GatewaySocket
   /** Source of the heartbeat jitter and reconnect delays; `Math.random` unless a test fixes it. */
   random?: () => number
@@ -99,7 +100,7 @@ const withQuery = (base: string, version: number) => {
  * so listen for `error`.
  *
  * @example
- * const gateway = createGatewayClient({ url: 'wss://gateway.discord.gg', version: 10, identify })
+ * const gateway = createGatewayClient({ url: 'wss://gateway.discord.gg', version: 10, identify: () => identify })
  * gateway.events.on('dispatch', ({ t, d }) => console.log(t, d))
  * gateway.events.on('error', (error) => { console.error(error.message); process.exitCode = 1 })
  * gateway.open()
@@ -164,8 +165,8 @@ export const createGatewayClient = ({
     switch (payload.op) {
       case OPCODE.HELLO:
         startHeartbeat(HelloSchema.parse(payload.d).heartbeat_interval)
-        if (session) send(OPCODE.RESUME, { token: identify.token, session_id: session.id, seq })
-        else send(OPCODE.IDENTIFY, identify)
+        if (session) send(OPCODE.RESUME, { token: identify().token, session_id: session.id, seq })
+        else send(OPCODE.IDENTIFY, identify())
         return
       case OPCODE.HEARTBEAT_ACK:
         acknowledged = true

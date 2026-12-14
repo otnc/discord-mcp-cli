@@ -47,7 +47,7 @@ const start = () => {
   const gateway = createGatewayClient({
     url: 'wss://gateway.discord.gg',
     version: 10,
-    identify,
+    identify: () => identify,
     connect: (url) => {
       const socket = fakeSocket(url)
       sockets.push(socket)

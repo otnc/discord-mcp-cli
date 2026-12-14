@@ -20,7 +20,7 @@ const sentRequest = (fetch: ReturnType<typeof createFetch>, call = 0) => {
 const client = (fetch: ReturnType<typeof createFetch>, options = {}) =>
   createRestClient({
     baseUrl: 'https://discord.com/api/v10',
-    headers: { Authorization: 'Bot t' },
+    headers: () => ({ Authorization: 'Bot t' }),
     fetch,
     ...options,
   })

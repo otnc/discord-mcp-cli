@@ -1,4 +1,8 @@
-/** Per-launch IDs the web client puts in its super properties; random UUIDs. */
+/**
+ * IDs the web client puts in its super properties: random UUIDs, except the
+ * launch signature (see `launchSignatureFrom`). The heartbeat session ID
+ * changes every 30 minutes (see `createHeartbeatSessionId`), the others once per launch.
+ */
 export type ClientLaunchIds = {
   clientLaunchId: string
   launchSignature: string
@@ -18,15 +22,16 @@ export type UserClientHeadersOptions = {
  * Builds the headers that identify a user session as the Discord web client
  * in Chrome on Windows: a Chrome `User-Agent`, the base64 JSON
  * `X-Super-Properties`, `X-Discord-Locale` and `X-Discord-Timezone`. The super
- * properties carry the fields the web client sends when opened directly,
- * which is why the referrer fields are empty. They come back as an object
- * too, because the Gateway Identify sends them as its `properties`.
+ * properties carry the fields the web client sends when opened directly, which
+ * is why the referrer fields are empty, in the web client's key order, which
+ * the base64 JSON shows to Discord. They come back as an object too, because
+ * the Gateway Identify sends them as its `properties`.
  *
  * @example
  * createUserClientHeaders({
  *   chromeMajorVersion: 159,
  *   clientBuildNumber: 684718,
- *   launchIds: { clientLaunchId: randomUUID(), launchSignature: randomUUID(), clientHeartbeatSessionId: randomUUID() },
+ *   launchIds: { clientLaunchId: randomUUID(), launchSignature: launchSignatureFrom(randomUUID()), clientHeartbeatSessionId: randomUUID() },
  *   timeZone: 'Asia/Tokyo',
  * })
  * // => { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; ...) Chrome/159.0.0.0 ...', ... }, superProperties: { os: 'Windows', ... } }
@@ -45,7 +50,6 @@ export const createUserClientHeaders = ({
     browser: 'Chrome',
     device: '',
     system_locale: 'en-US',
-    has_client_mods: false,
     browser_user_agent: userAgent,
     browser_version: browserVersion,
     os_version: '10',
@@ -56,6 +60,7 @@ export const createUserClientHeaders = ({
     release_channel: 'stable',
     ...(clientBuildNumber === undefined ? {} : { client_build_number: clientBuildNumber }),
     client_event_source: null,
+    has_client_mods: false,
     client_launch_id: launchIds.clientLaunchId,
     launch_signature: launchIds.launchSignature,
     client_heartbeat_session_id: launchIds.clientHeartbeatSessionId,

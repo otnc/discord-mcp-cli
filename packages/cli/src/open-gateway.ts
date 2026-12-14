@@ -28,21 +28,25 @@ export const openGateway = async (
   const { profile, profileName, superProperties } = await connect(args, config)
   const { identify, version } = (() => {
     switch (profile.type) {
-      case 'bot':
-        return {
-          identify: identifyPayload({
-            type: 'bot',
-            token: profile.token,
-            intents:
-              args.intents === undefined ? DEFAULT_BOT_INTENTS : IntentsSchema.parse(args.intents),
-            os: process.platform,
-          }),
-          version: profile.gatewayVersion,
-        }
+      case 'bot': {
+        const payload = identifyPayload({
+          type: 'bot',
+          token: profile.token,
+          intents:
+            args.intents === undefined ? DEFAULT_BOT_INTENTS : IntentsSchema.parse(args.intents),
+          os: process.platform,
+        })
+        return { identify: () => payload, version: profile.gatewayVersion }
+      }
       case 'user':
         if (superProperties === undefined) throw new Error('A user profile has super properties')
         return {
-          identify: identifyPayload({ type: 'user', token: profile.token, superProperties }),
+          identify: () =>
+            identifyPayload({
+              type: 'user',
+              token: profile.token,
+              superProperties: superProperties(),
+            }),
           version: profile.gatewayVersion,
         }
       case 'webhook':

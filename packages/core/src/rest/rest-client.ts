@@ -57,8 +57,11 @@ export type RestClientOptions = RateLimiterOptions &
   CircuitBreakerOptions & {
     /** Prefix for every request path, such as `https://discord.com/api/v10`. */
     baseUrl: string
-    /** Sent with every request, such as `Authorization`. */
-    headers: Record<string, string>
+    /**
+     * Called for each request for the headers to send with it, such as
+     * `Authorization`, so headers that change over time stay current.
+     */
+    headers: () => Record<string, string>
     fetch?: typeof globalThis.fetch
   }
 
@@ -128,7 +131,7 @@ const readBody = async (response: Response) => {
  * @example
  * const rest = createRestClient({
  *   baseUrl: 'https://discord.com/api/v10',
- *   headers: { Authorization: `Bot ${token}` },
+ *   headers: () => ({ Authorization: `Bot ${token}` }),
  * })
  * await rest.request('POST', '/channels/1/messages', { body: { content: 'hi' } })
  */
@@ -146,7 +149,7 @@ export const createRestClient = ({
     const url = new URL(`${baseUrl}${path}`)
     appendQuery(url, requestOptions.query)
     const { body, contentType } = encodeBody(requestOptions)
-    const requestHeaders = new Headers({ ...headers, ...requestOptions.headers })
+    const requestHeaders = new Headers({ ...headers(), ...requestOptions.headers })
     if (contentType) requestHeaders.set('Content-Type', contentType)
     if (requestOptions.reason !== undefined) {
       requestHeaders.set('X-Audit-Log-Reason', encodeURIComponent(requestOptions.reason))
