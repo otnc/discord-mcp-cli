@@ -53,7 +53,8 @@ export const inviteTools = [
     toolset: 'invites',
     command: ['invite', 'create'],
     title: 'Create an invite',
-    description: 'Create an invite to a channel.',
+    description:
+      'Create an invite to a channel: to watch a stream when target_type is stream, to an activity when it is embedded_application, otherwise to the channel. role_ids are given to those who join with it, and target_user_ids limit who can use it.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['POST /channels/{channel_id}/invites'],
@@ -71,10 +72,48 @@ export const inviteTools = [
         .optional()
         .describe('Kick members who joined with it when they go offline'),
       unique: z.boolean().optional().describe('Always make a new invite instead of reusing one'),
+      target_type: z.enum(['stream', 'embedded_application']).optional(),
+      target_user_id: snowflake('User').optional().describe('Whose stream a stream invite shows'),
+      target_application_id: snowflake('Application')
+        .optional()
+        .describe('The activity an embedded_application invite opens'),
+      role_ids: z
+        .array(snowflake('Role'))
+        .max(250)
+        .optional()
+        .describe('Roles given to those who join with the invite'),
+      target_user_ids: z
+        .array(snowflake('User'))
+        .max(1000)
+        .optional()
+        .describe('The only users who can use the invite'),
       reason: auditLogReason,
     },
-    run: (rest, { channel_id, reason, ...body }) =>
-      rest.request('POST', `/channels/${channel_id}/invites`, { body, reason }),
+    run: (rest, { channel_id, target_type, reason, ...body }) => {
+      const target = (() => {
+        switch (target_type) {
+          case 'stream':
+            if (body.target_user_id === undefined) {
+              throw new Error('target_type stream needs target_user_id.')
+            }
+            return 1
+          case 'embedded_application':
+            if (body.target_application_id === undefined) {
+              throw new Error('target_type embedded_application needs target_application_id.')
+            }
+            return 2
+          case undefined:
+            if (body.target_user_id !== undefined || body.target_application_id !== undefined) {
+              throw new Error('target_user_id and target_application_id need target_type.')
+            }
+            return undefined
+        }
+      })()
+      return rest.request('POST', `/channels/${channel_id}/invites`, {
+        body: { ...body, target_type: target },
+        reason,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_invite',

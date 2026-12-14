@@ -1,10 +1,71 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
 
 const GUILD_ONLY = 2
 const ENTITY_TYPES = { stage: 1, voice: 2, external: 3 } as const
 const EVENT_STATUSES = { active: 2, completed: 3, canceled: 4 } as const
+
+const FREQUENCIES = { yearly: 0, monthly: 1, weekly: 2, daily: 3 } as const
+const WEEKDAYS = {
+  monday: 0,
+  tuesday: 1,
+  wednesday: 2,
+  thursday: 3,
+  friday: 4,
+  saturday: 5,
+  sunday: 6,
+} as const
+const MONTHS = {
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+} as const
+
+const keysOf = <T extends Record<string, unknown>>(values: T) =>
+  z.enum(Object.keys(values) as [keyof T & string])
+
+const recurrenceRule = z
+  .strictObject({
+    frequency: keysOf(FREQUENCIES),
+    interval: z
+      .int()
+      .min(1)
+      .optional()
+      .describe('Every how many periods it repeats, such as 2 for every other week'),
+    by_weekday: z.array(keysOf(WEEKDAYS)).max(7).optional(),
+    by_n_weekday: z
+      .array(z.strictObject({ n: z.int().min(1).max(5), day: keysOf(WEEKDAYS) }))
+      .max(1)
+      .optional()
+      .describe('The nth weekday of the month, such as [{"n":1,"day":"monday"}]'),
+    by_month: z.array(keysOf(MONTHS)).max(1).optional(),
+    by_month_day: z.array(z.int().min(1).max(31)).max(1).optional(),
+  })
+  .describe(
+    'How the event repeats, counted from its start time. Discord accepts only some rules: daily (optionally on a set of weekdays), weekly or every other week on one weekday, monthly on the nth weekday, or yearly on a month and day',
+  )
+
+type RecurrenceRule = z.infer<typeof recurrenceRule>
+
+const recurrenceBody = (rule: RecurrenceRule, start: string) => ({
+  start,
+  frequency: FREQUENCIES[rule.frequency],
+  interval: rule.interval,
+  by_weekday: rule.by_weekday?.map((day) => WEEKDAYS[day]),
+  by_n_weekday: rule.by_n_weekday?.map(({ n, day }) => ({ n, day: WEEKDAYS[day] })),
+  by_month: rule.by_month?.map((month) => MONTHS[month]),
+  by_month_day: rule.by_month_day,
+})
 
 const event = { guild_id: snowflake('Guild'), event_id: snowflake('Event') }
 const exceptionChanges = {
@@ -48,9 +109,14 @@ export const eventTools = [
       channel_id: snowflake('Channel').optional().describe('Stage or voice channel'),
       location: z.string().min(1).max(100).optional().describe('Where an external event happens'),
       description: z.string().max(1000).optional(),
+      image: imageDataUri.optional().describe('Cover image'),
+      recurrence_rule: recurrenceRule.optional(),
       reason: auditLogReason,
     },
-    run: (rest, { guild_id, kind, start_time, end_time, location, reason, ...event }) => {
+    run: (
+      rest,
+      { guild_id, kind, start_time, end_time, location, recurrence_rule, reason, ...event },
+    ) => {
       if (kind === 'external' && (location === undefined || end_time === undefined)) {
         throw new Error('An external event needs location and end_time.')
       }
@@ -65,6 +131,7 @@ export const eventTools = [
           scheduled_start_time: start_time,
           scheduled_end_time: end_time,
           entity_metadata: location === undefined ? undefined : { location },
+          recurrence_rule: recurrence_rule && recurrenceBody(recurrence_rule, start_time),
         },
         reason,
       })
@@ -124,13 +191,32 @@ export const eventTools = [
         .enum(['active', 'completed', 'canceled'])
         .optional()
         .describe('Start a scheduled event, end an active one, or cancel a scheduled one'),
+      image: imageDataUri.nullable().optional().describe('Cover image; null removes it'),
+      recurrence_rule: recurrenceRule
+        .nullable()
+        .optional()
+        .describe('How the event repeats, which needs start_time; null makes it happen once'),
       reason: auditLogReason,
     },
     run: (
       rest,
-      { guild_id, event_id, kind, start_time, end_time, location, status, reason, ...changes },
-    ) =>
-      rest.request('PATCH', `/guilds/${guild_id}/scheduled-events/${event_id}`, {
+      {
+        guild_id,
+        event_id,
+        kind,
+        start_time,
+        end_time,
+        location,
+        status,
+        recurrence_rule,
+        reason,
+        ...changes
+      },
+    ) => {
+      if (recurrence_rule && start_time === undefined) {
+        throw new Error('recurrence_rule needs start_time, which the rule counts from.')
+      }
+      return rest.request('PATCH', `/guilds/${guild_id}/scheduled-events/${event_id}`, {
         body: {
           ...changes,
           entity_type: kind === undefined ? undefined : ENTITY_TYPES[kind],
@@ -138,9 +224,14 @@ export const eventTools = [
           scheduled_end_time: end_time,
           entity_metadata: location === undefined ? undefined : { location },
           status: status === undefined ? undefined : EVENT_STATUSES[status],
+          recurrence_rule:
+            recurrence_rule && start_time !== undefined
+              ? recurrenceBody(recurrence_rule, start_time)
+              : recurrence_rule,
         },
         reason,
-      }),
+      })
+    },
   }),
   defineTool({
     name: 'discord_list_event_users',
