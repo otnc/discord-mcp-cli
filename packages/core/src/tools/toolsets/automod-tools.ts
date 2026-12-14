@@ -17,11 +17,23 @@ const ruleSettings = {
     .optional()
     .describe('What the rule checks: sent messages (the default) or member profiles'),
   trigger_metadata: z
-    .record(z.string(), z.unknown())
+    .looseObject({
+      keyword_filter: z
+        .array(z.string().max(60))
+        .max(1000)
+        .optional()
+        .describe('Words to match, with * for a wildcard, such as spam*'),
+      regex_patterns: z.array(z.string().max(260)).max(10).optional(),
+      presets: z
+        .array(z.int().min(1).max(3))
+        .optional()
+        .describe('Word lists: 1 profanity, 2 sexual content, 3 slurs'),
+      allow_list: z.array(z.string().max(60)).max(1000).optional().describe('Words never to match'),
+      mention_total_limit: z.int().min(0).max(50).optional(),
+      mention_raid_protection_enabled: z.boolean().optional(),
+    })
     .optional()
-    .describe(
-      'Trigger metadata as defined by the Discord API, such as {"keyword_filter":["spam"]}',
-    ),
+    .describe('What the trigger matches, such as {"keyword_filter":["spam"]}'),
   enabled: z.boolean().optional(),
   exempt_roles: z.array(snowflake('Role')).max(20).optional(),
   exempt_channels: z.array(snowflake('Channel')).max(50).optional(),
@@ -29,11 +41,26 @@ const ruleSettings = {
 }
 
 const actions = z
-  .array(z.record(z.string(), z.unknown()))
-  .min(1)
-  .describe(
-    'Action objects as defined by the Discord API, such as [{"type":1}] to block the message',
+  .array(
+    z.looseObject({
+      type: z
+        .int()
+        .min(1)
+        .max(4)
+        .describe(
+          '1 blocks the message, 2 alerts a channel, 3 times the author out, 4 blocks member interactions',
+        ),
+      metadata: z
+        .looseObject({
+          channel_id: snowflake('Alert channel').optional(),
+          duration_seconds: z.int().min(0).max(2419200).optional().describe('Timeout length'),
+          custom_message: z.string().max(150).optional().describe('Shown to the blocked member'),
+        })
+        .optional(),
+    }),
   )
+  .min(1)
+  .describe('What the rule does, such as [{"type":1}] to block the message')
 
 const rulePath = (guildId: string, ruleId: string) =>
   `/guilds/${guildId}/auto-moderation/rules/${ruleId}`

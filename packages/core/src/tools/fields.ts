@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { messageEmbeds } from './message-embeds'
 
 export const snowflake = (what: string) =>
   z
@@ -60,11 +61,11 @@ const MAX_SPLIT_CONTENT = 20_000
 
 export const messageContent = {
   content: z.string().max(2000).optional().describe('Message text, up to 2000 characters'),
-  embeds: z
-    .array(z.record(z.string(), z.unknown()))
-    .max(10)
+  embeds: messageEmbeds
     .optional()
-    .describe('Embed objects as defined by the Discord API'),
+    .describe(
+      'Embeds, up to 10: title, description, url, color, timestamp, footer, image, thumbnail, author and fields',
+    ),
 }
 
 export const splitContent = z

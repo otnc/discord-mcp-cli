@@ -22,17 +22,62 @@ const commandsPath = (applicationId: string, guildId: string | undefined) =>
     ? `/applications/${applicationId}/commands`
     : `/applications/${applicationId}/guilds/${guildId}/commands`
 
+const localizations = z
+  .record(z.string(), z.string().max(100))
+  .describe('Text by locale, such as {"ja":"..."}')
+
+const optionFields = {
+  type: z
+    .int()
+    .min(1)
+    .max(11)
+    .describe(
+      '1 subcommand, 2 subcommand group, 3 string, 4 integer, 5 boolean, 6 user, 7 channel, 8 role, 9 mentionable, 10 number, 11 attachment',
+    ),
+  name: z.string().min(1).max(32),
+  description: z.string().min(1).max(100),
+  required: z.boolean().optional(),
+  choices: z
+    .array(
+      z.looseObject({
+        name: z.string().min(1).max(100),
+        value: z.union([z.string().max(100), z.number()]),
+        name_localizations: localizations.optional(),
+      }),
+    )
+    .max(25)
+    .optional(),
+  channel_types: z
+    .array(z.int().min(0))
+    .optional()
+    .describe('Channel types a channel option allows'),
+  min_value: z.number().optional(),
+  max_value: z.number().optional(),
+  min_length: z.int().min(0).max(6000).optional(),
+  max_length: z.int().min(1).max(6000).optional(),
+  autocomplete: z.boolean().optional(),
+  name_localizations: localizations.optional(),
+  description_localizations: localizations.optional(),
+}
+
+// Discord nests options three levels deep at most: group, subcommand, option. Building each
+// level, rather than one recursive schema, keeps $ref out of the JSON Schema clients read.
+const leafOptions = z.array(z.looseObject(optionFields)).max(25)
+const subcommandOptions = z
+  .array(z.looseObject({ ...optionFields, options: leafOptions.optional() }))
+  .max(25)
+const commandOptions = z
+  .array(z.looseObject({ ...optionFields, options: subcommandOptions.optional() }))
+  .max(25)
+  .describe('Options, or subcommands and groups of them, as the Discord API defines them')
+
 const commandFields = {
   description: z
     .string()
     .max(100)
     .optional()
     .describe('Description, 1 to 100 characters; required for slash commands'),
-  options: z
-    .array(z.record(z.string(), z.unknown()))
-    .max(25)
-    .optional()
-    .describe('Option objects as defined by the Discord API'),
+  options: commandOptions.optional(),
   default_member_permissions: z
     .string()
     .regex(/^\d+$/)
@@ -48,8 +93,8 @@ const commandFields = {
     .optional()
     .describe('Installs it is offered for: 0 guild installs, 1 user installs'),
   nsfw: z.boolean().optional().describe('Age-restrict the command'),
-  name_localizations: z.record(z.string(), z.string()).nullable().optional(),
-  description_localizations: z.record(z.string(), z.string()).nullable().optional(),
+  name_localizations: localizations.nullable().optional(),
+  description_localizations: localizations.nullable().optional(),
   handler: z
     .enum(['app', 'discord_launch_activity'])
     .optional()
@@ -327,9 +372,27 @@ export const applicationTools = [
     input: {
       ...commandScope,
       commands: z
-        .array(z.record(z.string(), z.unknown()))
+        .array(
+          z.looseObject({
+            name: commandName,
+            type: z
+              .int()
+              .min(1)
+              .max(4)
+              .optional()
+              .describe('1 slash, 2 user, 3 message, 4 primary entry point'),
+            description: z.string().max(100).optional(),
+            options: commandOptions.optional(),
+            default_member_permissions: z.string().regex(/^\d+$/).nullable().optional(),
+            contexts: z.array(z.int().min(0).max(2)).optional(),
+            integration_types: z.array(z.int().min(0).max(1)).optional(),
+            nsfw: z.boolean().optional(),
+            name_localizations: localizations.nullable().optional(),
+            description_localizations: localizations.nullable().optional(),
+          }),
+        )
         .max(200)
-        .describe('Command objects as defined by the Discord API'),
+        .describe('Every command, as the Discord API defines them; commands left out are deleted'),
     },
     run: (rest, { application_id, guild_id, commands }) =>
       rest.request('PUT', commandsPath(application_id, guild_id), { body: commands }),
