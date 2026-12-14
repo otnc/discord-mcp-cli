@@ -301,6 +301,11 @@
       "profile": "bot",
       "verified": "2026-12-04"
     },
+    "GET /guilds/{guild_id}/member-verification": {
+      "tool": "discord_get_member_verification",
+      "profile": "bot",
+      "verified": "2026-12-14"
+    },
     "GET /guilds/{guild_id}/members": {
       "tool": "discord_list_members",
       "profile": "bot",

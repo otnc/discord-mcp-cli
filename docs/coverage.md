@@ -6,7 +6,7 @@ The curated MCP tools cover 247 of the 250 operations in Discord's OpenAPI spec,
 
 Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
 
-The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 11 of the client API routes below have been.
+The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 12 of the client API routes below have been.
 
 | Area | Covered |
 | --- | --- |
@@ -379,7 +379,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
 | POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
 | GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
-| GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` |  |
+| GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` | 2026-12-14 |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
 | DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
 | DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
