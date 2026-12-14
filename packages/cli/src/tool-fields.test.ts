@@ -144,6 +144,45 @@ describe('readToolInput', () => {
     })
   })
 
+  describe('a files option', () => {
+    const send = toolNamed('discord_send_message')
+    const read = (files: string) =>
+      readToolInput(send.input, describeToolFields(send.input), { 'channel-id': ID, files })
+    const directory = mkdtempSync(join(tmpdir(), 'discord-cli-'))
+    writeFileSync(join(directory, 'review.md'), '# Review')
+    writeFileSync(join(directory, 'chart.png'), 'PNG')
+
+    it('is its own kind of option', () => {
+      expect(field('discord_send_message', 'files')).toMatchObject({ kind: 'files' })
+    })
+
+    // Discord types an attachment by its file name, so every file goes as octet-stream.
+    it('reads comma-separated paths into files named after them', () => {
+      expect(
+        read(`${join(directory, 'review.md')}, ${join(directory, 'chart.png')}`).files,
+      ).toEqual([
+        { filename: 'review.md', data: 'data:application/octet-stream;base64,IyBSZXZpZXc=' },
+        { filename: 'chart.png', data: 'data:application/octet-stream;base64,UE5H' },
+      ])
+    })
+
+    it('takes JSON as it is, for text contents or alt text', () => {
+      expect(read('[{"filename":"a.md","text":"# A","description":"A"}]').files).toEqual([
+        { filename: 'a.md', text: '# A', description: 'A' },
+      ])
+    })
+
+    it('names the option when a file cannot be read', () => {
+      expect(() => read(join(directory, 'missing.md'))).toThrow(/^--files: cannot read /)
+    })
+
+    it('notes in the help that it takes paths', () => {
+      expect(toolFieldArgs(describeToolFields(send.input)).files.description).toContain(
+        '(comma-separated file paths, or JSON)',
+      )
+    })
+  })
+
   it('reads the text null as null where null is allowed', () => {
     const tool = toolNamed('discord_edit_channel')
     expect(

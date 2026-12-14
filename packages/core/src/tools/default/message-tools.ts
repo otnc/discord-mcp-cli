@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { fetchMessages } from '../../message/fetch-messages'
+import { attachmentUploads, messageFiles } from '../../message/message-files'
 import { searchMessages } from '../../message/search-messages'
 import { sendInParts } from '../../message/send-in-parts'
 import { defineTool } from '../define-tool'
@@ -85,7 +86,7 @@ export const messageTools = [
     command: ['message', 'send'],
     title: 'Send a message',
     description:
-      'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds or both. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first and embeds go with the last.',
+      'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds, files or any of them. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first, and embeds and files go with the last.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['POST /channels/{channel_id}/messages'],
@@ -96,16 +97,26 @@ export const messageTools = [
       reply_to: snowflake('Message')
         .optional()
         .describe('Reply to this message in the same channel'),
+      files: messageFiles,
     },
-    run: (rest, { channel_id, content, embeds, reply_to }) =>
-      sendInParts((body) => rest.request('POST', `/channels/${channel_id}/messages`, { body }), {
-        content,
-        first:
-          reply_to === undefined
-            ? {}
-            : { message_reference: { message_id: reply_to, fail_if_not_exists: false } },
-        last: { embeds },
-      }),
+    run: (rest, { channel_id, content, embeds, reply_to, files }) => {
+      const upload = files && attachmentUploads(files)
+      return sendInParts(
+        (body, isLast) =>
+          rest.request('POST', `/channels/${channel_id}/messages`, {
+            body,
+            files: isLast ? upload?.uploads : undefined,
+          }),
+        {
+          content,
+          first:
+            reply_to === undefined
+              ? {}
+              : { message_reference: { message_id: reply_to, fail_if_not_exists: false } },
+          last: { embeds, attachments: upload?.attachments },
+        },
+      )
+    },
   }),
   defineTool({
     name: 'discord_edit_message',

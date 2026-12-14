@@ -69,6 +69,25 @@ ${'b'.repeat(10)}`,
     ])
   })
 
+  it('uploads files with the last part of a split message, so its embeds can show them', async () => {
+    const calls = await runToolCalls('discord_send_message', {
+      channel_id: CHANNEL,
+      content: `${'a'.repeat(2000)} b`,
+      embeds: [{ image: { url: 'attachment://chart.png' } }],
+      files: [{ filename: 'chart.png', data: 'data:image/png;base64,iVBORw0KGgo=' }],
+    })
+    const options = calls.map(([, , options]) => options as { body: unknown; files?: unknown[] })
+    expect(options.map(({ files }) => files?.length)).toEqual([undefined, 1])
+    expect(options.map(({ body }) => body)).toEqual([
+      { content: 'a'.repeat(2000) },
+      {
+        content: 'b',
+        embeds: [{ image: { url: 'attachment://chart.png' } }],
+        attachments: [{ id: 0, filename: 'chart.png' }],
+      },
+    ])
+  })
+
   it('URL-encodes the reaction emoji', async () => {
     const [, path] = await runTool('discord_add_reaction', {
       channel_id: CHANNEL,
@@ -103,6 +122,19 @@ ${'b'.repeat(10)}`,
       { content: 'a'.repeat(2000), username: 'deploy bot' },
       { content: 'b', username: 'deploy bot' },
     ])
+  })
+
+  it('uploads files through the webhook with the last part of a split message', async () => {
+    const calls = await runToolCalls('discord_execute_webhook', {
+      content: `${'a'.repeat(2000)} b`,
+      files: [{ filename: 'review.md', text: '# Review' }],
+    })
+    const options = calls.map(([, , options]) => options as { body: unknown; files?: unknown[] })
+    expect(options.map(({ files }) => files?.length)).toEqual([undefined, 1])
+    expect(options[1]?.body).toEqual({
+      content: 'b',
+      attachments: [{ id: 0, filename: 'review.md' }],
+    })
   })
 
   it('starts a forum post through the webhook and sends the rest of a split message into it', async () => {

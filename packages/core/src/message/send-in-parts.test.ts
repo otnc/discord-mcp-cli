@@ -6,7 +6,7 @@ const long = `${'a'.repeat(1500)}\n${'b'.repeat(1500)}\n${'c'.repeat(10)}`
 
 describe('sendInParts', () => {
   it('sends each part in order, with the first and last fields on their parts', async () => {
-    const post = vi.fn(async (body: Record<string, unknown>) => ({
+    const post = vi.fn(async (body: Record<string, unknown>, _isLast: boolean) => ({
       id: String(body.content).at(0),
     }))
     const sent = await sendInParts(post, {
@@ -23,13 +23,14 @@ describe('sendInParts', () => {
         content: `${'b'.repeat(1500)}\n${'c'.repeat(10)}`,
       },
     ])
+    expect(post.mock.calls.map(([, isLast]) => isLast)).toEqual([false, true])
     expect(sent).toEqual([{ id: 'a' }, { id: 'b' }])
   })
 
   it('sends one message with every field when there is no content', async () => {
     const post = vi.fn(async () => ({ id: '1' }))
     await sendInParts(post, { first: { a: 1 }, last: { embeds: [] } })
-    expect(post.mock.calls).toEqual([[{ a: 1, embeds: [], content: undefined }]])
+    expect(post.mock.calls).toEqual([[{ a: 1, embeds: [], content: undefined }, true]])
   })
 
   it('says how many parts went out when a later part fails', async () => {

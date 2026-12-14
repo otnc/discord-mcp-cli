@@ -60,6 +60,11 @@ Reply to a message:
 
 1. Call `discord_send_message` with `channel_id`, `content` and `reply_to` set to the message ID. Content over 2000 characters is split into several messages automatically.
 
+Post a file, such as a long review, a chart or a screenshot:
+
+1. Call `discord_send_message` with `channel_id` and `files`, a list of up to 10 files. Give each a `filename` with its extension, and its contents as `text` (Markdown, CSV, code) or as a base64 data URI in `data` (images and other binary files). A long document reads better as a `.md` file than as content split into several messages.
+2. To show an attached image in an embed, set the embed's `image.url` to `attachment://` and the file name, such as `attachment://chart.png`.
+
 Start a discussion in a thread:
 
 1. Call `discord_create_thread` with `channel_id`, `name` and `message_id`, to start the thread from that message.

@@ -12,7 +12,8 @@ export type MessageParts = {
 
 /**
  * Sends `content` as consecutive messages through `post`, splitting it with
- * `splitMessage`, and resolves to every response in order. If a part after the
+ * `splitMessage`, and resolves to every response in order. `post` learns
+ * which part is the last, which carries the uploads that go with `last`. If a part after the
  * first fails, the error says how many parts were already sent, since those
  * stay in the channel; a failure on the first part rejects with the error as is.
  *
@@ -23,20 +24,21 @@ export type MessageParts = {
  * )
  */
 export const sendInParts = async (
-  post: (body: Record<string, unknown>) => Promise<unknown>,
+  post: (body: Record<string, unknown>, isLast: boolean) => Promise<unknown>,
   { content, every, first, last }: MessageParts,
 ) => {
   const contents = content === undefined || content === '' ? [content] : splitMessage(content)
   const sent: unknown[] = []
   for (const [index, partContent] of contents.entries()) {
+    const isLast = index === contents.length - 1
     const body = {
       ...every,
       ...(index === 0 ? first : {}),
-      ...(index === contents.length - 1 ? last : {}),
+      ...(isLast ? last : {}),
       content: partContent,
     }
     try {
-      sent.push(await post(body))
+      sent.push(await post(body, isLast))
     } catch (error) {
       if (index === 0) throw error
       throw new Error(

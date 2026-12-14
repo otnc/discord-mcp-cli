@@ -1,13 +1,5 @@
-import { z } from 'zod'
 import type { FileAttachment } from '../rest/rest-client'
-
-const DataUriSchema = z
-  .string()
-  .regex(/^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*=*)$/)
-  .transform((uri) => {
-    const [, type, base64] = uri.match(/^data:([^;]+);base64,(.*)$/) ?? []
-    return { type: type ?? '', base64: base64 ?? '' }
-  })
+import { dataUriToBlob } from './data-uri-to-blob'
 
 const extensionOf = (type: string) => {
   switch (type) {
@@ -40,7 +32,6 @@ const extensionOf = (type: string) => {
  * // => { name: 'sticker.png', data: Blob { type: 'image/png', ... } }
  */
 export const dataUriToFile = (uri: string, baseName: string): FileAttachment => {
-  const { type, base64 } = DataUriSchema.parse(uri)
-  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
-  return { name: `${baseName}.${extensionOf(type)}`, data: new Blob([bytes], { type }) }
+  const data = dataUriToBlob(uri)
+  return { name: `${baseName}.${extensionOf(data.type)}`, data }
 }

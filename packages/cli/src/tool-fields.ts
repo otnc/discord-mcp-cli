@@ -1,14 +1,18 @@
 import type { ArgsDef } from 'citty'
 import { z } from 'zod'
 import { readFileAsDataUri } from './read-file-as-data-uri'
+import { readMessageFile } from './read-message-file'
 
 export type ToolField = {
   /** The input property, such as `channel_id`. */
   name: string
   /** The option that sets it, such as `channel-id`. */
   flag: string
-  /** How the option's text becomes the value: lists are comma-separated, json is parsed, a file is read. */
-  kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json' | 'file'
+  /**
+   * How the option's text becomes the value: lists are comma-separated, json
+   * is parsed, a file is read, and files are read from comma-separated paths.
+   */
+  kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json' | 'file' | 'files'
   options: readonly string[]
   required: boolean
   /** Whether `null` is accepted, given as the text `null`. */
@@ -57,6 +61,7 @@ const kindOf = (property: JsonSchemaProperty): ToolField['kind'] => {
     case 'string':
       return property.format === 'data-uri' ? 'file' : 'string'
     case 'array': {
+      if (property.format === 'files') return 'files'
       const itemKind = property.items === undefined ? 'json' : kindOf(property.items)
       return itemKind === 'string' || itemKind === 'enum' || itemKind === 'number' ? 'list' : 'json'
     }
@@ -102,6 +107,8 @@ const kindHint = ({ kind, options }: ToolField) => {
       return ' (JSON)'
     case 'file':
       return ' (file path or data URI)'
+    case 'files':
+      return ' (comma-separated file paths, or JSON)'
     default:
       return ''
   }
@@ -125,13 +132,21 @@ export const toolFieldArgs = (fields: readonly ToolField[]): ArgsDef =>
         field.flag,
         {
           type: 'string',
-          valueHint: field.kind === 'file' ? 'path' : field.kind,
+          valueHint: field.kind === 'file' ? 'path' : field.kind === 'files' ? 'paths' : field.kind,
           required: field.required,
           description,
         },
       ]
     }),
   )
+
+const readJson = (field: ToolField, value: string) => {
+  try {
+    return JSON.parse(value) as unknown
+  } catch (error) {
+    throw new Error(`--${field.flag} is not valid JSON: ${(error as Error).message}`)
+  }
+}
 
 const readValue = (field: ToolField, value: unknown) => {
   if (field.nullable && value === 'null') return null
@@ -144,12 +159,21 @@ const readValue = (field: ToolField, value: unknown) => {
         .split(',')
         .map((item) => item.trim())
         .filter(Boolean)
-    case 'json':
-      try {
-        return JSON.parse(value) as unknown
-      } catch (error) {
-        throw new Error(`--${field.flag} is not valid JSON: ${(error as Error).message}`)
+    case 'files':
+      if (!value.trimStart().startsWith('[')) {
+        try {
+          return value
+            .split(',')
+            .map((path) => path.trim())
+            .filter(Boolean)
+            .map(readMessageFile)
+        } catch (error) {
+          throw new Error(`--${field.flag}: ${(error as Error).message}`, { cause: error })
+        }
       }
+      return readJson(field, value)
+    case 'json':
+      return readJson(field, value)
     case 'file':
       if (value.startsWith('data:')) return value
       try {
