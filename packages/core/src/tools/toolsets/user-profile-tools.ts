@@ -29,7 +29,7 @@ export const userProfileTools = [
       guild_id: snowflake('Guild')
         .optional()
         .describe('Also return their member profile in this guild'),
-      with_mutual_friends: z.boolean().optional(),
+      with_mutual_friends: z.boolean().optional().describe('Also return the friends you share'),
     },
     run: (rest, { user_id, ...query }) =>
       rest.request('GET', `/users/${user_id}/profile`, { query }),
@@ -46,11 +46,17 @@ export const userProfileTools = [
     routes: ['PATCH /users/@me'],
     input: {
       global_name: z.string().min(1).max(32).nullable().optional().describe('Display name'),
-      avatar: imageDataUri.nullable().optional(),
+      avatar: imageDataUri.nullable().optional().describe('Avatar; an animated one needs Nitro'),
       banner: imageDataUri.nullable().optional().describe('Profile banner, which needs Nitro'),
-      bio: z.string().max(190).nullable().optional(),
-      pronouns: z.string().max(40).nullable().optional(),
-      accent_color: z.int().min(0).max(0xffffff).nullable().optional(),
+      bio: z.string().max(190).nullable().optional().describe('About me, up to 190 characters'),
+      pronouns: z.string().max(40).nullable().optional().describe('Up to 40 characters'),
+      accent_color: z
+        .int()
+        .min(0)
+        .max(0xffffff)
+        .nullable()
+        .optional()
+        .describe('Banner color as an RGB integer, such as 16711680 (0xff0000) for red'),
     },
     run: (rest, body) => {
       if (Object.keys(body).length === 0) {
@@ -80,7 +86,10 @@ export const userProfileTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['PUT /users/@me/notes/{user_id}'],
-    input: { user_id: snowflake('User'), note: z.string().max(256).nullable() },
+    input: {
+      user_id: snowflake('User'),
+      note: z.string().max(256).nullable().describe('Up to 256 characters; null clears it'),
+    },
     run: (rest, { user_id, note }) =>
       rest.request('PUT', `/users/@me/notes/${user_id}`, { body: { note } }),
   }),
@@ -95,7 +104,7 @@ export const userProfileTools = [
     access: 'write',
     routes: ['POST /hypesquad/online'],
     input: {
-      house: z.enum(['bravery', 'brilliance', 'balance']),
+      house: z.enum(['bravery', 'brilliance', 'balance']).describe('The house to join'),
     },
     run: (rest, { house }) =>
       rest.request('POST', '/hypesquad/online', {

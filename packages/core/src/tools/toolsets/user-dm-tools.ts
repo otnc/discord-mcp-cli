@@ -33,7 +33,12 @@ export const userDmTools = [
     access: 'write',
     routes: ['POST /users/@me/channels'],
     input: {
-      recipients: z.array(snowflake('User')).min(2).max(9).optional(),
+      recipients: z
+        .array(snowflake('User'))
+        .min(2)
+        .max(9)
+        .optional()
+        .describe('For a user account: 2 to 9 friends to add, not counting yourself'),
       access_tokens: z
         .array(z.string().min(1))
         .min(1)

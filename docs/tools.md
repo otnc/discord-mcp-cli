@@ -287,7 +287,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | --- | --- | --- | --- | --- |
 | `discord_accept_invite` | `discord-cli invite accept` | user | write | Join a guild with an invite |
 | `discord_leave_guild` | `discord-cli guild leave` | bot, user | destructive | Leave a guild |
-| `discord_set_my_nickname` | `discord-cli guild set-nickname` | bot, user | write | Set your nickname and guild profile |
+| `discord_set_my_nickname` | `discord-cli guild set-nickname` | bot, user | write | Edit your guild profile |
 | `discord_edit_guild_notifications` | `discord-cli guild set-notifications` | user | write | Mute a guild or change its notifications |
 
 ## join-requests

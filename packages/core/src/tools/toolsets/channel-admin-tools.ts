@@ -47,14 +47,18 @@ const channelSettings = {
     .nullable()
     .optional()
     .describe('Category to put it in; null for none'),
-  nsfw: z.boolean().optional(),
+  nsfw: z.boolean().optional().describe('Mark the channel age-restricted'),
   rate_limit_per_user: z
     .int()
     .min(0)
     .max(21600)
     .optional()
     .describe('Slowmode: seconds a member waits between messages'),
-  position: z.int().min(0).optional(),
+  position: z
+    .int()
+    .min(0)
+    .optional()
+    .describe('Sorting position among channels of the same kind; lower comes first'),
   permission_overwrites: z
     .array(
       z.strictObject({
@@ -76,7 +80,9 @@ const channelSettings = {
     .nullable()
     .optional()
     .describe('Voice region ID, such as japan; null to choose automatically'),
-  video_quality_mode: keysOf(VIDEO_QUALITY_MODES).optional(),
+  video_quality_mode: keysOf(VIDEO_QUALITY_MODES)
+    .optional()
+    .describe('Camera video quality in voice: auto lets Discord choose, full is 720p'),
   available_tags: z
     .array(
       z.strictObject({
@@ -102,8 +108,13 @@ const channelSettings = {
     .max(21600)
     .optional()
     .describe('Slowmode of new threads, in seconds'),
-  default_sort_order: keysOf(SORT_ORDERS).nullable().optional(),
-  default_forum_layout: keysOf(FORUM_LAYOUTS).optional(),
+  default_sort_order: keysOf(SORT_ORDERS)
+    .nullable()
+    .optional()
+    .describe('How forum and media posts are sorted by default; null lets each member choose'),
+  default_forum_layout: keysOf(FORUM_LAYOUTS)
+    .optional()
+    .describe('How a forum shows its posts by default: as a list or a gallery'),
   default_tag_setting: z
     .enum(['match_some', 'match_all'])
     .optional()
@@ -234,7 +245,7 @@ export const channelAdminTools = [
     input: {
       channel_id: snowflake('Channel'),
       target_id: snowflake('Role or user'),
-      target_type: z.enum(['role', 'member']),
+      target_type: z.enum(['role', 'member']).describe('Whether target_id is a role or a user'),
       allow: permissionBits.optional(),
       deny: permissionBits.optional(),
       reason: auditLogReason,
@@ -279,7 +290,7 @@ export const channelAdminTools = [
     input: {
       channel_id: snowflake('Channel'),
       target_id: snowflake('Role or user'),
-      target_type: z.enum(['role', 'member']),
+      target_type: z.enum(['role', 'member']).describe('Whether target_id is a role or a user'),
       implicit: z.boolean().optional().describe('Apply the implicit rules; true by default'),
     },
     run: (rest, { channel_id, target_id, target_type, implicit }) =>
@@ -342,7 +353,10 @@ export const channelAdminTools = [
             lock_permissions: z.boolean().optional(),
           }),
         )
-        .min(1),
+        .min(1)
+        .describe(
+          'The channels to move, each with its new position among channels of the same kind (lower comes first) or its new category, null for none',
+        ),
       reason: auditLogReason,
     },
     run: (rest, { guild_id, positions, reason }) =>

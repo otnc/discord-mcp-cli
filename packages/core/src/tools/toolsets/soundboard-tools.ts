@@ -6,7 +6,10 @@ const guild = { guild_id: snowflake('Guild') }
 const soundName = z.string().min(2).max(32)
 const soundSettings = {
   volume: z.number().min(0).max(1).nullable().optional().describe('Volume from 0 to 1'),
-  emoji_id: snowflake('Custom emoji').nullable().optional(),
+  emoji_id: snowflake('Custom emoji')
+    .nullable()
+    .optional()
+    .describe('Custom emoji shown with the sound; null removes it'),
   emoji_name: z.string().nullable().optional().describe('Unicode emoji shown with the sound'),
 }
 

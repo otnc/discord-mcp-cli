@@ -62,6 +62,7 @@ const onboardingPrompts = z
     }),
   )
   .optional()
+  .describe('Every prompt the onboarding should have; a prompt left out is deleted')
 
 export const guildAdminTools = [
   defineTool({
@@ -77,10 +78,18 @@ export const guildAdminTools = [
     input: {
       ...guild,
       name: z.string().min(2).max(100).optional(),
-      description: z.string().max(120).nullable().optional(),
-      icon: imageDataUri.nullable().optional(),
-      banner: imageDataUri.nullable().optional(),
-      splash: imageDataUri.nullable().optional(),
+      description: z
+        .string()
+        .max(120)
+        .nullable()
+        .optional()
+        .describe('Description shown in Server Discovery and invites, up to 120 characters'),
+      icon: imageDataUri.nullable().optional().describe('Guild icon'),
+      banner: imageDataUri.nullable().optional().describe('Banner, which needs the BANNER feature'),
+      splash: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Background of the invite page, which needs the INVITE_SPLASH feature'),
       discovery_splash: imageDataUri
         .nullable()
         .optional()
@@ -92,11 +101,22 @@ export const guildAdminTools = [
         .describe(
           'Every feature the guild should have, replacing the current list; only some can be turned on or off, such as COMMUNITY, DISCOVERABLE, INVITES_DISABLED and RAID_ALERTS_DISABLED',
         ),
-      verification_level: z.enum(['none', 'low', 'medium', 'high', 'very_high']).optional(),
+      verification_level: z
+        .enum(['none', 'low', 'medium', 'high', 'very_high'])
+        .optional()
+        .describe(
+          'What members need before they can talk: none; low, a verified email; medium, also an account older than 5 minutes; high, also membership longer than 10 minutes; very_high, a verified phone',
+        ),
       explicit_content_filter: z
         .enum(['disabled', 'members_without_roles', 'all_members'])
-        .optional(),
-      default_message_notifications: z.enum(['all_messages', 'only_mentions']).optional(),
+        .optional()
+        .describe(
+          'Whose messages are scanned for explicit media: nobody, members without roles, or everyone',
+        ),
+      default_message_notifications: z
+        .enum(['all_messages', 'only_mentions'])
+        .optional()
+        .describe('What notifies members who have not changed their notification settings'),
       preferred_locale: z.string().optional().describe('Locale such as en-US or ja'),
       afk_channel_id: nullableChannel('AFK voice channel'),
       afk_timeout: z
@@ -108,7 +128,10 @@ export const guildAdminTools = [
       rules_channel_id: nullableChannel('Rules channel'),
       public_updates_channel_id: nullableChannel('Community updates channel'),
       safety_alerts_channel_id: nullableChannel('Safety alerts channel'),
-      premium_progress_bar_enabled: z.boolean().optional(),
+      premium_progress_bar_enabled: z
+        .boolean()
+        .optional()
+        .describe('Show the boost progress bar under the guild name'),
       reason: auditLogReason,
     },
     run: (
@@ -230,8 +253,8 @@ export const guildAdminTools = [
       access_token: z.string().min(1).describe("The user's OAuth2 access token"),
       nick: z.string().max(32).optional(),
       roles: z.array(snowflake('Role')).optional().describe('Role IDs to give the member'),
-      mute: z.boolean().optional(),
-      deaf: z.boolean().optional(),
+      mute: z.boolean().optional().describe('Server mute the member in voice channels'),
+      deaf: z.boolean().optional().describe('Server deafen the member in voice channels'),
       bypasses_verification: bypassesVerification,
     },
     run: (rest, { guild_id, user_id, bypasses_verification, ...body }) =>
@@ -280,7 +303,7 @@ export const guildAdminTools = [
         .array(snowflake('Channel'))
         .optional()
         .describe('Channels every member sees'),
-      enabled: z.boolean().optional(),
+      enabled: z.boolean().optional().describe('Show onboarding to new members'),
       mode: z
         .enum(['default', 'advanced'])
         .optional()
@@ -324,8 +347,13 @@ export const guildAdminTools = [
     routes: ['PATCH /guilds/{guild_id}/welcome-screen'],
     input: {
       ...guild,
-      enabled: z.boolean().optional(),
-      description: z.string().max(140).nullable().optional(),
+      enabled: z.boolean().optional().describe('Show the welcome screen to new members'),
+      description: z
+        .string()
+        .max(140)
+        .nullable()
+        .optional()
+        .describe('Text at the top of the welcome screen, up to 140 characters'),
       welcome_channels: z
         .array(
           z.strictObject({
@@ -336,7 +364,8 @@ export const guildAdminTools = [
           }),
         )
         .max(5)
-        .optional(),
+        .optional()
+        .describe('Up to 5 channels to suggest, each with a description of up to 42 characters'),
       reason: auditLogReason,
     },
     run: (rest, { guild_id, reason, ...body }) =>
@@ -366,7 +395,7 @@ export const guildAdminTools = [
     routes: ['PATCH /guilds/{guild_id}/widget'],
     input: {
       ...guild,
-      enabled: z.boolean().optional(),
+      enabled: z.boolean().optional().describe('Turn the widget on or off'),
       channel_id: nullableChannel('Invite channel'),
       reason: auditLogReason,
     },
@@ -408,7 +437,10 @@ export const guildAdminTools = [
     input: {
       ...guild,
       days: z.int().min(1).max(30).optional().describe('Days of inactivity; 7 by default'),
-      include_roles: z.array(snowflake('Role')).optional(),
+      include_roles: z
+        .array(snowflake('Role'))
+        .optional()
+        .describe('Also count inactive members who have only these roles'),
     },
     run: (rest, { guild_id, days, include_roles }) =>
       rest.request('GET', `/guilds/${guild_id}/prune`, {
@@ -428,7 +460,10 @@ export const guildAdminTools = [
     input: {
       ...guild,
       days: z.int().min(1).max(30).describe('Days of inactivity'),
-      include_roles: z.array(snowflake('Role')).optional(),
+      include_roles: z
+        .array(snowflake('Role'))
+        .optional()
+        .describe('Also prune inactive members who have only these roles'),
       reason: auditLogReason,
     },
     run: (rest, { guild_id, reason, ...body }) =>
@@ -474,7 +509,7 @@ export const guildAdminTools = [
     input: {
       ...guild,
       name: z.string().min(1).max(100),
-      description: z.string().max(120).nullable().optional(),
+      description: z.string().max(120).nullable().optional().describe('Up to 120 characters'),
     },
     run: (rest, { guild_id, ...body }) =>
       rest.request('POST', `/guilds/${guild_id}/templates`, { body }),
@@ -505,7 +540,12 @@ export const guildAdminTools = [
       ...guild,
       code: templateCode,
       name: z.string().min(1).max(100).optional(),
-      description: z.string().max(120).nullable().optional(),
+      description: z
+        .string()
+        .max(120)
+        .nullable()
+        .optional()
+        .describe('Up to 120 characters; null clears it'),
     },
     run: (rest, { guild_id, code, ...body }) =>
       rest.request('PATCH', `/guilds/${guild_id}/templates/${encodeURIComponent(code)}`, {

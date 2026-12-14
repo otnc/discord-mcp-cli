@@ -34,9 +34,17 @@ const ruleSettings = {
     })
     .optional()
     .describe('What the trigger matches, such as {"keyword_filter":["spam"]}'),
-  enabled: z.boolean().optional(),
-  exempt_roles: z.array(snowflake('Role')).max(20).optional(),
-  exempt_channels: z.array(snowflake('Channel')).max(50).optional(),
+  enabled: z.boolean().optional().describe('Turn the rule on or off'),
+  exempt_roles: z
+    .array(snowflake('Role'))
+    .max(20)
+    .optional()
+    .describe('Up to 20 roles the rule ignores'),
+  exempt_channels: z
+    .array(snowflake('Channel'))
+    .max(50)
+    .optional()
+    .describe('Up to 50 channels the rule ignores'),
   reason: auditLogReason,
 }
 
@@ -103,7 +111,11 @@ export const automodTools = [
     input: {
       guild_id: snowflake('Guild'),
       name: z.string().min(1).max(100),
-      trigger_type: z.enum(['keyword', 'spam', 'keyword_preset', 'mention_spam', 'member_profile']),
+      trigger_type: z
+        .enum(['keyword', 'spam', 'keyword_preset', 'mention_spam', 'member_profile'])
+        .describe(
+          "What the rule looks for: keyword, your words or regex_patterns; spam, messages Discord thinks are spam; keyword_preset, Discord's word lists in presets; mention_spam, more unique mentions than mention_total_limit; member_profile, your words in member profiles, with event_type member_update",
+        ),
       actions,
       ...ruleSettings,
     },

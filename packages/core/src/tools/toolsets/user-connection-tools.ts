@@ -50,7 +50,10 @@ export const userConnectionTools = [
         .optional()
         .describe('Who sees its details: 0 you only, 1 everyone'),
       show_activity: z.boolean().optional().describe('Show its activity in your status'),
-      friend_sync: z.boolean().optional(),
+      friend_sync: z
+        .boolean()
+        .optional()
+        .describe('Sync your friends on the other service to Discord'),
     },
     run: (rest, { type, connection_id, ...body }) => {
       if (Object.keys(body).length === 0) throw new Error('Give at least one field to change.')

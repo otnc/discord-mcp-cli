@@ -23,7 +23,10 @@ export const stageTools = [
       event_id: snowflake('Scheduled event')
         .optional()
         .describe('Scheduled event ID (snowflake) the stage belongs to'),
-      send_start_notification: z.boolean().optional(),
+      send_start_notification: z
+        .boolean()
+        .optional()
+        .describe('Notify the members of the guild that the stage started; needs Mention Everyone'),
       reason: auditLogReason,
     },
     run: (rest, { event_id, reason, ...body }) =>

@@ -69,7 +69,9 @@ const subcommandOptions = z
 const commandOptions = z
   .array(z.looseObject({ ...optionFields, options: subcommandOptions.optional() }))
   .max(25)
-  .describe('Options, or subcommands and groups of them, as the Discord API defines them')
+  .describe(
+    'Up to 25 options, or subcommands and groups of them; a group holds subcommands and a subcommand holds options',
+  )
 
 const commandFields = {
   description: z
@@ -93,8 +95,14 @@ const commandFields = {
     .optional()
     .describe('Installs it is offered for: 0 guild installs, 1 user installs'),
   nsfw: z.boolean().optional().describe('Age-restrict the command'),
-  name_localizations: localizations.nullable().optional(),
-  description_localizations: localizations.nullable().optional(),
+  name_localizations: localizations
+    .nullable()
+    .optional()
+    .describe('Name by locale, such as {"ja":"..."}; null clears them'),
+  description_localizations: localizations
+    .nullable()
+    .optional()
+    .describe('Description by locale, such as {"ja":"..."}; null clears them'),
   handler: z
     .enum(['app', 'discord_launch_activity'])
     .optional()
@@ -147,13 +155,36 @@ export const applicationTools = [
     routes: ['PATCH /applications/@me', 'PATCH /applications/{application_id}'],
     input: {
       application_id: snowflake('Application').optional(),
-      description: z.string().max(400).optional(),
-      icon: imageDataUri.nullable().optional(),
-      cover_image: imageDataUri.nullable().optional(),
-      tags: z.array(z.string().max(20)).max(5).optional(),
-      interactions_endpoint_url: z.url().nullable().optional(),
-      role_connections_verification_url: z.url().nullable().optional(),
-      custom_install_url: z.url().nullable().optional(),
+      description: z
+        .string()
+        .max(400)
+        .optional()
+        .describe('Description on the app profile, up to 400 characters'),
+      icon: imageDataUri.nullable().optional().describe('Application icon'),
+      cover_image: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Default cover image of rich presence invites'),
+      tags: z
+        .array(z.string().max(20))
+        .max(5)
+        .optional()
+        .describe('Up to 5 tags of up to 20 characters that describe the application'),
+      interactions_endpoint_url: z
+        .url()
+        .nullable()
+        .optional()
+        .describe('URL that receives interactions over HTTP instead of the Gateway'),
+      role_connections_verification_url: z
+        .url()
+        .nullable()
+        .optional()
+        .describe('URL where users connect their account for linked roles'),
+      custom_install_url: z
+        .url()
+        .nullable()
+        .optional()
+        .describe("Link the Add App button opens instead of Discord's own install link"),
       install_params: z
         .strictObject({ scopes: z.array(z.string()), permissions: z.string().regex(/^\d+$/) })
         .nullable()
@@ -167,8 +198,15 @@ export const applicationTools = [
         .optional()
         .describe('Install settings per integration type, keyed "0" for guild and "1" for user'),
       flags: z.int().min(0).optional().describe('Application flags that may be changed'),
-      event_webhooks_url: z.url().nullable().optional(),
-      event_webhooks_status: z.enum(['disabled', 'enabled']).optional(),
+      event_webhooks_url: z
+        .url()
+        .nullable()
+        .optional()
+        .describe('URL that receives webhook events, such as an authorization'),
+      event_webhooks_status: z
+        .enum(['disabled', 'enabled'])
+        .optional()
+        .describe('Turn webhook events on or off'),
       event_webhooks_types: z.array(z.string()).optional().describe('Event types to receive'),
       team_id: snowflake('Team')
         .nullable()
@@ -217,9 +255,9 @@ export const applicationTools = [
     access: 'write',
     routes: ['PATCH /users/@me'],
     input: {
-      username: z.string().min(2).max(32).optional(),
-      avatar: imageDataUri.nullable().optional(),
-      banner: imageDataUri.nullable().optional(),
+      username: z.string().min(2).max(32).optional().describe('2 to 32 characters'),
+      avatar: imageDataUri.nullable().optional().describe('Avatar of the bot'),
+      banner: imageDataUri.nullable().optional().describe('Profile banner of the bot'),
     },
     run: (rest, body) => {
       if (Object.keys(body).length === 0) {
@@ -406,12 +444,18 @@ export const applicationTools = [
             contexts: z.array(z.int().min(0).max(2)).optional(),
             integration_types: z.array(z.int().min(0).max(1)).optional(),
             nsfw: z.boolean().optional(),
-            name_localizations: localizations.nullable().optional(),
-            description_localizations: localizations.nullable().optional(),
+            name_localizations: localizations
+              .nullable()
+              .optional()
+              .describe('Name by locale, such as {"ja":"..."}; null clears them'),
+            description_localizations: localizations
+              .nullable()
+              .optional()
+              .describe('Description by locale, such as {"ja":"..."}; null clears them'),
           }),
         )
         .max(200)
-        .describe('Every command, as the Discord API defines them; commands left out are deleted'),
+        .describe('Every command the application should have; commands left out are deleted'),
     },
     run: (rest, { application_id, guild_id, commands }) =>
       rest.request('PUT', commandsPath(application_id, guild_id), { body: commands }),
@@ -466,7 +510,10 @@ export const applicationTools = [
             permission: z.boolean(),
           }),
         )
-        .max(100),
+        .max(100)
+        .describe(
+          'Up to 100 overrides, replacing the current ones: id, type (1 role, 2 user, 3 channel) and permission, true to allow or false to deny',
+        ),
     },
     run: (rest, { application_id, guild_id, command_id, permissions }) =>
       rest.request(
@@ -571,7 +618,10 @@ export const applicationTools = [
             description: z.string().min(1).max(200),
           }),
         )
-        .max(5),
+        .max(5)
+        .describe(
+          'Up to 5 fields. type compares the value of a user with the one a guild sets: 1 integer <=, 2 integer >=, 3 integer ==, 4 integer !=, 5 date <= days ago, 6 date >= days ago, 7 boolean ==, 8 boolean !=',
+        ),
     },
     run: (rest, { application_id, metadata }) =>
       rest.request('PUT', `/applications/${application_id}/role-connections/metadata`, {

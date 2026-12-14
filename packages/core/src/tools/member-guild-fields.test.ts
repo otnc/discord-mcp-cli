@@ -77,6 +77,19 @@ describe('member, role and guild fields', () => {
     expect(body).toEqual({ avatar: PNG, banner: null, bio: 'Here to help' })
   })
 
+  it('sets and clears your own guild pronouns', async () => {
+    const set = await sentRequest('discord_set_my_nickname', {
+      guild_id: GUILD,
+      pronouns: 'she/her',
+    })
+    expect(set.body).toEqual({ pronouns: 'she/her' })
+    const cleared = await sentRequest('discord_set_my_nickname', {
+      guild_id: GUILD,
+      pronouns: null,
+    })
+    expect(cleared.body).toEqual({ pronouns: null })
+  })
+
   it('gives a role gradient colors, an icon and an emoji', async () => {
     const { body } = await sentRequest('discord_edit_role', {
       guild_id: GUILD,

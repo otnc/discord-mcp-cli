@@ -103,12 +103,16 @@ export const eventTools = [
     input: {
       guild_id: snowflake('Guild'),
       name: z.string().min(1).max(100),
-      kind: z.enum(['stage', 'voice', 'external']),
+      kind: z
+        .enum(['stage', 'voice', 'external'])
+        .describe(
+          'Where it happens: in a stage channel, a voice channel, or somewhere else, which needs location and end_time',
+        ),
       start_time: z.iso.datetime({ offset: true }).describe('ISO 8601 start time'),
       end_time: z.iso.datetime({ offset: true }).optional().describe('ISO 8601 end time'),
       channel_id: snowflake('Channel').optional().describe('Stage or voice channel'),
       location: z.string().min(1).max(100).optional().describe('Where an external event happens'),
-      description: z.string().max(1000).optional(),
+      description: z.string().max(1000).optional().describe('Up to 1000 characters'),
       image: imageDataUri.optional().describe('Cover image'),
       recurrence_rule: recurrenceRule.optional(),
       reason: auditLogReason,
@@ -178,10 +182,20 @@ export const eventTools = [
     input: {
       ...event,
       name: z.string().min(1).max(100).optional(),
-      description: z.string().max(1000).nullable().optional(),
+      description: z
+        .string()
+        .max(1000)
+        .nullable()
+        .optional()
+        .describe('Up to 1000 characters; null clears it'),
       start_time: z.iso.datetime({ offset: true }).optional().describe('ISO 8601 start time'),
       end_time: z.iso.datetime({ offset: true }).optional().describe('ISO 8601 end time'),
-      kind: z.enum(['stage', 'voice', 'external']).optional(),
+      kind: z
+        .enum(['stage', 'voice', 'external'])
+        .optional()
+        .describe(
+          'Where it happens: in a stage channel, a voice channel, or somewhere else, which needs location and end_time',
+        ),
       channel_id: snowflake('Channel')
         .nullable()
         .optional()
@@ -271,7 +285,13 @@ export const eventTools = [
     profileTypes: BOT_OR_USER,
     access: 'read',
     routes: ['GET /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts'],
-    input: { ...event, exception_ids: z.array(snowflake('Event exception')).optional() },
+    input: {
+      ...event,
+      exception_ids: z
+        .array(snowflake('Event exception'))
+        .optional()
+        .describe('Also count the users interested in these occurrences of a recurring event'),
+    },
     run: (rest, { guild_id, event_id, exception_ids }) =>
       rest.request('GET', `/guilds/${guild_id}/scheduled-events/${event_id}/users/counts`, {
         query: { guild_scheduled_event_exception_ids: exception_ids },

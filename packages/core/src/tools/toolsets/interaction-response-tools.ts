@@ -55,6 +55,9 @@ const callbackData = z
     title: z.string().min(1).max(45).optional().describe('The title of the modal'),
   })
   .optional()
+  .describe(
+    'Payload of the callback: message fields for 4, 5 and 7, choices for 8, and custom_id, title and components for 9',
+  )
 
 export const interactionResponseTools = [
   defineTool({
@@ -70,7 +73,13 @@ export const interactionResponseTools = [
     input: {
       interaction_id: snowflake('Interaction'),
       interaction_token: interactionToken,
-      type: z.int().min(1).max(12),
+      type: z
+        .int()
+        .min(1)
+        .max(12)
+        .describe(
+          "Callback type: 1 pong, 4 message, 5 deferred message, 6 deferred component update, 7 update the component's message, 8 autocomplete choices, 9 modal, 10 premium required (deprecated), 11 iframe modal, 12 launch the application's Activity",
+        ),
       data: callbackData,
       with_response: z
         .boolean()

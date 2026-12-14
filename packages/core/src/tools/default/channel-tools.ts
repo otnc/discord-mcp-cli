@@ -118,7 +118,7 @@ export const channelTools = [
         .datetime({ offset: true })
         .optional()
         .describe('Threads archived before this ISO 8601 time'),
-      limit: z.int().min(1).max(100).optional(),
+      limit: z.int().min(1).max(100).optional().describe('Most threads to return, 1 to 100'),
     },
     run: (rest, { channel_id, private: isPrivate, ...query }) =>
       rest.request(
@@ -155,7 +155,12 @@ export const channelTools = [
         .datetime({ offset: true })
         .optional()
         .describe('Pins made before this ISO 8601 time: the pinned_at of the last pin seen'),
-      limit: z.int().min(1).max(50).optional(),
+      limit: z
+        .int()
+        .min(1)
+        .max(50)
+        .optional()
+        .describe('Most pins to return, 1 to 50 (default 50)'),
     },
     run: (rest, { channel_id, ...query }) =>
       rest.request('GET', `/channels/${channel_id}/messages/pins`, { query }),

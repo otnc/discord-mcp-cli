@@ -13,7 +13,7 @@ export const userRelationshipTools = [
     command: ['friend', 'list'],
     title: 'List friends and requests',
     description:
-      'List your friends, blocked users and pending friend requests. type is 1 for a friend, 2 blocked, 3 an incoming request and 4 an outgoing one.',
+      'List your friends, blocked users and pending friend requests. type is 1 for a friend, 2 blocked, 3 an incoming request, 4 an outgoing one and 5 implicit, a user Discord counts as an affinity of yours without any request.',
     profileTypes: USER_ONLY,
     access: 'read',
     routes: ['GET /users/@me/relationships'],
@@ -30,7 +30,13 @@ export const userRelationshipTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['POST /users/@me/relationships'],
-    input: { username: z.string().min(2).max(32) },
+    input: {
+      username: z
+        .string()
+        .min(2)
+        .max(32)
+        .describe('Their unique username, such as wumpus, not their display name'),
+    },
     run: (rest, { username }) =>
       rest.request('POST', '/users/@me/relationships', { body: { username } }),
   }),
@@ -68,7 +74,15 @@ export const userRelationshipTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['PATCH /users/@me/relationships/{user_id}'],
-    input: { user_id: snowflake('User'), nickname: z.string().min(1).max(32).nullable() },
+    input: {
+      user_id: snowflake('User'),
+      nickname: z
+        .string()
+        .min(1)
+        .max(32)
+        .nullable()
+        .describe('Up to 32 characters; null clears it'),
+    },
     run: (rest, { user_id, nickname }) =>
       rest.request('PATCH', relationshipPath(user_id), { body: { nickname } }),
   }),

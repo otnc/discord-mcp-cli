@@ -79,7 +79,10 @@ export const inviteTools = [
         .optional()
         .describe('Kick members who joined with it when they go offline'),
       unique: z.boolean().optional().describe('Always make a new invite instead of reusing one'),
-      target_type: z.enum(['stream', 'embedded_application']).optional(),
+      target_type: z
+        .enum(['stream', 'embedded_application'])
+        .optional()
+        .describe("What the invite opens: a member's stream, or an activity"),
       target_user_id: snowflake('User').optional().describe('Whose stream a stream invite shows'),
       target_application_id: snowflake('Application')
         .optional()
@@ -144,7 +147,13 @@ export const inviteTools = [
     profileTypes: BOT_OR_USER,
     access: 'read',
     routes: ['GET /invites/{code}/target-users', 'GET /invites/{code}/target-users/job-status'],
-    input: { code: inviteCode, job_status: z.boolean().optional() },
+    input: {
+      code: inviteCode,
+      job_status: z
+        .boolean()
+        .optional()
+        .describe('Get the status of the update job instead of the users'),
+    },
     run: (rest, { code, job_status }) =>
       rest.request('GET', `/invites/${code}/target-users${job_status ? '/job-status' : ''}`),
   }),
@@ -179,7 +188,13 @@ export const inviteTools = [
       'PUT /invites/{code}/target-users/{user_id}',
       'POST /invites/{code}/target-users/bulk-add',
     ],
-    input: { code: inviteCode, user_ids: z.array(snowflake('User')).min(1) },
+    input: {
+      code: inviteCode,
+      user_ids: z
+        .array(snowflake('User'))
+        .min(1)
+        .describe('Users who may use the invite from now on'),
+    },
     run: (rest, { code, user_ids }) => {
       const path = `/invites/${code}/target-users`
       const [only] = user_ids
@@ -200,7 +215,13 @@ export const inviteTools = [
       'DELETE /invites/{code}/target-users/{user_id}',
       'POST /invites/{code}/target-users/bulk-delete',
     ],
-    input: { code: inviteCode, user_ids: z.array(snowflake('User')).min(1) },
+    input: {
+      code: inviteCode,
+      user_ids: z
+        .array(snowflake('User'))
+        .min(1)
+        .describe('Users who may no longer use the invite'),
+    },
     run: (rest, { code, user_ids }) => {
       const path = `/invites/${code}/target-users`
       const [only] = user_ids

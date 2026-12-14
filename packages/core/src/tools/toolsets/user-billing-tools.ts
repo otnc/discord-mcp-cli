@@ -12,7 +12,12 @@ export const userBillingTools = [
     profileTypes: USER_ONLY,
     access: 'read',
     routes: ['GET /users/@me/billing/subscriptions'],
-    input: { include_inactive: z.boolean().optional() },
+    input: {
+      include_inactive: z
+        .boolean()
+        .optional()
+        .describe('Also list subscriptions that ended or were canceled'),
+    },
     run: (rest, query) => rest.request('GET', '/users/@me/billing/subscriptions', { query }),
   }),
   defineTool({
@@ -51,7 +56,7 @@ export const userBillingTools = [
     access: 'read',
     routes: ['GET /users/@me/billing/payments'],
     input: {
-      limit: z.int().min(1).max(100).default(20),
+      limit: z.int().min(1).max(100).default(20).describe('Most payments to return, 1 to 100'),
       before: snowflake('Payment').optional().describe('List payments older than this one'),
     },
     run: (rest, query) => rest.request('GET', '/users/@me/billing/payments', { query }),
@@ -79,7 +84,13 @@ export const userBillingTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['PUT /guilds/{guild_id}/premium/subscriptions'],
-    input: { guild_id: snowflake('Guild'), slot_ids: z.array(snowflake('Boost slot')).min(1) },
+    input: {
+      guild_id: snowflake('Guild'),
+      slot_ids: z
+        .array(snowflake('Boost slot'))
+        .min(1)
+        .describe('Boost slots to apply, as discord_list_boost_slots lists them'),
+    },
     confirmation: ({ guild_id, slot_ids }) =>
       `Apply ${slot_ids.length} boost${slot_ids.length === 1 ? '' : 's'} to guild ${guild_id}?`,
     run: (rest, { guild_id, slot_ids }) =>

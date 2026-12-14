@@ -35,7 +35,7 @@ const roleSettings = {
     .optional()
     .describe('A Unicode emoji shown as the role icon, such as 🛡️'),
   hoist: z.boolean().optional().describe('Show members with this role separately'),
-  mentionable: z.boolean().optional(),
+  mentionable: z.boolean().optional().describe('Let everyone mention the role'),
 }
 
 const memberRole = {
@@ -163,7 +163,8 @@ export const roleTools = [
       guild_id: snowflake('Guild'),
       positions: z
         .array(z.strictObject({ id: snowflake('Role'), position: z.int().min(0).nullable() }))
-        .min(1),
+        .min(1)
+        .describe('The roles to move, each with its new position; a higher position ranks higher'),
       reason: auditLogReason,
     },
     run: (rest, { guild_id, positions, reason }) =>
@@ -185,7 +186,7 @@ export const roleTools = [
     input: {
       guild_id: snowflake('Guild'),
       target_id: snowflake('Role or user'),
-      target_type: z.enum(['role', 'member']),
+      target_type: z.enum(['role', 'member']).describe('Whether target_id is a role or a user'),
     },
     run: (rest, { guild_id, target_id, target_type }) =>
       rest.request('GET', `/guilds/${guild_id}/permissions/${target_type}/${target_id}`),

@@ -37,7 +37,10 @@ export const searchFilters = {
     .min(1)
     .optional()
     .describe('Only messages that have all of these'),
-  pinned: z.boolean().optional(),
+  pinned: z
+    .boolean()
+    .optional()
+    .describe('true for only pinned messages, false for only unpinned ones'),
   author_type: z
     .array(z.enum(['user', 'bot', 'webhook', '-user', '-bot', '-webhook']))
     .min(1)

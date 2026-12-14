@@ -41,18 +41,36 @@ export const guildMembershipTools = [
     name: 'discord_set_my_nickname',
     toolset: 'guild-membership',
     command: ['guild', 'set-nickname'],
-    title: 'Set your nickname and guild profile',
+    title: 'Edit your guild profile',
     description:
-      'Set your own nickname in a guild, and for a bot its guild avatar, banner and bio. Fields left out stay as they are; null clears one.',
+      'Change your own nickname, pronouns, avatar, banner or bio in one guild. The avatar, banner and bio need Nitro on a user account. Fields left out stay as they are; null clears one.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['PATCH /guilds/{guild_id}/members/@me'],
     input: {
       guild_id: snowflake('Guild'),
-      nick: z.string().min(1).max(32).nullable().optional(),
-      avatar: imageDataUri.nullable().optional().describe('Avatar in this guild (bots only)'),
-      banner: imageDataUri.nullable().optional().describe('Banner in this guild (bots only)'),
-      bio: z.string().max(300).nullable().optional().describe('About me in this guild (bots only)'),
+      nick: z
+        .string()
+        .min(1)
+        .max(32)
+        .nullable()
+        .optional()
+        .describe('Nickname in this guild; needs Change Nickname'),
+      pronouns: z.string().max(40).nullable().optional().describe('Pronouns in this guild'),
+      avatar: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Avatar in this guild; a user account needs Nitro'),
+      banner: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Banner in this guild; a user account needs Nitro'),
+      bio: z
+        .string()
+        .max(300)
+        .nullable()
+        .optional()
+        .describe('About me in this guild; a user account needs Nitro'),
     },
     run: (rest, { guild_id, ...body }) =>
       rest.request('PATCH', `/guilds/${guild_id}/members/@me`, { body }),
@@ -69,7 +87,7 @@ export const guildMembershipTools = [
     routes: ['PATCH /users/@me/guilds/{guild_id}/settings'],
     input: {
       guild_id: snowflake('Guild'),
-      muted: z.boolean().optional(),
+      muted: z.boolean().optional().describe('true mutes the guild for you, false unmutes it'),
       mute_minutes: z
         .int()
         .positive()

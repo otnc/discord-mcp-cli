@@ -16,11 +16,18 @@ const metadataMap = (owner: string) =>
     .describe(`Up to 25 string values the game keeps on the ${owner}`)
 const lobbyMetadata = metadataMap('lobby')
 const memberMetadata = metadataMap('member')
-const flags = z
+const lobbyFlags = z
   .literal(1)
   .nullable()
   .optional()
-  .describe('Flags as the Discord API defines them: 1 or null')
+  .describe(
+    'Lobby flags: 1 makes members authorize the application before they can send messages in the linked channel; null clears it',
+  )
+const memberFlags = z
+  .literal(1)
+  .nullable()
+  .optional()
+  .describe('Member flags: 1 lets the member link a text channel to the lobby; null clears it')
 const lobbySettings = {
   name: z.string().nullable().optional(),
   metadata: lobbyMetadata,
@@ -31,14 +38,24 @@ const lobbySettings = {
     .nullable()
     .optional()
     .describe('Seconds without members before the lobby is deleted'),
-  flags,
-  override_event_webhooks_url: z.url().nullable().optional(),
+  flags: lobbyFlags,
+  override_event_webhooks_url: z
+    .url()
+    .nullable()
+    .optional()
+    .describe("URL that receives this lobby's webhook events instead of the application's"),
 }
 const member = z.strictObject({
   id: snowflake('User'),
   metadata: memberMetadata,
-  flags,
-  additional_name: z.string().min(1).max(80).nullable().optional(),
+  flags: memberFlags,
+  additional_name: z
+    .string()
+    .min(1)
+    .max(80)
+    .nullable()
+    .optional()
+    .describe('Extra name shown with the member in the lobby, up to 80 characters'),
 })
 const EXTERNAL_AUTH_TYPES = [
   'OIDC',
@@ -55,7 +72,12 @@ const externalAuth = {
     .enum(EXTERNAL_AUTH_TYPES)
     .optional()
     .describe('Kind of external identity token; leave out to name the player by external_user_id'),
-  external_auth_token: z.string().min(1).max(10240).optional(),
+  external_auth_token: z
+    .string()
+    .min(1)
+    .max(10240)
+    .optional()
+    .describe('The external identity token, needed with external_auth_type'),
   client_id: snowflake('Application').optional().describe('Needed with external_auth_type'),
   client_secret: z
     .string()
@@ -92,7 +114,10 @@ export const socialSdkTools = [
     profileTypes: BOT_ONLY,
     access: 'write',
     routes: ['POST /lobbies'],
-    input: { ...lobbySettings, members: z.array(member).max(25).optional() },
+    input: {
+      ...lobbySettings,
+      members: z.array(member).max(25).optional().describe('Up to 25 members to start with'),
+    },
     run: (rest, body) => rest.request('POST', '/lobbies', { body }),
   }),
   defineTool({
@@ -106,12 +131,16 @@ export const socialSdkTools = [
     access: 'write',
     routes: ['PUT /lobbies'],
     input: {
-      secret: z.string().min(1).max(250),
+      secret: z
+        .string()
+        .min(1)
+        .max(250)
+        .describe('Any string up to 250 characters the game shares between the players'),
       name: z.string().nullable().optional(),
       lobby_metadata: lobbyMetadata,
       member_metadata: memberMetadata,
       idle_timeout_seconds: lobbySettings.idle_timeout_seconds,
-      flags,
+      flags: lobbyFlags,
     },
     run: (rest, body) => rest.request('PUT', '/lobbies', { body }),
   }),
@@ -137,7 +166,15 @@ export const socialSdkTools = [
     profileTypes: BOT_ONLY,
     access: 'write',
     routes: ['PATCH /lobbies/{lobby_id}'],
-    input: { ...lobby, ...lobbySettings, members: z.array(member).max(25).optional() },
+    input: {
+      ...lobby,
+      ...lobbySettings,
+      members: z
+        .array(member)
+        .max(25)
+        .optional()
+        .describe('Up to 25 members, replacing every current member'),
+    },
     run: (rest, { lobby_id, ...body }) => rest.request('PATCH', `/lobbies/${lobby_id}`, { body }),
   }),
   defineTool({
@@ -196,8 +233,8 @@ export const socialSdkTools = [
       ...lobby,
       user_id: snowflake('User'),
       metadata: memberMetadata,
-      flags,
-      additional_name: z.string().min(1).max(80).nullable().optional(),
+      flags: memberFlags,
+      additional_name: member.shape.additional_name,
     },
     run: (rest, { lobby_id, user_id, ...body }) =>
       rest.request('PUT', `/lobbies/${lobby_id}/members/${user_id}`, { body }),
@@ -230,7 +267,8 @@ export const socialSdkTools = [
       members: z
         .array(member.extend({ remove_member: z.boolean().nullable().optional() }))
         .min(1)
-        .max(25),
+        .max(25)
+        .describe('1 to 25 members to add, change, or remove with remove_member: true'),
     },
     run: (rest, { lobby_id, members }) =>
       rest.request('POST', `/lobbies/${lobby_id}/members/bulk`, { body: members }),
@@ -354,7 +392,10 @@ export const socialSdkTools = [
         .max(1024)
         .optional()
         .describe("Your game's ID for the player"),
-      preferred_global_name: z.string().optional(),
+      preferred_global_name: z
+        .string()
+        .optional()
+        .describe('Display name for a new provisional account'),
       provisional_user_id: snowflake('Provisional user').optional(),
       ...externalAuth,
     },

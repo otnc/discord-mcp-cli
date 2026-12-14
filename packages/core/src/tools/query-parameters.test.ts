@@ -63,6 +63,10 @@ describe('query parameters', () => {
     expect(await sentQuery(name, input)).toMatchObject(expected)
   })
 
+  it('lists every gift code when no SKU is given', async () => {
+    expect(await sentQuery('discord_list_gift_codes', {})).toEqual({})
+  })
+
   it('searches messages by author type, replies, mentions, links and attachments', async () => {
     expect(
       await sentQuery('discord_search_messages', {

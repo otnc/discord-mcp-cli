@@ -34,7 +34,7 @@ export const joinRequestTools = [
         .enum(['SUBMITTED', 'APPROVED', 'REJECTED'])
         .optional()
         .describe('Requests in this state; SUBMITTED (waiting) by default'),
-      limit: z.int().min(1).max(100).optional(),
+      limit: z.int().min(1).max(100).optional().describe('Most requests to return, 1 to 100'),
       before: snowflake('Join request').optional().describe('List requests older than this one'),
       after: snowflake('Join request').optional().describe('List requests newer than this one'),
     },

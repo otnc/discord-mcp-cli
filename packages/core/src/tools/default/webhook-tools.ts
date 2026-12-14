@@ -213,7 +213,10 @@ export const webhookTools = [
     routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}'],
     input: {
       name: z.string().min(1).max(80).optional(),
-      avatar: imageDataUri.nullable().optional(),
+      avatar: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Default avatar of the webhook; null removes it'),
     },
     run: async (rest, body) => {
       const {
@@ -247,9 +250,17 @@ export const webhookTools = [
     access: 'write',
     routes: ['POST /webhooks/{webhook_id}/{webhook_token}/slack'],
     input: {
-      text: z.string().max(2000).optional(),
-      username: z.string().min(1).max(80).optional(),
-      icon_url: z.url().optional(),
+      text: z.string().max(2000).optional().describe('Message text, up to 2000 characters'),
+      username: z
+        .string()
+        .min(1)
+        .max(80)
+        .optional()
+        .describe("Name shown for this message instead of the webhook's"),
+      icon_url: z
+        .url()
+        .optional()
+        .describe("URL of an avatar shown for this message instead of the webhook's"),
       attachments: slackAttachments,
       thread_id: threadId,
     },

@@ -95,7 +95,10 @@ export const webhookAdminTools = [
     input: {
       webhook_id: snowflake('Webhook'),
       name: z.string().min(1).max(80).optional(),
-      avatar: imageDataUri.nullable().optional(),
+      avatar: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Default avatar of the webhook; null removes it'),
       channel_id: snowflake('Channel').optional().describe('Move the webhook to this channel'),
       reason: auditLogReason,
     },

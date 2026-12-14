@@ -107,8 +107,12 @@ export const threadTools = [
       archived: z.boolean().optional().describe('Only archived threads, or only active ones'),
       sort_by: z
         .enum(['relevance', 'creation_time', 'last_message_time', 'archive_time'])
-        .optional(),
-      sort_order: z.enum(['asc', 'desc']).optional(),
+        .optional()
+        .describe('What to sort the threads by'),
+      sort_order: z
+        .enum(['asc', 'desc'])
+        .optional()
+        .describe('asc for oldest or least relevant first, desc for newest or most relevant first'),
       limit: pageSize(25),
       offset: z.int().min(0).max(9975).optional().describe('Results to skip, for paging'),
       before: snowflake('Thread').optional().describe('Only threads created before this thread ID'),

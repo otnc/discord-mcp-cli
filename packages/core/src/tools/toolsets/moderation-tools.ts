@@ -26,7 +26,11 @@ export const moderationTools = [
     input: {
       guild_id: snowflake('Guild'),
       user_id: snowflake('User'),
-      minutes: z.int().min(0).max(MAX_TIMEOUT_MINUTES),
+      minutes: z
+        .int()
+        .min(0)
+        .max(MAX_TIMEOUT_MINUTES)
+        .describe('Minutes from now until the timeout ends, up to 40320 (28 days); 0 lifts it'),
       reason: auditLogReason,
     },
     run: (rest, { guild_id, user_id, minutes, reason }) =>
@@ -148,7 +152,11 @@ export const moderationTools = [
     routes: ['POST /channels/{channel_id}/messages/bulk-delete'],
     input: {
       channel_id: snowflake('Channel'),
-      message_ids: z.array(snowflake('Message')).min(2).max(100),
+      message_ids: z
+        .array(snowflake('Message'))
+        .min(2)
+        .max(100)
+        .describe('2 to 100 messages of the channel, none older than 14 days'),
       reason: auditLogReason,
     },
     run: (rest, { channel_id, message_ids, reason }) =>
@@ -182,7 +190,7 @@ export const moderationTools = [
     routes: ['POST /guilds/{guild_id}/bulk-ban'],
     input: {
       guild_id: snowflake('Guild'),
-      user_ids: z.array(snowflake('User')).min(1).max(200),
+      user_ids: z.array(snowflake('User')).min(1).max(200).describe('1 to 200 users to ban'),
       delete_message_seconds: z
         .int()
         .min(0)

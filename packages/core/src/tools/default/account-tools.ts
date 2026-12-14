@@ -41,7 +41,12 @@ export const accountTools = [
     input: {
       after: snowflake('Guild').optional().describe('Return guilds after this guild ID'),
       before: snowflake('Guild').optional().describe('Return guilds before this guild ID'),
-      limit: z.int().min(1).max(200).optional(),
+      limit: z
+        .int()
+        .min(1)
+        .max(200)
+        .optional()
+        .describe('Most guilds to return, 1 to 200 (default 200)'),
     },
     run: (rest, query) =>
       rest.request('GET', '/users/@me/guilds', { query: { ...query, with_counts: true } }),

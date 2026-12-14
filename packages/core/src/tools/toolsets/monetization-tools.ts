@@ -25,12 +25,15 @@ export const monetizationTools = [
       entitlement_id: snowflake('Entitlement').optional(),
       user_id: snowflake('User').optional(),
       guild_id: snowflake('Guild').optional(),
-      sku_ids: z.array(snowflake('SKU')).optional(),
+      sku_ids: z.array(snowflake('SKU')).optional().describe('Only entitlements to these SKUs'),
       before: snowflake('Entitlement').optional(),
       after: snowflake('Entitlement').optional(),
       limit: z.int().min(1).max(100).optional().describe('At most 100'),
-      exclude_ended: z.boolean().optional(),
-      exclude_deleted: z.boolean().optional(),
+      exclude_ended: z.boolean().optional().describe('Leave out entitlements that have ended'),
+      exclude_deleted: z
+        .boolean()
+        .optional()
+        .describe('Leave out deleted entitlements; true by default'),
       only_active: z.boolean().optional().describe('Only entitlements that are active now'),
     },
     run: (rest, { application_id, entitlement_id, sku_ids, ...query }) =>
@@ -54,7 +57,7 @@ export const monetizationTools = [
       ...application,
       sku_id: snowflake('SKU'),
       owner_id: snowflake('User or guild'),
-      owner_type: z.enum(['guild', 'user']),
+      owner_type: z.enum(['guild', 'user']).describe('Whether owner_id is a guild or a user'),
     },
     run: (rest, { application_id, owner_type, ...body }) =>
       rest.request('POST', `/applications/${application_id}/entitlements`, {

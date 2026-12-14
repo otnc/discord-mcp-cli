@@ -26,13 +26,20 @@ export const userGiftTools = [
     toolset: 'user-gifts',
     command: ['gift', 'list'],
     title: 'List your gift codes',
-    description: 'List the gift codes you created for a SKU, with whether they were redeemed.',
+    description:
+      'List the gift codes you created, with whether they were redeemed. sku_ids and subscription_plan_id narrow the list.',
     profileTypes: USER_ONLY,
     access: 'read',
     routes: ['GET /users/@me/entitlements/gift-codes'],
     input: {
-      sku_ids: z.array(snowflake('SKU')).min(1),
-      subscription_plan_id: snowflake('Subscription plan').optional(),
+      sku_ids: z
+        .array(snowflake('SKU'))
+        .min(1)
+        .optional()
+        .describe('Only gift codes for these SKUs'),
+      subscription_plan_id: snowflake('Subscription plan')
+        .optional()
+        .describe('Only gift codes for this subscription plan'),
     },
     run: (rest, query) => rest.request('GET', '/users/@me/entitlements/gift-codes', { query }),
   }),

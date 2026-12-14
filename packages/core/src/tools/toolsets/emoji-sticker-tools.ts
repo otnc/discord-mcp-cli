@@ -103,7 +103,7 @@ export const emojiStickerTools = [
     input: {
       guild_id: snowflake('Guild'),
       name: z.string().min(2).max(30),
-      description: z.string().min(2).max(100).optional(),
+      description: z.string().min(2).max(100).optional().describe('2 to 100 characters'),
       tags: z
         .string()
         .min(1)
@@ -134,7 +134,13 @@ export const emojiStickerTools = [
       guild_id: snowflake('Guild'),
       sticker_id: snowflake('Sticker'),
       name: z.string().min(2).max(30).optional(),
-      description: z.string().min(2).max(100).nullable().optional(),
+      description: z
+        .string()
+        .min(2)
+        .max(100)
+        .nullable()
+        .optional()
+        .describe('2 to 100 characters; null clears it'),
       tags: z
         .string()
         .max(200)
