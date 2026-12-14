@@ -6,6 +6,13 @@ const BLOCKED = 2
 
 const relationshipPath = (userId: string) => `/users/@me/relationships/${userId}`
 
+const friendRequestNote = z
+  .string()
+  .max(120)
+  .nullable()
+  .optional()
+  .describe('Message sent with the friend request, up to 120 characters')
+
 export const userRelationshipTools = [
   defineTool({
     name: 'discord_list_relationships',
@@ -13,7 +20,7 @@ export const userRelationshipTools = [
     command: ['friend', 'list'],
     title: 'List friends and requests',
     description:
-      'List your friends, blocked users and pending friend requests. type is 1 for a friend, 2 blocked, 3 an incoming request, 4 an outgoing one and 5 implicit, a user Discord counts as an affinity of yours without any request.',
+      'List your friends, blocked users and pending friend requests. type is 1 for a friend, 2 blocked, 3 an incoming request, 4 an outgoing one and 5 implicit, a user Discord counts as an affinity of yours without any request. user_ignored says whether you ignore them, is_spam_request whether Discord flagged an incoming request as spam, and stranger_request whether it comes from someone with no mutual friend or small mutual guild.',
     profileTypes: USER_ONLY,
     access: 'read',
     routes: ['GET /users/@me/relationships'],
@@ -36,9 +43,9 @@ export const userRelationshipTools = [
         .min(2)
         .max(32)
         .describe('Their unique username, such as wumpus, not their display name'),
+      note: friendRequestNote,
     },
-    run: (rest, { username }) =>
-      rest.request('POST', '/users/@me/relationships', { body: { username } }),
+    run: (rest, body) => rest.request('POST', '/users/@me/relationships', { body }),
   }),
   defineTool({
     name: 'discord_add_friend',
@@ -49,8 +56,83 @@ export const userRelationshipTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['PUT /users/@me/relationships/{user_id}'],
+    input: {
+      user_id: snowflake('User'),
+      note: friendRequestNote,
+      confirm_stranger_request: z
+        .boolean()
+        .optional()
+        .describe(
+          'true to consent to accepting a stranger request, one from someone with no mutual friend or small mutual guild (stranger_request in discord_list_relationships)',
+        ),
+      from_friend_suggestion: z
+        .boolean()
+        .optional()
+        .describe('true when the request comes from discord_list_friend_suggestions'),
+    },
+    run: (rest, { user_id, ...body }) => rest.request('PUT', relationshipPath(user_id), { body }),
+  }),
+  defineTool({
+    name: 'discord_ignore_user',
+    toolset: 'user-relationships',
+    command: ['user', 'ignore'],
+    title: 'Ignore a user',
+    description:
+      'Ignore a user, which is separate from blocking them. discord_list_relationships shows it as user_ignored; discord_unignore_user undoes it.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['PUT /users/@me/relationships/{user_id}/ignore'],
     input: { user_id: snowflake('User') },
-    run: (rest, { user_id }) => rest.request('PUT', relationshipPath(user_id), { body: {} }),
+    run: (rest, { user_id }) => rest.request('PUT', `${relationshipPath(user_id)}/ignore`),
+  }),
+  defineTool({
+    name: 'discord_unignore_user',
+    toolset: 'user-relationships',
+    command: ['user', 'unignore'],
+    title: 'Stop ignoring a user',
+    description: 'Stop ignoring a user.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['DELETE /users/@me/relationships/{user_id}/ignore'],
+    input: { user_id: snowflake('User') },
+    run: (rest, { user_id }) => rest.request('DELETE', `${relationshipPath(user_id)}/ignore`),
+  }),
+  defineTool({
+    name: 'discord_list_mutual_friends',
+    toolset: 'user-relationships',
+    command: ['friend', 'mutual'],
+    title: 'List mutual friends',
+    description: 'List the friends you have in common with a user.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /users/{user_id}/relationships'],
+    input: { user_id: snowflake('User') },
+    run: (rest, { user_id }) => rest.request('GET', `/users/${user_id}/relationships`),
+  }),
+  defineTool({
+    name: 'discord_list_friend_suggestions',
+    toolset: 'user-relationships',
+    command: ['friend', 'suggestions'],
+    title: 'List friend suggestions',
+    description:
+      'List the people Discord suggests as friends, with the reasons it gives. discord_add_friend with from_friend_suggestion sends one a request.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /friend-suggestions'],
+    input: {},
+    run: (rest) => rest.request('GET', '/friend-suggestions'),
+  }),
+  defineTool({
+    name: 'discord_dismiss_friend_suggestion',
+    toolset: 'user-relationships',
+    command: ['friend', 'dismiss-suggestion'],
+    title: 'Dismiss a friend suggestion',
+    description: 'Remove a user from your friend suggestions.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['DELETE /friend-suggestions/{user_id}'],
+    input: { user_id: snowflake('User') },
+    run: (rest, { user_id }) => rest.request('DELETE', `/friend-suggestions/${user_id}`),
   }),
   defineTool({
     name: 'discord_block_user',

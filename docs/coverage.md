@@ -378,6 +378,8 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
 | GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
 | POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
+| GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
+| DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
 | GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` | 2026-12-14 |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
@@ -406,6 +408,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` | 2026-12-04 |
 | GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` | 2026-12-04 |
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |  |
+| GET | `/users/@me/notes` | Get User Notes | `discord_list_notes` |  |
 | GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |  |
 | PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |  |
 | PATCH | `/users/@me/profile` | Modify User Profile | `discord_edit_profile` |  |
@@ -414,9 +417,12 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |  |
 | PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |  |
 | PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |  |
+| DELETE | `/users/@me/relationships/{user_id}/ignore` | Unignore User | `discord_unignore_user` |  |
+| PUT | `/users/@me/relationships/{user_id}/ignore` | Ignore User | `discord_ignore_user` |  |
 | GET | `/users/@me/saved-messages` | List Saved Messages | `discord_list_saved_messages` |  |
 | DELETE | `/users/@me/saved-messages/{channel_id}/{message_id}` | Unsave Message | `discord_unsave_message` |  |
 | PUT | `/users/@me/saved-messages/{channel_id}/{message_id}` | Save Message | `discord_save_message` |  |
 | GET | `/users/@me/settings-proto/{type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` | 2026-12-04 |
 | PATCH | `/users/@me/settings-proto/{type}` | Modify User Settings Proto | `discord_edit_settings` |  |
 | GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` | 2026-12-04 |
+| GET | `/users/{user_id}/relationships` | List Mutual Relationships | `discord_list_mutual_friends` |  |

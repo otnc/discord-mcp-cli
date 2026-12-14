@@ -136,6 +136,18 @@ export const userProfileTools = [
       rest.request('DELETE', `/users/@me/avatars/${encodeURIComponent(avatar_id)}`),
   }),
   defineTool({
+    name: 'discord_list_notes',
+    toolset: 'user-profile',
+    command: ['note', 'list'],
+    title: 'List your notes on users',
+    description: 'List every private note you keep, as an object from user ID to note.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /users/@me/notes'],
+    input: {},
+    run: (rest) => rest.request('GET', '/users/@me/notes'),
+  }),
+  defineTool({
     name: 'discord_get_note',
     toolset: 'user-profile',
     command: ['note', 'get'],

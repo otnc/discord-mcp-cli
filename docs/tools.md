@@ -29,9 +29,9 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`audit-log`](#audit-log) | 1 |
 | [`guild-membership`](#guild-membership) | 5 |
 | [`join-requests`](#join-requests) | 4 |
-| [`user-relationships`](#user-relationships) | 6 |
+| [`user-relationships`](#user-relationships) | 11 |
 | [`user-dms`](#user-dms) | 7 |
-| [`user-profile`](#user-profile) | 8 |
+| [`user-profile`](#user-profile) | 9 |
 | [`user-read-states`](#user-read-states) | 1 |
 | [`user-billing`](#user-billing) | 7 |
 | [`user-gifts`](#user-gifts) | 6 |
@@ -307,6 +307,11 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_list_relationships` | `discord-cli friend list` | user | read | List friends and requests |
 | `discord_send_friend_request` | `discord-cli friend request` | user | write | Send a friend request by username |
 | `discord_add_friend` | `discord-cli friend add` | user | write | Accept or send a friend request by ID |
+| `discord_ignore_user` | `discord-cli user ignore` | user | write | Ignore a user |
+| `discord_unignore_user` | `discord-cli user unignore` | user | write | Stop ignoring a user |
+| `discord_list_mutual_friends` | `discord-cli friend mutual` | user | read | List mutual friends |
+| `discord_list_friend_suggestions` | `discord-cli friend suggestions` | user | read | List friend suggestions |
+| `discord_dismiss_friend_suggestion` | `discord-cli friend dismiss-suggestion` | user | write | Dismiss a friend suggestion |
 | `discord_block_user` | `discord-cli user block` | user | write | Block a user |
 | `discord_set_friend_nickname` | `discord-cli friend set-nickname` | user | write | Set a friend nickname |
 | `discord_remove_relationship` | `discord-cli friend remove` | user | destructive | Unfriend, unblock or cancel a request |
@@ -331,6 +336,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_edit_profile` | `discord-cli profile edit` | user | write | Edit your profile |
 | `discord_list_recent_avatars` | `discord-cli avatar list` | user | read | List your recent avatars |
 | `discord_delete_recent_avatar` | `discord-cli avatar delete` | user | destructive | Delete a recent avatar |
+| `discord_list_notes` | `discord-cli note list` | user | read | List your notes on users |
 | `discord_get_note` | `discord-cli note get` | user | read | Get your note on a user |
 | `discord_set_note` | `discord-cli note set` | user | write | Set your note on a user |
 | `discord_join_hypesquad` | `discord-cli hypesquad join` | user | write | Join a HypeSquad house |

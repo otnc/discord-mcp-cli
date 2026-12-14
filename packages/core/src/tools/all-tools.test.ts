@@ -289,6 +289,36 @@ describe('allTools', () => {
     expect(add).toEqual(['PUT', `/users/@me/relationships/${USER}`, { body: {} }])
   })
 
+  it('sends a note and the stranger consent with a friend request', async () => {
+    const { call: byName } = await runTool('discord_send_friend_request', {
+      username: 'wumpus',
+      note: 'from the meetup',
+    })
+    expect(byName).toEqual([
+      'POST',
+      '/users/@me/relationships',
+      { body: { username: 'wumpus', note: 'from the meetup' } },
+    ])
+    const { call: byId } = await runTool('discord_add_friend', {
+      user_id: USER,
+      note: null,
+      confirm_stranger_request: true,
+      from_friend_suggestion: true,
+    })
+    expect(byId).toEqual([
+      'PUT',
+      `/users/@me/relationships/${USER}`,
+      { body: { note: null, confirm_stranger_request: true, from_friend_suggestion: true } },
+    ])
+  })
+
+  it('ignores and unignores a user on the ignore route', async () => {
+    const { call: ignore } = await runTool('discord_ignore_user', { user_id: USER })
+    expect(ignore).toEqual(['PUT', `/users/@me/relationships/${USER}/ignore`])
+    const { call: unignore } = await runTool('discord_unignore_user', { user_id: USER })
+    expect(unignore).toEqual(['DELETE', `/users/@me/relationships/${USER}/ignore`])
+  })
+
   it('accepts a message request with the ACCEPTED consent status', async () => {
     const { call } = await runTool('discord_accept_message_request', { channel_id: CHANNEL })
     expect(call).toEqual([

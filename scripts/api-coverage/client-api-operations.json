@@ -51,6 +51,16 @@
     },
     {
       "method": "GET",
+      "path": "/friend-suggestions",
+      "name": "List Friend Suggestions"
+    },
+    {
+      "method": "DELETE",
+      "path": "/friend-suggestions/{user_id}",
+      "name": "Remove Friend Suggestion"
+    },
+    {
+      "method": "GET",
       "path": "/guilds/{guild_id}/application-command-index",
       "name": "Get Guild Application Command Index"
     },
@@ -191,6 +201,11 @@
     },
     {
       "method": "GET",
+      "path": "/users/@me/notes",
+      "name": "Get User Notes"
+    },
+    {
+      "method": "GET",
       "path": "/users/@me/notes/{user_id}",
       "name": "Get User Note"
     },
@@ -230,6 +245,16 @@
       "name": "Create Relationship"
     },
     {
+      "method": "DELETE",
+      "path": "/users/@me/relationships/{user_id}/ignore",
+      "name": "Unignore User"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/relationships/{user_id}/ignore",
+      "name": "Ignore User"
+    },
+    {
       "method": "GET",
       "path": "/users/@me/saved-messages",
       "name": "List Saved Messages"
@@ -258,6 +283,11 @@
       "method": "GET",
       "path": "/users/{user_id}/profile",
       "name": "Get User Profile"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/relationships",
+      "name": "List Mutual Relationships"
     }
   ]
 }
