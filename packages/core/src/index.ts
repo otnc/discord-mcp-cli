@@ -66,6 +66,8 @@ export {
   DiscordApiError,
   DiscordRestError,
 } from './rest/errors'
+export type { MentionType } from './rest/limit-mentions'
+export { limitMentions, MENTION_TYPES } from './rest/limit-mentions'
 export type { RateLimiterOptions } from './rest/rate-limiter'
 export type {
   FileAttachment,

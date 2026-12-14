@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { type Profile, ProfileSchema } from '../config/config-schema'
 import { resolveProfile } from '../config/resolve-profile'
 import { createProfileRestClient } from '../rest/create-profile-rest-client'
+import { DiscordApiError } from '../rest/errors'
 import { allTools } from '../tools/all-tools'
 import type { DiscordTool, ProfileType } from '../tools/define-tool'
 import { withoutGatewayStore } from '../tools/without-gateway-store'
@@ -28,6 +29,8 @@ const RECORDS_URL = new URL('../../../../docs/live-verified.json', import.meta.u
 // A 1x1 PNG, the smallest image Discord takes as an emoji.
 const PIXEL_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+const UNKNOWN_MEMBER_VERIFICATION_FORM = 10068
 
 const verified: { route: string; tool: string; profile: ProfileType }[] = []
 
@@ -185,6 +188,18 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     if (!settings.enabled) return
     await run('discord_get_widget', { guild_id: guildId })
     await run('discord_get_widget', { guild_id: guildId, image_style: 'shield' })
+  })
+
+  // The bot could set up a form, but turning it off again leaves an empty form
+  // behind, so the step reads only and skips a guild that has never had one.
+  it('reads the membership screening form, when the guild has one', async () => {
+    try {
+      await run('discord_get_member_verification', { guild_id: guildId })
+    } catch (error) {
+      if (error instanceof DiscordApiError && error.code === UNKNOWN_MEMBER_VERIFICATION_FORM)
+        return
+      throw error
+    }
   })
 
   it('creates, syncs, edits and deletes a guild template', async () => {

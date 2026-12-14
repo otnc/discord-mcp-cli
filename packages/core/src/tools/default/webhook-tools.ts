@@ -5,6 +5,8 @@ import { imageDataUri, messageContent, snowflake, splitContent } from '../fields
 
 const WEBHOOK_ONLY = ['webhook'] as const
 
+const SentMessageSchema = z.object({ channel_id: z.string() })
+
 const threadId = snowflake('Thread').optional().describe('The thread the message is in')
 
 export const webhookTools = [
@@ -26,7 +28,7 @@ export const webhookTools = [
     command: ['webhook', 'execute'],
     title: 'Send a message through the webhook',
     description:
-      'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds go with the last.',
+      'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds go with the last. In a forum or media channel, give thread_id to reply in a post or thread_name to start one.',
     profileTypes: WEBHOOK_ONLY,
     access: 'write',
     routes: ['POST /webhooks/{webhook_id}/{webhook_token}'],
@@ -38,13 +40,41 @@ export const webhookTools = [
       thread_id: snowflake('Thread')
         .optional()
         .describe('Send to this thread of the webhook channel'),
+      thread_name: z
+        .string()
+        .min(1)
+        .max(100)
+        .optional()
+        .describe('Start a post with this name in the forum or media channel of the webhook'),
+      applied_tags: z
+        .array(snowflake('Forum tag'))
+        .max(5)
+        .optional()
+        .describe('Tags of the post that thread_name starts'),
     },
-    run: (rest, { thread_id, content, embeds, ...every }) =>
-      sendInParts((body) => rest.request('POST', '', { query: { wait: true, thread_id }, body }), {
-        content,
-        every,
-        last: { embeds },
-      }),
+    run: async (rest, { thread_id, thread_name, applied_tags, content, embeds, ...every }) => {
+      if (thread_name !== undefined && thread_id !== undefined) {
+        throw new Error('Give thread_name or thread_id, not both.')
+      }
+      if (applied_tags !== undefined && thread_name === undefined) {
+        throw new Error('applied_tags needs thread_name: tags go on the post it starts.')
+      }
+      const send = (threadId: string | undefined, body: Record<string, unknown>) =>
+        rest.request('POST', '', { query: { wait: true, thread_id: threadId }, body })
+      if (thread_name === undefined) {
+        return sendInParts((body) => send(thread_id, body), { content, every, last: { embeds } })
+      }
+      // The first part starts the post; the rest must go into it, or each would start another.
+      const createdPost: { threadId?: string } = {}
+      return sendInParts(
+        async (body) => {
+          const message = await send(createdPost.threadId, body)
+          createdPost.threadId ??= SentMessageSchema.parse(message).channel_id
+          return message
+        },
+        { content, every, first: { thread_name, applied_tags }, last: { embeds } },
+      )
+    },
   }),
   defineTool({
     name: 'discord_get_webhook_message',

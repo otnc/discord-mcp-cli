@@ -85,6 +85,29 @@ describe('createDiscordMcpApp', () => {
     expect(new Headers(init.headers).get('authorization')).toBe('Bot bot-token')
   })
 
+  it('limits the mentions of sent messages to DISCORD_MCP_ALLOWED_MENTIONS', async () => {
+    const fetchMock = vi.fn(async () => Response.json({ id: '1', channel_id: '2' }))
+    vi.stubGlobal('fetch', fetchMock)
+    const app = createDiscordMcpApp({
+      env: {
+        DISCORD_MCP_HTTP_TOKEN: TOKEN,
+        DISCORD_BOT_TOKEN: 'bot-token',
+        DISCORD_MCP_ALLOWED_MENTIONS: 'users',
+      },
+    })
+    const client = await connect(app)
+    await client.callTool({
+      name: 'discord_send_message',
+      arguments: { channel_id: '123456789012345678', content: '@everyone' },
+    })
+    await client.close()
+    const [, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit]
+    expect(JSON.parse(String(init.body))).toEqual({
+      content: '@everyone',
+      allowed_mentions: { parse: ['users'], replied_user: true },
+    })
+  })
+
   describe('a destructive call', () => {
     const CHANNEL = '123456789012345678'
     const MESSAGE = '223456789012345678'

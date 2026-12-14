@@ -37,6 +37,12 @@ export const serverArgs = {
     valueHint: 'ids',
     description: 'Comma-separated channel IDs tools may act on',
   },
+  'allowed-mentions': {
+    type: 'string',
+    valueHint: 'types',
+    description:
+      'Comma-separated mention types (users, roles, everyone) that messages may ping, or none',
+  },
   confirm: {
     type: 'string',
     valueHint: 'off|elicit|flag',
@@ -80,6 +86,7 @@ export const serverEnvFromArgs = (args: Partial<ParsedArgs<typeof serverArgs>>) 
     DISCORD_MCP_ENABLE_REST: args['enable-rest'] ? '1' : undefined,
     DISCORD_MCP_ALLOWED_GUILDS: args['allowed-guilds'],
     DISCORD_MCP_ALLOWED_CHANNELS: args['allowed-channels'],
+    DISCORD_MCP_ALLOWED_MENTIONS: args['allowed-mentions'],
     DISCORD_MCP_CONFIRM: args.confirm,
     DISCORD_MCP_CONFIRM_WRITES: args['confirm-writes'] ? '1' : undefined,
     DISCORD_MCP_AUDIT_LOG: args['audit-log'] === undefined ? undefined : resolve(args['audit-log']),

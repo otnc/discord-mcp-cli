@@ -105,6 +105,34 @@ ${'b'.repeat(10)}`,
     ])
   })
 
+  it('starts a forum post through the webhook and sends the rest of a split message into it', async () => {
+    const calls = await runToolCalls(
+      'discord_execute_webhook',
+      { content: `${'a'.repeat(2000)} b`, thread_name: 'release', applied_tags: [MESSAGE] },
+      { id: MESSAGE, channel_id: CHANNEL },
+    )
+    expect(calls.map(([, , options]) => options)).toEqual([
+      {
+        query: { wait: true },
+        body: { content: 'a'.repeat(2000), thread_name: 'release', applied_tags: [MESSAGE] },
+      },
+      { query: { wait: true, thread_id: CHANNEL }, body: { content: 'b' } },
+    ])
+  })
+
+  it.each([
+    [
+      'thread_name with thread_id',
+      { thread_name: 'release', thread_id: CHANNEL },
+      'Give thread_name or thread_id',
+    ],
+    ['applied_tags without thread_name', { applied_tags: [MESSAGE] }, 'applied_tags needs'],
+  ])('refuses %s before sending through the webhook', async (_, input, message) => {
+    await expect(
+      runToolCalls('discord_execute_webhook', { content: 'deployed', ...input }),
+    ).rejects.toThrow(message)
+  })
+
   it('records the audit log reason of a deletion', async () => {
     const [method, , options] = await runTool('discord_delete_message', {
       channel_id: CHANNEL,
@@ -154,6 +182,28 @@ ${'b'.repeat(10)}`,
     expect(options).toEqual({
       body: { name: 'post', auto_archive_duration: 1440, message: { content: 'hello' } },
     })
+  })
+
+  it('tags a forum post', async () => {
+    const [, , options] = await runTool('discord_create_thread', {
+      channel_id: CHANNEL,
+      name: 'post',
+      content: 'hello',
+      applied_tags: [MESSAGE],
+    })
+    expect(options).toEqual({
+      body: { name: 'post', message: { content: 'hello' }, applied_tags: [MESSAGE] },
+    })
+  })
+
+  it('refuses tags for a thread that is not a forum post, before sending it', async () => {
+    await expect(
+      runToolCalls('discord_create_thread', {
+        channel_id: CHANNEL,
+        name: 'a',
+        applied_tags: [MESSAGE],
+      }),
+    ).rejects.toThrow('applied_tags')
   })
 
   it('lists private archived threads from their own route', async () => {

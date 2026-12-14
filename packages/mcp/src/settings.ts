@@ -1,4 +1,10 @@
-import { allTools, TOOLSETS, type Toolset } from '@djsk/discord-mcp-cli-core'
+import {
+  allTools,
+  MENTION_TYPES,
+  type MentionType,
+  TOOLSETS,
+  type Toolset,
+} from '@djsk/discord-mcp-cli-core'
 import { z } from 'zod'
 import { HostListSchema } from './host-list-schema'
 import { restTool } from './tools/rest-tool'
@@ -54,6 +60,21 @@ const toolNamesSchema = z
   )
   .transform((names) => (names.length === 0 ? undefined : new Set(names)))
 
+// `none` stands for the empty list, which an empty variable cannot say, since empty means unset.
+const mentionTypesSchema = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.union([z.tuple([]), z.tuple([z.literal('none')]), z.array(z.enum(MENTION_TYPES)).min(1)]))
+  .transform((names): ReadonlySet<MentionType> | undefined =>
+    names.length === 0 ? undefined : new Set(names.filter((name) => name !== 'none')),
+  )
+
 /** Server settings read from the environment that the MCP client starts the server with. */
 export const SettingsSchema = z.object({
   /** Config profile used when a tool call names none. */
@@ -72,6 +93,11 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_ALLOWED_GUILDS: snowflakeListSchema,
   /** Channel, thread or category IDs tools may act on; unset allows every channel. */
   DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
+  /**
+   * Comma-separated mention types (`users`, `roles`, `everyone`) that messages
+   * tools send may ping, or `none`; unset leaves mentions to Discord.
+   */
+  DISCORD_MCP_ALLOWED_MENTIONS: mentionTypesSchema,
   /**
    * How a person confirms destructive calls: `elicit` asks them through the
    * client, `flag` needs `confirm: true`, `off` sends them as they come.

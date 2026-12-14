@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MENTION_TYPES, type MentionType } from '../rest/limit-mentions'
 
 /** A credential written inline, or read from the named environment variable. */
 export const SecretSourceSchema = z.union([
@@ -66,6 +67,14 @@ export const ConfigSchema = z
     allowedGuilds: idSetSchema('guild'),
     /** Channels they may act on, with their threads and, for a category, its channels. */
     allowedChannels: idSetSchema('channel'),
+    /**
+     * Mention types that messages the MCP tools and `discord-cli` send may ping,
+     * such as ["users"]; [] pings nobody. Unset leaves mentions to Discord.
+     */
+    allowedMentions: z
+      .array(z.enum(MENTION_TYPES))
+      .transform((types): ReadonlySet<MentionType> => new Set(types))
+      .optional(),
     profiles: z.record(z.string().min(1), ProfileSchema).default({}),
   })
   .refine(
