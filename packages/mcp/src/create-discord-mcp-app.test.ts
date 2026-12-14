@@ -20,6 +20,7 @@ const send =
 const connect = async (
   app: App,
   answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } },
+  headers: Record<string, string> = { Authorization: `Bearer ${TOKEN}` },
 ) => {
   const client = new Client(
     { name: 'test', version: '0.0.0' },
@@ -37,7 +38,7 @@ const connect = async (
   }
   await client.connect(
     new StreamableHTTPClientTransport(new URL(PUBLIC_URL), {
-      requestInit: { headers: { Authorization: `Bearer ${TOKEN}` } },
+      requestInit: { headers },
       fetch: send(app),
     }),
   )
@@ -237,5 +238,86 @@ describe('createDiscordMcpApp', () => {
     ],
   ])('refuses to start %s', (_case, env, message) => {
     expect(() => createDiscordMcpApp({ env })).toThrow(message)
+  })
+
+  describe('with an authorize step and an audit callback from the caller', () => {
+    const authorize = async (request: Request) => {
+      const user = request.headers.get('x-user')
+      return user === null ? null : { subject: user }
+    }
+    const initialize = (headers: Record<string, string>) =>
+      send(app())(PUBLIC_URL, {
+        method: 'POST',
+        headers: {
+          ...headers,
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'initialize',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'test', version: '0' },
+          },
+        }),
+      })
+    const app = (audit?: (entry: Record<string, unknown>) => void) =>
+      createDiscordMcpApp({ env: { DISCORD_BOT_TOKEN: 'bot-token' }, authorize, audit })
+
+    it('serves only the requests authorize accepts, without DISCORD_MCP_HTTP_TOKEN', async () => {
+      expect((await initialize({})).status).toBe(401)
+      expect((await initialize({ Authorization: `Bearer ${TOKEN}` })).status).toBe(401)
+      expect((await initialize({ 'x-user': 'alice' })).status).toBe(200)
+    })
+
+    it('records write calls with the subject authorize gave, and skips reads', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json({ id: '1', channel_id: '2' })),
+      )
+      const audit = vi.fn()
+      const client = await connect(app(audit), undefined, { 'x-user': 'alice' })
+      await client.callTool({ name: 'discord_get_current_user', arguments: {} })
+      await client.callTool({
+        name: 'discord_send_message',
+        arguments: { channel_id: '123456789012345678', content: 'hi' },
+      })
+      await client.close()
+      expect(audit.mock.calls).toEqual([
+        [
+          expect.objectContaining({
+            subject: 'alice',
+            tool: 'discord_send_message',
+            outcome: 'ok',
+            time: expect.any(String),
+          }),
+        ],
+      ])
+    })
+
+    it('still returns the result when the audit callback fails, and warns', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => Response.json({ id: '1', channel_id: '2' })),
+      )
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const client = await connect(
+        app(() => {
+          throw new Error('sink down')
+        }),
+        undefined,
+        { 'x-user': 'alice' },
+      )
+      const result = await client.callTool({
+        name: 'discord_send_message',
+        arguments: { channel_id: '123456789012345678', content: 'hi' },
+      })
+      await client.close()
+      expect(result.isError).toBeFalsy()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('sink down'))
+    })
   })
 })

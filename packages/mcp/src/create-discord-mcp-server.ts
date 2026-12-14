@@ -1,4 +1,4 @@
-import type { AuditLog, createTargetGuard, DiscordTool } from '@djsk/discord-mcp-cli-core'
+import type { createTargetGuard, DiscordTool, ProfileType } from '@djsk/discord-mcp-cli-core'
 import {
   acceptedContent,
   inputRequired,
@@ -23,13 +23,28 @@ const ConfirmationSchema = z.object({
  */
 export type ConfirmSettings = { mode: 'off' | 'elicit' | 'flag'; writes: boolean }
 
+/** One call of a tool, as the audit log records it. */
+export type AuditEntry = {
+  /** Who sent the call, when the HTTP app was given an `authorize` step. */
+  subject?: string
+  tool: string
+  profile: string
+  profileType: ProfileType
+  access: DiscordTool['access']
+  /** The arguments, fixed ones included, without `profile` and `confirm`. */
+  input: Record<string, unknown>
+  /** `error` covers refused calls too, such as one outside the allowlist or not confirmed. */
+  outcome: 'ok' | 'error'
+  error?: string
+}
+
 export type DiscordMcpServerOptions = {
   version: string
   tools: readonly McpTool[]
   clients: ReturnType<typeof createProfileClients>
   guard: Pick<ReturnType<typeof createTargetGuard>, 'check'>
   /** Records every call of a write or destructive tool, refused ones included. */
-  audit?: AuditLog
+  audit?: { record: (entry: AuditEntry) => Promise<void> }
   /** Records read tool calls in `audit` too. */
   auditReads?: boolean
   confirm: ConfirmSettings
@@ -38,6 +53,8 @@ export type DiscordMcpServerOptions = {
    * They are left out of the tool schema and replace what the caller sends.
    */
   fixedArguments?: ReadonlyMap<string, Readonly<Record<string, unknown>>>
+  /** Who the calls come from, such as the signed-in user of an HTTP request; added to audit entries. */
+  subject?: string
 }
 
 const formatResult = (result: unknown) =>
@@ -58,6 +75,7 @@ export const createDiscordMcpServer = ({
   auditReads = false,
   confirm,
   fixedArguments = new Map(),
+  subject,
 }: DiscordMcpServerOptions) => {
   const confirms = (access: DiscordTool['access']) =>
     access === 'destructive' || (confirm.writes && access === 'write')
@@ -150,6 +168,7 @@ export const createDiscordMcpServer = ({
             : { content: [{ type: 'text' as const, text: formatResult(outcome.result) }] }
         if (!audit || (tool.access === 'read' && !auditReads)) return respond(await run())
         const entry = {
+          ...(subject === undefined ? {} : { subject }),
           tool: tool.name,
           profile: client.name,
           profileType: client.profileType,

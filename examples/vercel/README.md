@@ -16,6 +16,6 @@ Other settings, such as `DISCORD_TOOLSETS`, `DISCORD_MCP_READ_ONLY` or `DISCORD_
 
 ## Limits
 
-- Only REST tools work here. There is no Gateway connection, and `DISCORD_MCP_AUDIT_LOG` is refused because it writes a local file.
+- Only REST tools work here. There is no Gateway connection, and `DISCORD_MCP_AUDIT_LOG` is refused because it writes a local file. Pass an `audit` callback to `createDiscordMcpApp` to record calls instead, and `authorize` to replace the bearer token with your own sign-in; see the [library options](../../packages/mcp#library).
 - Rate limits are tracked in memory per function instance, so instances do not know about each other's requests. Discord's 429 responses are still honored.
 - A user token from a Vercel IP looks nothing like the official client, and automating a user account breaks Discord's Terms of Service. Use a bot token here.

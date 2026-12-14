@@ -1,5 +1,4 @@
 import {
-  type AuditLog,
   allTools,
   type Config,
   createTargetGuard,
@@ -7,7 +6,7 @@ import {
   type ToolContext,
 } from '@djsk/discord-mcp-cli-core'
 import packageJson from '../package.json' with { type: 'json' }
-import { createDiscordMcpServer } from './create-discord-mcp-server'
+import { createDiscordMcpServer, type DiscordMcpServerOptions } from './create-discord-mcp-server'
 import { createProfileClients, describeProfileError } from './create-profile-clients'
 import { fixedArgumentsByTool } from './fixed-arguments'
 import type { Settings } from './settings'
@@ -19,7 +18,7 @@ export type ServerFactoryOptions = {
   config: Config | undefined
   /** Where profiles read their tokens and webhook URLs. */
   env: NodeJS.ProcessEnv
-  audit: AuditLog | undefined
+  audit: DiscordMcpServerOptions['audit']
   /** Reports problems that do not stop the server, such as no usable profile yet. */
   warn: (message: string) => void
   /** What a profile's tools may use besides REST, such as its Gateway store. */
@@ -94,7 +93,7 @@ export const createServerFactory = ({
     guilds: settings.DISCORD_MCP_ALLOWED_GUILDS ?? config?.allowedGuilds,
     channels: settings.DISCORD_MCP_ALLOWED_CHANNELS ?? config?.allowedChannels,
   })
-  return () =>
+  return (subject?: string) =>
     createDiscordMcpServer({
       version: packageJson.version,
       tools,
@@ -107,5 +106,6 @@ export const createServerFactory = ({
         writes: settings.DISCORD_MCP_CONFIRM_WRITES,
       },
       fixedArguments: fixedArguments.byTool,
+      subject,
     })
 }

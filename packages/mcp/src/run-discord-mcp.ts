@@ -84,6 +84,6 @@ export const runDiscordMcp = async ({ args, env }: RunDiscordMcpOptions) => {
       ),
     )
   } else {
-    serveStdio(createServer)
+    serveStdio(() => createServer())
   }
 }

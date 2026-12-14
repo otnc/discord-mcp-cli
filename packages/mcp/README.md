@@ -51,11 +51,26 @@ import { createDiscordMcpApp } from '@djsk/discord-mcp'
 export default createDiscordMcpApp({ env })
 ```
 
+Behind a handler that has already signed the user in and passes the user on in a header, pass `authorize` and `audit`:
+
+```ts
+export default createDiscordMcpApp({
+  env,
+  authorize: async (request) => {
+    const user = request.headers.get('x-user-id')
+    return user === null ? null : { subject: user }
+  },
+  audit: (entry) => console.log(JSON.stringify(entry)),
+})
+```
+
 On Vercel, pass `process.env`. The [`examples`](https://github.com/otnc/discord-mcp-cli/tree/main/examples) folder has a project for each.
 
-- `env` holds the [settings](#settings) and the variables profiles read credentials from. `DISCORD_MCP_HTTP_TOKEN` is required; `DISCORD_BOT_TOKEN` selects a bot profile. Values that are not strings, such as Worker bindings, are ignored.
+- `env` holds the [settings](#settings) and the variables profiles read credentials from. `DISCORD_MCP_HTTP_TOKEN` is required unless `authorize` is given; `DISCORD_BOT_TOKEN` selects a bot profile. Values that are not strings, such as Worker bindings, are ignored.
 - `config` is optional JSONC text in the [config file format](https://github.com/otnc/discord-mcp-cli/tree/main/packages/cli#profiles), for webhook or other named profiles. Point its credentials at `env` with `{ "env": "NAME" }`.
-- It throws when a setting is invalid, `DISCORD_MCP_HTTP_TOKEN` is missing, or `DISCORD_MCP_AUDIT_LOG` is set, since the audit log is a local file.
+- `authorize` is optional and replaces the `DISCORD_MCP_HTTP_TOKEN` check, such as when the app sits behind an OAuth provider like `@cloudflare/workers-oauth-provider` that has already signed the user in. It gets each `/mcp` request and returns `{ subject }` naming the caller, or `null` to answer 401. The body has already been read by then, so it should look at headers only. A header such as `x-user-id` in the example below can be trusted only when the handler in front sets it on every request it forwards, replacing any value the client sent.
+- `audit` is optional and gets the [audit log](#settings) entries as objects, with `time` and, when `authorize` named the caller, `subject`. Pass `(entry) => console.log(JSON.stringify(entry))` to keep them in Workers Logs. If it throws, the call still returns its result and the error is reported through `console.warn`.
+- It throws when a setting is invalid, when neither `DISCORD_MCP_HTTP_TOKEN` nor `authorize` is given, or when `DISCORD_MCP_AUDIT_LOG` is set, since that names a local file; pass `audit` instead.
 - The `Host` header is checked only against `DISCORD_MCP_ALLOWED_HOSTS`.
 - Only REST tools are served, and rate limits are tracked in memory per isolate or instance. The `inbox` and `interactions` toolsets read a local file the Gateway daemon writes, so they are left out with a warning.
 
