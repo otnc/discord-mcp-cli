@@ -47,6 +47,11 @@ const ObjectJsonSchemaSchema = z.looseObject({
 
 const isNull = (property: JsonSchemaProperty) => property.type === 'null'
 
+// zod writes a nullable field as anyOf, or as a list of types when it has no other keywords.
+const branchesOf = (property: JsonSchemaProperty) =>
+  property.anyOf ??
+  (Array.isArray(property.type) ? property.type.map((type) => ({ ...property, type })) : [property])
+
 const stringOptions = (property: JsonSchemaProperty) =>
   property.enum?.every((value) => typeof value === 'string') ? property.enum : undefined
 
@@ -84,7 +89,7 @@ export const describeToolFields = (input: z.ZodRawShape) => {
     z.toJSONSchema(z.object(input), { io: 'input', unrepresentable: 'any' }),
   )
   return Object.entries(schema.properties).map(([name, declared]): ToolField => {
-    const branches = declared.anyOf ?? [declared]
+    const branches = branchesOf(declared)
     const property = branches.find((branch) => !isNull(branch)) ?? declared
     return {
       name,

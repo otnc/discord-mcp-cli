@@ -27,6 +27,10 @@ export const imageDataUri = dataUri(
   'The image as a data URI, such as data:image/png;base64,iVBORw0...',
 )
 
+export const autoArchiveDuration = z
+  .union([z.literal(60), z.literal(1440), z.literal(4320), z.literal(10080)])
+  .describe('Minutes of inactivity before a thread is archived: 60, 1440, 4320 or 10080')
+
 export const auditLogReason = z
   .string()
   .max(512)

@@ -36,6 +36,10 @@ describe('describeToolFields', () => {
       kind: 'string',
       nullable: true,
     })
+    expect(field('discord_edit_channel', 'rtc_region')).toMatchObject({
+      kind: 'string',
+      nullable: true,
+    })
     expect(field('discord_create_sticker', 'file')).toMatchObject({ kind: 'file' })
     expect(field('discord_edit_profile', 'avatar')).toMatchObject({ kind: 'file', nullable: true })
   })

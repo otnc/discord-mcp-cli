@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+import { auditLogReason, autoArchiveDuration, BOT_OR_USER, snowflake } from '../fields'
 
 const PUBLIC_THREAD = 11
 const PRIVATE_THREAD = 12
@@ -49,14 +49,30 @@ export const channelTools = [
           'Tags of a forum or media post, from available_tags of the channel; required where the channel requires tags',
         ),
       private: z.boolean().optional().describe('Create a private thread (text channels only)'),
-      auto_archive_duration: z
-        .union([z.literal(60), z.literal(1440), z.literal(4320), z.literal(10080)])
+      invitable: z
+        .boolean()
         .optional()
-        .describe('Minutes of inactivity before the thread is archived'),
+        .describe('Whether members who are not moderators can add others to a private thread'),
+      auto_archive_duration: autoArchiveDuration.optional(),
+      rate_limit_per_user: z
+        .int()
+        .min(0)
+        .max(21600)
+        .optional()
+        .describe('Slowmode: seconds a member waits between messages'),
     },
     run: (
       rest,
-      { channel_id, name, message_id, content, applied_tags, auto_archive_duration, ...options },
+      {
+        channel_id,
+        name,
+        message_id,
+        content,
+        applied_tags,
+        invitable,
+        private: isPrivate,
+        ...settings
+      },
     ) => {
       const isForumPost = content !== undefined && message_id === undefined
       if (applied_tags !== undefined && !isForumPost) {
@@ -64,18 +80,21 @@ export const channelTools = [
           'applied_tags needs content and no message_id: only forum and media posts have tags.',
         )
       }
+      if (invitable !== undefined && !isPrivate) {
+        throw new Error('invitable needs private: only private threads have it.')
+      }
       if (message_id !== undefined) {
         return rest.request('POST', `/channels/${channel_id}/messages/${message_id}/threads`, {
-          body: { name, auto_archive_duration },
+          body: { name, ...settings },
         })
       }
       // Without a message, Discord makes a private thread unless the type says otherwise.
       const kind =
         content === undefined
-          ? { type: options.private ? PRIVATE_THREAD : PUBLIC_THREAD }
+          ? { type: isPrivate ? PRIVATE_THREAD : PUBLIC_THREAD, invitable }
           : { message: { content }, applied_tags }
       return rest.request('POST', `/channels/${channel_id}/threads`, {
-        body: { name, auto_archive_duration, ...kind },
+        body: { name, ...settings, ...kind },
       })
     },
   }),
