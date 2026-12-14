@@ -81,6 +81,21 @@
     },
     {
       "method": "PUT",
+      "path": "/guilds/{guild_id}/members/@me",
+      "name": "Join Guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/onboarding-responses",
+      "name": "Create Guild Onboarding Responses"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/onboarding-responses",
+      "name": "Modify Guild Onboarding Responses"
+    },
+    {
+      "method": "PUT",
       "path": "/guilds/{guild_id}/premium/subscriptions",
       "name": "Create Premium Guild Subscriptions"
     },
@@ -93,6 +108,41 @@
       "method": "PATCH",
       "path": "/guilds/{guild_id}/profile/@me",
       "name": "Modify Guild Member Profile"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Delete Guild Join Request"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Get Current User Guild Join Request"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Reset Guild Join Request"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Create Guild Join Request"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests/@me/cooldown",
+      "name": "Get Guild Join Request Cooldown"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me",
+      "name": "Delete Guild Scheduled Event User"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me",
+      "name": "Create Guild Scheduled Event User"
     },
     {
       "method": "DELETE",
@@ -298,6 +348,11 @@
       "method": "PUT",
       "path": "/users/@me/saved-messages/{channel_id}/{message_id}",
       "name": "Save Message"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/scheduled-events",
+      "name": "List User Guild Scheduled Events"
     },
     {
       "method": "GET",

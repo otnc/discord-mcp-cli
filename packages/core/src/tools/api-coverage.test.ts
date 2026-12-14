@@ -99,6 +99,10 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_edit_member_voice: [{ mute: true }],
   discord_edit_profile: [{ global_name: 'x' }, { bio: 'x' }],
   discord_edit_guild_profile: [{ accent_color: 1 }],
+  discord_set_event_interest: [{ interested: true }, { interested: false }],
+  discord_answer_onboarding: [{}, { first_time: true }],
+  discord_submit_join_request: [{ responses: [true] }],
+  discord_withdraw_join_request: [{}, { restart: true }],
   discord_edit_stage_voice_state: [{}, { user_id: ID }],
   discord_get_voice_state: [{}, { user_id: ID }],
   discord_list_archived_threads: [{}, { private: true }],
@@ -138,6 +142,9 @@ const fakeResponse = (path: string, query: unknown) => {
     }
   }
   if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }
+  if (path.endsWith('/member-verification')) {
+    return { version: null, form_fields: [{ field_type: 'TERMS', label: 'Rules', required: true }] }
+  }
   if (path === '/users/@me/messages/search/tabs') {
     return { tabs: { messages: { total_results: 0, messages: [] } } }
   }

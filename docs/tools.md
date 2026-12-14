@@ -20,15 +20,15 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`roles`](#roles) | 9 |
 | [`webhooks-admin`](#webhooks-admin) | 5 |
 | [`invites`](#invites) | 8 |
-| [`events`](#events) | 10 |
+| [`events`](#events) | 12 |
 | [`emoji-stickers`](#emoji-stickers) | 11 |
 | [`automod`](#automod) | 5 |
 | [`voice-state`](#voice-state) | 4 |
 | [`soundboard`](#soundboard) | 6 |
 | [`stage`](#stage) | 4 |
 | [`audit-log`](#audit-log) | 1 |
-| [`guild-membership`](#guild-membership) | 5 |
-| [`join-requests`](#join-requests) | 4 |
+| [`guild-membership`](#guild-membership) | 8 |
+| [`join-requests`](#join-requests) | 8 |
 | [`user-relationships`](#user-relationships) | 11 |
 | [`user-dms`](#user-dms) | 8 |
 | [`user-profile`](#user-profile) | 9 |
@@ -211,6 +211,8 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_list_events` | `discord-cli event list` | bot, user | read | List scheduled events |
+| `discord_set_event_interest` | `discord-cli event interested` | user | write | Mark yourself interested in an event |
+| `discord_list_my_events` | `discord-cli event mine` | user | read | List the events you are interested in |
 | `discord_create_event` | `discord-cli event create` | bot, user | write | Create a scheduled event |
 | `discord_delete_event` | `discord-cli event delete` | bot, user | destructive | Delete a scheduled event |
 | `discord_get_event` | `discord-cli event get` | bot, user | read | Get a scheduled event |
@@ -288,9 +290,12 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | --- | --- | --- | --- | --- |
 | `discord_accept_invite` | `discord-cli invite accept` | user | write | Join a guild with an invite |
 | `discord_leave_guild` | `discord-cli guild leave` | bot, user | destructive | Leave a guild |
+| `discord_join_guild` | `discord-cli guild join` | user | write | Join a public guild |
+| `discord_answer_onboarding` | `discord-cli guild answer-onboarding` | user | write | Answer onboarding |
 | `discord_set_my_nickname` | `discord-cli guild set-nickname` | bot, user | write | Edit your guild profile |
 | `discord_edit_guild_profile` | `discord-cli guild edit-profile` | user | write | Edit your guild profile colors |
 | `discord_edit_guild_notifications` | `discord-cli guild set-notifications` | user | write | Mute a guild or change its notifications |
+| `discord_edit_channel_notifications` | `discord-cli channel set-notifications` | user | write | Mute a channel or change its notifications |
 
 ## join-requests
 
@@ -300,6 +305,10 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_list_join_requests` | `discord-cli join-request list` | bot, user | read | List join requests |
 | `discord_approve_join_request` | `discord-cli join-request approve` | bot, user | write | Approve a join request |
 | `discord_reject_join_request` | `discord-cli join-request reject` | bot, user | write | Reject a join request |
+| `discord_submit_join_request` | `discord-cli join-request submit` | user | write | Apply to join a guild |
+| `discord_get_my_join_request` | `discord-cli join-request mine` | user | read | Get your join request |
+| `discord_get_join_request_cooldown` | `discord-cli join-request cooldown` | user | read | Get your join request cooldown |
+| `discord_withdraw_join_request` | `discord-cli join-request withdraw` | user | destructive | Withdraw or restart your join request |
 
 ## user-relationships
 

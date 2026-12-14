@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake, USER_ONLY } from '../fields'
 
 const GUILD_ONLY = 2
 const ENTITY_TYPES = { stage: 1, voice: 2, external: 3 } as const
@@ -89,6 +89,42 @@ export const eventTools = [
       rest.request('GET', `/guilds/${guild_id}/scheduled-events`, {
         query: { with_user_count: true },
       }),
+  }),
+  defineTool({
+    name: 'discord_set_event_interest',
+    toolset: 'events',
+    command: ['event', 'interested'],
+    title: 'Mark yourself interested in an event',
+    description:
+      'Mark yourself interested in a scheduled event, which notifies you when it starts, or take it back. For a recurring event this covers every occurrence.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: [
+      'PUT /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me',
+      'DELETE /guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me',
+    ],
+    input: {
+      ...event,
+      interested: z.boolean().describe('true to mark yourself interested, false to take it back'),
+    },
+    run: (rest, { guild_id, event_id, interested }) =>
+      rest.request(
+        interested ? 'PUT' : 'DELETE',
+        `/guilds/${guild_id}/scheduled-events/${event_id}/users/@me`,
+      ),
+  }),
+  defineTool({
+    name: 'discord_list_my_events',
+    toolset: 'events',
+    command: ['event', 'mine'],
+    title: 'List the events you are interested in',
+    description: 'List the scheduled events of a guild that you marked yourself interested in.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /users/@me/scheduled-events'],
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) =>
+      rest.request('GET', '/users/@me/scheduled-events', { query: { guild_ids: guild_id } }),
   }),
   defineTool({
     name: 'discord_create_event',

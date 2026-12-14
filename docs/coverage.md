@@ -383,10 +383,20 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
 | DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
 | GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
-| GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification` | 2026-12-14 |
+| GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification`, `discord_submit_join_request` | 2026-12-14 |
+| PUT | `/guilds/{guild_id}/members/@me` | Join Guild | `discord_join_guild` |  |
+| POST | `/guilds/{guild_id}/onboarding-responses` | Create Guild Onboarding Responses | `discord_answer_onboarding` |  |
+| PUT | `/guilds/{guild_id}/onboarding-responses` | Modify Guild Onboarding Responses | `discord_answer_onboarding` |  |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
 | DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
 | PATCH | `/guilds/{guild_id}/profile/@me` | Modify Guild Member Profile | `discord_edit_guild_profile` |  |
+| DELETE | `/guilds/{guild_id}/requests/@me` | Delete Guild Join Request | `discord_withdraw_join_request` |  |
+| GET | `/guilds/{guild_id}/requests/@me` | Get Current User Guild Join Request | `discord_get_my_join_request` |  |
+| POST | `/guilds/{guild_id}/requests/@me` | Reset Guild Join Request | `discord_withdraw_join_request` |  |
+| PUT | `/guilds/{guild_id}/requests/@me` | Create Guild Join Request | `discord_submit_join_request` |  |
+| GET | `/guilds/{guild_id}/requests/@me/cooldown` | Get Guild Join Request Cooldown | `discord_get_join_request_cooldown` |  |
+| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Delete Guild Scheduled Event User | `discord_set_event_interest` |  |
+| PUT | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Create Guild Scheduled Event User | `discord_set_event_interest` |  |
 | DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
 | POST | `/hypesquad/online` | Join HypeSquad Online | `discord_join_hypesquad` |  |
 | POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |
@@ -410,7 +420,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
 | GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` | 2026-12-04 |
 | GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` | 2026-12-04 |
-| PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |  |
+| PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications`, `discord_edit_channel_notifications` |  |
 | GET | `/users/@me/mentions` | List Recent Mentions | `discord_list_recent_mentions` |  |
 | DELETE | `/users/@me/mentions/{message_id}` | Delete Recent Mention | `discord_remove_recent_mention` |  |
 | POST | `/users/@me/messages/search/tabs` | Search User Messages by Tab | `discord_search_all_dms` |  |
@@ -428,6 +438,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/users/@me/saved-messages` | List Saved Messages | `discord_list_saved_messages` |  |
 | DELETE | `/users/@me/saved-messages/{channel_id}/{message_id}` | Unsave Message | `discord_unsave_message` |  |
 | PUT | `/users/@me/saved-messages/{channel_id}/{message_id}` | Save Message | `discord_save_message` |  |
+| GET | `/users/@me/scheduled-events` | List User Guild Scheduled Events | `discord_list_my_events` |  |
 | GET | `/users/@me/settings-proto/{type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` | 2026-12-04 |
 | PATCH | `/users/@me/settings-proto/{type}` | Modify User Settings Proto | `discord_edit_settings` |  |
 | GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` | 2026-12-04 |

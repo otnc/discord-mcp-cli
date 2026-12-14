@@ -1,8 +1,15 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { BOT_OR_USER, snowflake } from '../fields'
+import { BOT_OR_USER, snowflake, USER_ONLY } from '../fields'
 
 const joinRequest = { guild_id: snowflake('Guild'), request_id: snowflake('Join request') }
+
+const MemberVerificationSchema = z.looseObject({
+  version: z.string().nullable(),
+  form_fields: z.array(z.looseObject({ label: z.string() })),
+})
+
+const myJoinRequestPath = (guildId: string) => `/guilds/${guildId}/requests/@me`
 
 export const joinRequestTools = [
   defineTool({
@@ -73,5 +80,85 @@ export const joinRequestTools = [
       rest.request('PATCH', `/guilds/${guild_id}/requests/${request_id}`, {
         body: { action: 'REJECTED', rejection_reason },
       }),
+  }),
+  defineTool({
+    name: 'discord_submit_join_request',
+    toolset: 'join-requests',
+    command: ['join-request', 'submit'],
+    title: 'Apply to join a guild',
+    description:
+      "Submit a guild's membership screening form: agree to its rules and answer its questions, in the order discord_get_member_verification lists them. A guild that only asks you to agree to the rules lets you in at once; one with questions approves you by hand.",
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['GET /guilds/{guild_id}/member-verification', 'PUT /guilds/{guild_id}/requests/@me'],
+    input: {
+      guild_id: snowflake('Guild'),
+      responses: z
+        .array(z.union([z.boolean(), z.int().min(0), z.string().max(1000)]).nullable())
+        .max(5)
+        .describe(
+          'One response per form field, in order: true to agree to the rules, the index of a multiple choice answer counting from 0, text for a question, or null to skip an optional field',
+        ),
+    },
+    run: async (rest, { guild_id, responses }) => {
+      const form = MemberVerificationSchema.parse(
+        await rest.request('GET', `/guilds/${guild_id}/member-verification`),
+      )
+      if (responses.length !== form.form_fields.length) {
+        throw new Error(
+          `The form has ${form.form_fields.length} fields (${form.form_fields.map((field) => field.label).join('; ')}), so give ${form.form_fields.length} responses.`,
+        )
+      }
+      return rest.request('PUT', myJoinRequestPath(guild_id), {
+        body: {
+          version: form.version,
+          form_fields: form.form_fields.map((field, index) => ({
+            ...field,
+            response: responses[index],
+          })),
+        },
+      })
+    },
+  }),
+  defineTool({
+    name: 'discord_get_my_join_request',
+    toolset: 'join-requests',
+    command: ['join-request', 'mine'],
+    title: 'Get your join request',
+    description: 'Get your active join request to a guild and its status.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/requests/@me'],
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) => rest.request('GET', myJoinRequestPath(guild_id)),
+  }),
+  defineTool({
+    name: 'discord_get_join_request_cooldown',
+    toolset: 'join-requests',
+    command: ['join-request', 'cooldown'],
+    title: 'Get your join request cooldown',
+    description: 'Get how many seconds you have to wait before you can apply to a guild again.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/requests/@me/cooldown'],
+    input: { guild_id: snowflake('Guild') },
+    run: (rest, { guild_id }) => rest.request('GET', `${myJoinRequestPath(guild_id)}/cooldown`),
+  }),
+  defineTool({
+    name: 'discord_withdraw_join_request',
+    toolset: 'join-requests',
+    command: ['join-request', 'withdraw'],
+    title: 'Withdraw or restart your join request',
+    description:
+      'Withdraw your join request to a guild, or start it over with restart: true. Withdrawing from a guild members can preview starts it over too.',
+    profileTypes: USER_ONLY,
+    access: 'destructive',
+    routes: ['DELETE /guilds/{guild_id}/requests/@me', 'POST /guilds/{guild_id}/requests/@me'],
+    input: {
+      guild_id: snowflake('Guild'),
+      restart: z.boolean().optional().describe('true starts the request over instead'),
+    },
+    run: (rest, { guild_id, restart }) =>
+      rest.request(restart ? 'POST' : 'DELETE', myJoinRequestPath(guild_id)),
   }),
 ]
