@@ -16,6 +16,9 @@ export const auditLogTools = [
     input: {
       guild_id: snowflake('Guild'),
       user_id: snowflake('User').optional().describe('Only entries made by this user'),
+      target_id: snowflake('Target')
+        .optional()
+        .describe('Only entries about this user, channel, role or other target'),
       action_type: z
         .int()
         .positive()

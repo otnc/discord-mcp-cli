@@ -31,6 +31,7 @@ export const monetizationTools = [
       limit: z.int().min(1).max(100).optional().describe('At most 100'),
       exclude_ended: z.boolean().optional(),
       exclude_deleted: z.boolean().optional(),
+      only_active: z.boolean().optional().describe('Only entitlements that are active now'),
     },
     run: (rest, { application_id, entitlement_id, sku_ids, ...query }) =>
       entitlement_id === undefined

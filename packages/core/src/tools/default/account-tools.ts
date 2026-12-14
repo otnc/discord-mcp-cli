@@ -40,10 +40,11 @@ export const accountTools = [
     routes: ['GET /users/@me/guilds'],
     input: {
       after: snowflake('Guild').optional().describe('Return guilds after this guild ID'),
+      before: snowflake('Guild').optional().describe('Return guilds before this guild ID'),
       limit: z.int().min(1).max(200).optional(),
     },
-    run: (rest, { after, limit }) =>
-      rest.request('GET', '/users/@me/guilds', { query: { after, limit, with_counts: true } }),
+    run: (rest, query) =>
+      rest.request('GET', '/users/@me/guilds', { query: { ...query, with_counts: true } }),
   }),
   defineTool({
     name: 'discord_open_dm',

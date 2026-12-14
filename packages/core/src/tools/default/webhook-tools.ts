@@ -239,10 +239,14 @@ export const webhookTools = [
       event: z.string().min(1).describe('GitHub event name, sent as X-GitHub-Event'),
       payload: z.record(z.string(), z.unknown()).describe('The event payload GitHub sends'),
       thread_id: threadId,
+      wait: z
+        .boolean()
+        .optional()
+        .describe('Wait until the message is sent, so that an error in the payload is returned'),
     },
-    run: (rest, { event, payload, thread_id }) =>
+    run: (rest, { event, payload, thread_id, wait }) =>
       rest.request('POST', '/github', {
-        query: { thread_id },
+        query: { thread_id, wait },
         headers: { 'X-GitHub-Event': event },
         body: payload,
       }),

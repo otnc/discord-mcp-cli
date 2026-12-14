@@ -131,6 +131,7 @@ export const moderationTools = [
       guild_id: snowflake('Guild'),
       limit: z.int().min(1).max(1000).optional().describe('Number of bans (default 1000)'),
       after: snowflake('User').optional().describe('Return bans after this user ID'),
+      before: snowflake('User').optional().describe('Return bans before this user ID'),
     },
     run: (rest, { guild_id, ...query }) =>
       rest.request('GET', `/guilds/${guild_id}/bans`, { query }),

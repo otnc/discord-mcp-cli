@@ -18,9 +18,16 @@ export const inviteTools = [
     profileTypes: BOT_OR_USER,
     access: 'read',
     routes: ['GET /invites/{code}'],
-    input: { code: inviteCode },
-    run: (rest, { code }) =>
-      rest.request('GET', `/invites/${code}`, { query: { with_counts: true } }),
+    input: {
+      code: inviteCode,
+      guild_scheduled_event_id: snowflake('Event')
+        .optional()
+        .describe('Include this scheduled event of the guild in the result'),
+    },
+    run: (rest, { code, guild_scheduled_event_id }) =>
+      rest.request('GET', `/invites/${code}`, {
+        query: { with_counts: true, guild_scheduled_event_id },
+      }),
   }),
   defineTool({
     name: 'discord_list_invites',

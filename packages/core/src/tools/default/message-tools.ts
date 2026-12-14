@@ -255,8 +255,14 @@ export const messageTools = [
       emoji: reactionEmoji,
       after: snowflake('User').optional().describe('Return users after this user ID'),
       limit: z.int().min(1).max(100).optional().describe('Number of users (default 25)'),
+      type: z
+        .enum(['normal', 'burst'])
+        .optional()
+        .describe('normal reactions (the default) or burst, which are super reactions'),
     },
-    run: (rest, { channel_id, message_id, emoji, ...query }) =>
-      rest.request('GET', reactionPath(channel_id, message_id, emoji), { query }),
+    run: (rest, { channel_id, message_id, emoji, type, ...query }) =>
+      rest.request('GET', reactionPath(channel_id, message_id, emoji), {
+        query: { ...query, type: type && (type === 'burst' ? 1 : 0) },
+      }),
   }),
 ]

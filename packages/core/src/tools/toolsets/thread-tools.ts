@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import { BOT_OR_USER, snowflake } from '../fields'
+import { searchSlop } from '../search-filters'
 
 const pageSize = (max: number) => z.int().min(1).max(max).optional().describe(`At most ${max}`)
 
@@ -97,6 +98,7 @@ export const threadTools = [
     input: {
       channel_id: snowflake('Parent channel'),
       name: z.string().max(100).optional().describe('Words to find in the thread name'),
+      slop: searchSlop,
       tag: z.array(snowflake('Forum tag')).optional().describe('Forum tag IDs'),
       tag_setting: z
         .enum(['match_some', 'match_all'])
@@ -109,9 +111,13 @@ export const threadTools = [
       sort_order: z.enum(['asc', 'desc']).optional(),
       limit: pageSize(25),
       offset: z.int().min(0).max(9975).optional().describe('Results to skip, for paging'),
+      before: snowflake('Thread').optional().describe('Only threads created before this thread ID'),
+      after: snowflake('Thread').optional().describe('Only threads created after this thread ID'),
     },
-    run: (rest, { channel_id, ...query }) =>
-      rest.request('GET', `/channels/${channel_id}/threads/search`, { query }),
+    run: (rest, { channel_id, before, after, ...query }) =>
+      rest.request('GET', `/channels/${channel_id}/threads/search`, {
+        query: { ...query, max_id: before, min_id: after },
+      }),
   }),
   defineTool({
     name: 'discord_list_my_archived_threads',
