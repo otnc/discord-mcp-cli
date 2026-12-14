@@ -1,4 +1,9 @@
-import type { createTargetGuard, DiscordTool, ProfileType } from '@djsk/discord-mcp-cli-core'
+import {
+  type createTargetGuard,
+  type DiscordTool,
+  MfaRequiredError,
+  type ProfileType,
+} from '@djsk/discord-mcp-cli-core'
 import {
   acceptedContent,
   inputRequired,
@@ -12,6 +17,10 @@ import type { McpTool } from './tools/mcp-tool'
 const CONFIRMATION = 'confirmation'
 const ConfirmationSchema = z.object({
   confirm: z.boolean().describe('Send it'),
+})
+const MFA = 'mfa'
+const MfaCodeSchema = z.object({
+  code: z.string().trim().min(1).describe('Code from your authenticator app, or a backup code'),
 })
 
 /**
@@ -125,7 +134,17 @@ export const createDiscordMcpServer = ({
         }
         // The client retries the call with the person's answer, so a tool with a
         // confirmation runs this handler twice: once to ask, once to act.
+        // MFA asks the same way, once Discord refuses the call without it.
+        const mfaCode = acceptedContent(ctx.mcpReq.inputResponses, MFA, MfaCodeSchema)?.code
         const run = async () => {
+          if (
+            inputResponse(ctx.mcpReq.inputResponses, MFA).kind !== 'missing' &&
+            mfaCode === undefined
+          ) {
+            throw new Error(`${tool.name} needs multi-factor authentication, which was not given.`)
+          }
+          const describeCall = () =>
+            tool.confirmation?.(input) ?? `${tool.title}? ${JSON.stringify(input)}`
           // A webhook profile can only reach its own channel, so the allowlist does not apply.
           if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
           const needsConfirmation = confirms(tool.accessOf?.(input) ?? tool.access)
@@ -134,12 +153,21 @@ export const createDiscordMcpServer = ({
               `${tool.name} changes Discord, so this server needs confirm: true. Ask the person whether to go ahead, then call it again with confirm: true.`,
             )
           }
-          if (tool.confirmation || (confirm.mode === 'elicit' && needsConfirmation)) {
+          // The person typed the MFA code into a question that described this call, which confirms it.
+          if (
+            mfaCode === undefined &&
+            (tool.confirmation || (confirm.mode === 'elicit' && needsConfirmation))
+          ) {
             const answer = inputResponse(ctx.mcpReq.inputResponses, CONFIRMATION)
             if (answer.kind === 'missing') {
-              const question =
-                tool.confirmation?.(input) ?? `${tool.title}? ${JSON.stringify(input)}`
-              return { kind: 'ask' as const, question }
+              return {
+                kind: 'ask' as const,
+                key: CONFIRMATION,
+                request: inputRequired.elicit({
+                  message: describeCall(),
+                  requestedSchema: ConfirmationSchema,
+                }),
+              }
             }
             const accepted = acceptedContent(
               ctx.mcpReq.inputResponses,
@@ -150,21 +178,28 @@ export const createDiscordMcpServer = ({
               throw new Error(`${tool.name} was not confirmed, so nothing was sent.`)
             }
           }
-          return {
-            kind: 'done' as const,
-            result: await tool.run(client.rest, input, client.context),
+          // Only a code the person typed verifies MFA; without one, the refusal turns into the question.
+          const rest = client.mfaVerifier(subject).withVerification(async (required) => {
+            if (mfaCode === undefined) throw required
+            return mfaCode
+          })
+          try {
+            return { kind: 'done' as const, result: await tool.run(rest, input, client.context) }
+          } catch (error) {
+            if (!(error instanceof MfaRequiredError) || mfaCode !== undefined) throw error
+            return {
+              kind: 'ask' as const,
+              key: MFA,
+              request: inputRequired.elicit({
+                message: `${describeCall()} Discord asks for multi-factor authentication first: enter the code from your authenticator app, or a backup code.`,
+                requestedSchema: MfaCodeSchema,
+              }),
+            }
           }
         }
         const respond = (outcome: Awaited<ReturnType<typeof run>>) =>
           outcome.kind === 'ask'
-            ? inputRequired({
-                inputRequests: {
-                  [CONFIRMATION]: inputRequired.elicit({
-                    message: outcome.question,
-                    requestedSchema: ConfirmationSchema,
-                  }),
-                },
-              })
+            ? inputRequired({ inputRequests: { [outcome.key]: outcome.request } })
             : { content: [{ type: 'text' as const, text: formatResult(outcome.result) }] }
         if (!audit || (tool.access === 'read' && !auditReads)) return respond(await run())
         const entry = {

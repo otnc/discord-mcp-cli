@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type CircuitBreakerOptions, createCircuitBreaker } from './circuit-breaker'
-import { CaptchaRequiredError, DiscordApiError, DiscordRestError } from './errors'
+import { CaptchaRequiredError, DiscordApiError, DiscordRestError, MfaRequiredError } from './errors'
 import { createRateLimiter, type RateLimiterOptions } from './rate-limiter'
 import { routeOf } from './route-of'
 
@@ -14,6 +14,14 @@ const ErrorBodySchema = z.object({
 const CaptchaBodySchema = z.object({
   captcha_key: z.array(z.string()),
   captcha_service: z.string().default('unknown'),
+})
+
+const MfaBodySchema = z.object({
+  code: z.literal(60003),
+  mfa: z.object({
+    ticket: z.string(),
+    methods: z.array(z.object({ type: z.string(), backup_codes_allowed: z.boolean().optional() })),
+  }),
 })
 
 // Cloned, since the caller reads the body afterwards.
@@ -123,10 +131,11 @@ const readBody = async (response: Response) => {
  * a circuit breaker for repeated authentication failures. Paths are relative
  * to `baseUrl`; absolute URLs and `..` segments are refused.
  *
- * Resolves to the parsed JSON body (or text, an image as a data URI, or `undefined` for 204). Rejects
- * with `DiscordApiError` for an error status (`CaptchaRequiredError` for a CAPTCHA challenge), `CircuitOpenError` once the
- * breaker opens, and `DiscordRestError` for a malformed path. Error messages
- * name the masked route, never the full path, so webhook tokens stay out.
+ * Resolves to the parsed JSON body (or text, an image as a data URI, or `undefined` for 204).
+ * Rejects with `DiscordApiError` for an error status (`CaptchaRequiredError` for a CAPTCHA challenge,
+ * `MfaRequiredError` when MFA must be verified), `CircuitOpenError` once the breaker opens,
+ * and `DiscordRestError` for a malformed path.
+ * Error messages name the masked route, never the full path, so webhook tokens stay out.
  *
  * @example
  * const rest = createRestClient({
@@ -177,6 +186,10 @@ export const createRestClient = ({
     const captcha = CaptchaBodySchema.safeParse(responseBody)
     if (captcha.success) {
       throw new CaptchaRequiredError(route, response.status, captcha.data.captcha_service)
+    }
+    const mfa = MfaBodySchema.safeParse(responseBody)
+    if (mfa.success) {
+      throw new MfaRequiredError(route, response.status, mfa.data.mfa.ticket, mfa.data.mfa.methods)
     }
     const error = ErrorBodySchema.safeParse(responseBody)
     throw new DiscordApiError(

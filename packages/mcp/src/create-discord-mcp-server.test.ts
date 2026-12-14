@@ -1,8 +1,10 @@
 import {
   allTools,
+  createMfaVerifier,
   DiscordApiError,
   defaultTools,
   defineTool,
+  MfaRequiredError,
   type RestClient,
   withoutGatewayStore,
 } from '@djsk/discord-mcp-cli-core'
@@ -23,7 +25,10 @@ type ConnectOptions = {
   audit?: { record: (entry: Record<string, unknown>) => Promise<void> }
   auditReads?: boolean
   confirm?: ConfirmSettings
-  answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } }
+  answer?: (message: string) => {
+    action: 'accept' | 'decline'
+    content?: Record<string, string | boolean>
+  }
   fixedArguments?: ReadonlyMap<string, Readonly<Record<string, unknown>>>
 }
 
@@ -37,11 +42,16 @@ const connect = async ({
   answer,
   fixedArguments,
 }: ConnectOptions = {}) => {
-  const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
+  const request = vi.fn(
+    async (..._args: unknown[]): Promise<unknown> => ({ id: '1', content: 'hi' }),
+  )
+  const rest = { request } as unknown as RestClient
+  const mfaVerifier = createMfaVerifier(rest)
   const get = vi.fn(async (profile?: string) => ({
     name: profile ?? 'main',
     profileType,
-    rest: { request } as unknown as RestClient,
+    rest,
+    mfaVerifier: () => mfaVerifier,
     context: withoutGatewayStore('No Gateway store in this test'),
   }))
   const server = createDiscordMcpServer({
@@ -393,6 +403,144 @@ describe('createDiscordMcpServer', () => {
         expect(request).toHaveBeenCalledTimes(1)
         expect(record.mock.calls[0][0].input).toEqual(deleteMessage.arguments)
       })
+    })
+  })
+
+  describe('verifying MFA', () => {
+    const GUILD = '323456789012345678'
+    const renameGuild = defineTool({
+      name: 'test_rename_guild',
+      command: ['test', 'rename'],
+      toolset: 'default',
+      title: 'Rename a guild',
+      description: 'Rename a guild.',
+      profileTypes: ['user'],
+      access: 'destructive',
+      routes: ['PATCH /guilds/{guild_id}'],
+      input: { guild_id: z.string(), name: z.string() },
+      run: (rest, { guild_id, name }) =>
+        rest.request('PATCH', `/guilds/${guild_id}`, { body: { name } }),
+    })
+    const call = { name: 'test_rename_guild', arguments: { guild_id: GUILD, name: 'new' } }
+    const question = `Rename a guild? {"guild_id":"${GUILD}","name":"new"}`
+    const mfaQuestion = `${question} Discord asks for multi-factor authentication first: enter the code from your authenticator app, or a backup code.`
+
+    // Stands in for Discord: the guild route needs the JWT that /mfa/finish gives for code 123456.
+    const actLikeDiscord = (request: ReturnType<typeof vi.fn>) =>
+      request.mockImplementation(
+        async (
+          _method: string,
+          path: string,
+          options: { body?: unknown; headers?: Record<string, string> } = {},
+        ) => {
+          if (path === '/mfa/finish') {
+            if ((options.body as { data: string }).data !== '123456') {
+              throw new DiscordApiError(
+                'POST /mfa/finish',
+                400,
+                60008,
+                undefined,
+                'Invalid two-factor code',
+              )
+            }
+            return { token: 'jwt' }
+          }
+          if (options.headers?.['X-Discord-MFA-Authorization'] === 'jwt') return { id: GUILD }
+          throw new MfaRequiredError(`PATCH /guilds/${GUILD}`, 401, 'ticket', [{ type: 'totp' }])
+        },
+      )
+    const paths = (request: ReturnType<typeof vi.fn>) =>
+      request.mock.calls.map(([method, path]) => `${method} ${path}`)
+
+    it('asks the person for a code, verifies it and retries the call', async () => {
+      const answer = vi.fn(() => ({ action: 'accept' as const, content: { code: ' 123456 ' } }))
+      const { client, request } = await connect({
+        profileType: 'user',
+        tools: [renameGuild],
+        answer,
+      })
+      actLikeDiscord(request)
+      const result = await client.callTool(call)
+      expect(result.isError).toBeFalsy()
+      expect(answer.mock.calls).toEqual([[mfaQuestion]])
+      expect(paths(request)).toEqual([
+        `PATCH /guilds/${GUILD}`,
+        `PATCH /guilds/${GUILD}`,
+        'POST /mfa/finish',
+        `PATCH /guilds/${GUILD}`,
+      ])
+      expect(request.mock.calls[2][2]).toEqual({
+        body: { ticket: 'ticket', mfa_type: 'totp', data: '123456' },
+      })
+    })
+
+    it('asks once for a call that is confirmed too, since the code question names the call', async () => {
+      const answers: { action: 'accept'; content: Record<string, string | boolean> }[] = [
+        { action: 'accept', content: { confirm: true } },
+        { action: 'accept', content: { code: '123456' } },
+      ]
+      const answer = vi.fn(() => answers.shift() ?? { action: 'decline' as const })
+      const { client, request } = await connect({
+        profileType: 'user',
+        tools: [renameGuild],
+        confirm: { mode: 'elicit', writes: false },
+        answer,
+      })
+      actLikeDiscord(request)
+      const result = await client.callTool(call)
+      expect(result.isError).toBeFalsy()
+      expect(answer.mock.calls).toEqual([[question], [mfaQuestion]])
+    })
+
+    it('does not ask again while the JWT lasts', async () => {
+      const answer = vi.fn(() => ({ action: 'accept' as const, content: { code: '123456' } }))
+      const { client, request } = await connect({
+        profileType: 'user',
+        tools: [renameGuild],
+        answer,
+      })
+      actLikeDiscord(request)
+      await client.callTool(call)
+      const second = await client.callTool(call)
+      expect(second.isError).toBeFalsy()
+      expect(answer).toHaveBeenCalledTimes(1)
+    })
+
+    it('sends no code when the person declines', async () => {
+      const { client, request } = await connect({
+        profileType: 'user',
+        tools: [renameGuild],
+        answer: () => ({ action: 'decline' }),
+      })
+      actLikeDiscord(request)
+      const result = await client.callTool(call)
+      expect(text(result)).toBe(
+        'test_rename_guild needs multi-factor authentication, which was not given.',
+      )
+      expect(paths(request)).not.toContain('POST /mfa/finish')
+    })
+
+    it("reports Discord's refusal of a wrong code without asking again", async () => {
+      const answer = vi.fn(() => ({ action: 'accept' as const, content: { code: '000000' } }))
+      const { client, request } = await connect({
+        profileType: 'user',
+        tools: [renameGuild],
+        answer,
+      })
+      actLikeDiscord(request)
+      const result = await client.callTool(call)
+      expect(text(result)).toBe(
+        'POST /mfa/finish failed with 400 (code 60008): Invalid two-factor code',
+      )
+      expect(answer).toHaveBeenCalledTimes(1)
+    })
+
+    it('reports the requirement when the client cannot ask the person', async () => {
+      const { client, request } = await connect({ profileType: 'user', tools: [renameGuild] })
+      actLikeDiscord(request)
+      const outcome = await client.callTool(call).catch((error: unknown) => error)
+      expect(outcome instanceof Error || (outcome as { isError?: boolean }).isError).toBe(true)
+      expect(paths(request)).not.toContain('POST /mfa/finish')
     })
   })
 

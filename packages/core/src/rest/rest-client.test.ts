@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CaptchaRequiredError, CircuitOpenError, DiscordApiError, DiscordRestError } from './errors'
+import {
+  CaptchaRequiredError,
+  CircuitOpenError,
+  DiscordApiError,
+  DiscordRestError,
+  MfaRequiredError,
+} from './errors'
 import { createRestClient } from './rest-client'
 
 const json = (body: unknown, init: ResponseInit = {}) =>
@@ -158,6 +164,36 @@ describe('createRestClient', () => {
       'POST /users/@me/channels failed with 400: Discord asked for a CAPTCHA (hcaptcha). This tool does not solve CAPTCHAs; do this action once in the official Discord client, then try again.',
     )
     expect(JSON.stringify(error)).not.toMatch(/site-key|rq-data|rq-token/)
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports an MFA requirement with its ticket and methods, keeping the ticket out of the message', async () => {
+    const fetch = createFetch(
+      json(
+        {
+          message: 'Two factor is required for this operation',
+          code: 60003,
+          mfa: {
+            ticket: 'mfa-ticket',
+            methods: [{ type: 'totp', backup_codes_allowed: true }, { type: 'sms' }],
+          },
+        },
+        { status: 401 },
+      ),
+    )
+    const error = await client(fetch)
+      .request('PATCH', '/guilds/1', { body: { name: 'x' } })
+      .catch((caught: unknown) => caught)
+    expect(error).toBeInstanceOf(MfaRequiredError)
+    expect(error).toMatchObject({
+      status: 401,
+      code: 60003,
+      ticket: 'mfa-ticket',
+      methods: [{ type: 'totp', backup_codes_allowed: true }, { type: 'sms' }],
+    })
+    expect((error as Error).message).toBe(
+      'PATCH /guilds/1 failed with 401 (code 60003): Discord asked for multi-factor authentication (totp, sms). Run this where a person can enter an authenticator or backup code, or do it in the official Discord client.',
+    )
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 

@@ -58,13 +58,17 @@ export type { MessageParts } from './message/send-in-parts'
 export { sendInParts } from './message/send-in-parts'
 export { MESSAGE_CONTENT_LIMIT, splitMessage } from './message/split-message'
 export type { CircuitBreakerOptions } from './rest/circuit-breaker'
+export type { MfaVerifier } from './rest/create-mfa-verifier'
+export { codeMfaType, createMfaVerifier } from './rest/create-mfa-verifier'
 export type { ProfileRestClientOptions } from './rest/create-profile-rest-client'
 export { createProfileRestClient } from './rest/create-profile-rest-client'
+export type { MfaMethod } from './rest/errors'
 export {
   CaptchaRequiredError,
   CircuitOpenError,
   DiscordApiError,
   DiscordRestError,
+  MfaRequiredError,
 } from './rest/errors'
 export type { MentionType } from './rest/limit-mentions'
 export { limitMentions, MENTION_TYPES } from './rest/limit-mentions'

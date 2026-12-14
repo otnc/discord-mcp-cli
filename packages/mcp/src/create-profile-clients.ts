@@ -1,7 +1,9 @@
 import {
   type Config,
+  createMfaVerifier,
   createProfileRestClient,
   type MentionType,
+  type MfaVerifier,
   NoProfileSelectedError,
   resolveProfile,
   selectProfile,
@@ -65,7 +67,16 @@ export const createProfileClients = ({
       allowedMentions,
     })
     for (const warning of warnings) warn(warning)
-    return { name, profileType: profile.type, rest, context: toolContext(name) }
+    // One per caller, so a code one person typed does not verify another person's calls.
+    const mfaVerifiers = new Map<string | undefined, MfaVerifier>()
+    const mfaVerifier = (subject: string | undefined) => {
+      const existing = mfaVerifiers.get(subject)
+      if (existing) return existing
+      const created = createMfaVerifier(rest)
+      mfaVerifiers.set(subject, created)
+      return created
+    }
+    return { name, profileType: profile.type, rest, mfaVerifier, context: toolContext(name) }
   }
 
   const get = (profileName = defaultProfileName) => {

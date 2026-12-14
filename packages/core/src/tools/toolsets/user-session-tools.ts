@@ -22,7 +22,7 @@ export const userSessionTools = [
     command: ['session', 'log-out'],
     title: 'Log out sessions',
     description:
-      'Log out devices and browsers by the id_hash discord_list_sessions gives. Discord asks for two-factor authentication here when the account has it, which this tool cannot answer, so it then fails.',
+      'Log out devices and browsers by the id_hash discord_list_sessions gives. Discord asks for multi-factor authentication here when the account has it: the person is asked for a code from their authenticator app or a backup code.',
     profileTypes: USER_ONLY,
     access: 'destructive',
     routes: ['POST /auth/sessions/logout'],

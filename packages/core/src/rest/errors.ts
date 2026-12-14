@@ -48,6 +48,33 @@ export class CaptchaRequiredError extends DiscordApiError {
   }
 }
 
+/** A way Discord offers to verify MFA, such as `totp`, `sms`, `backup`, `webauthn` or `password`. */
+export type MfaMethod = { type: string; backup_codes_allowed?: boolean }
+
+/**
+ * Discord asked a user account to verify multi-factor authentication before
+ * the action (401, code 60003). `ticket` and `methods` are what
+ * `createMfaVerifier` needs to finish the verification and retry the request.
+ */
+export class MfaRequiredError extends DiscordApiError {
+  override name = 'MfaRequiredError'
+
+  constructor(
+    route: string,
+    status: number,
+    readonly ticket: string,
+    readonly methods: readonly MfaMethod[],
+  ) {
+    super(
+      route,
+      status,
+      60003,
+      undefined,
+      `Discord asked for multi-factor authentication (${methods.map((method) => method.type).join(', ')}). Run this where a person can enter an authenticator or backup code, or do it in the official Discord client.`,
+    )
+  }
+}
+
 /**
  * The client stopped sending requests after repeated 401, 403 or 429
  * responses, to stay clear of Discord's invalid request limit.

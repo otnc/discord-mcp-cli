@@ -42,4 +42,11 @@ describe('createProfileClients', () => {
     env.DISCORD_BOT_TOKEN = 'bot-token'
     await expect(clients.get()).resolves.toMatchObject({ profileType: 'bot' })
   })
+
+  it("keeps one MFA verifier per caller, so one person's code does not verify another's calls", async () => {
+    const client = await createProfileClients({ ...options, env: { DISCORD_BOT_TOKEN: 'x' } }).get()
+    expect(client.mfaVerifier('alice')).toBe(client.mfaVerifier('alice'))
+    expect(client.mfaVerifier('alice')).not.toBe(client.mfaVerifier('bob'))
+    expect(client.mfaVerifier(undefined)).not.toBe(client.mfaVerifier('alice'))
+  })
 })
