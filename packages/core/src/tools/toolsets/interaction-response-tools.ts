@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { messageContent, snowflake } from '../fields'
+import { allowedMentions, messageContent, snowflake } from '../fields'
 import { messageComponents } from '../message-components'
 import { messageEmbeds } from '../message-embeds'
 import {
@@ -30,6 +30,7 @@ const callbackData = z
   .looseObject({
     content: z.string().max(2000).optional(),
     embeds: messageEmbeds.optional(),
+    allowed_mentions: allowedMentions,
     components: z
       .array(z.looseObject({ type: z.int().min(1) }))
       .max(40)

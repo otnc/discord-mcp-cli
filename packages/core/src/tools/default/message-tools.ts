@@ -20,6 +20,7 @@ import {
   keptAttachments,
   messageFlags,
   messageNonce,
+  sharedClientTheme,
   stickerIds,
   tts,
 } from '../message-options'
@@ -115,10 +116,7 @@ export const messageTools = [
       flags: messageFlags(['SUPPRESS_EMBEDS', 'SUPPRESS_NOTIFICATIONS', 'IS_COMPONENTS_V2']),
       tts,
       ...messageNonce,
-      shared_client_theme: z
-        .record(z.string(), z.unknown())
-        .optional()
-        .describe('A client theme to share, as defined by the Discord API'),
+      shared_client_theme: sharedClientTheme,
     },
     run: (
       rest,
@@ -136,6 +134,7 @@ export const messageTools = [
         nonce,
         enforce_nonce,
         shared_client_theme,
+        allowed_mentions,
       },
     ) => {
       if (nonce !== undefined && content !== undefined && content.length > 2000) {
@@ -152,7 +151,7 @@ export const messageTools = [
           }),
         {
           content,
-          every: { flags: flagBits(flags), tts },
+          every: { flags: flagBits(flags), tts, allowed_mentions },
           first: {
             ...(reply_to === undefined
               ? {}

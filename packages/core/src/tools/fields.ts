@@ -105,8 +105,41 @@ export const reactionPath = (channelId: string, messageId: string, emoji: string
 /** Longer content is sent as several messages; this caps one call at 10 of them. */
 const MAX_SPLIT_CONTENT = 20_000
 
+/**
+ * Who a message may ping. The server's allowed mentions setting still applies
+ * on top, so a call can only narrow it.
+ */
+export const allowedMentions = z
+  .object({
+    parse: z
+      .array(z.enum(['users', 'roles', 'everyone']))
+      .optional()
+      .describe(
+        'Mention types in the content that ping: users, roles, everyone for @everyone and @here',
+      ),
+    users: z
+      .array(snowflake('User'))
+      .max(100)
+      .optional()
+      .describe('Only these mentioned users ping; leave users out of parse then'),
+    roles: z
+      .array(snowflake('Role'))
+      .max(100)
+      .optional()
+      .describe('Only these mentioned roles ping; leave roles out of parse then'),
+    replied_user: z
+      .boolean()
+      .optional()
+      .describe('Whether a reply pings its author (default false)'),
+  })
+  .optional()
+  .describe(
+    'Who the message may ping; {} pings nobody. Without it, everything mentioned pings, within what the server allows',
+  )
+
 export const messageContent = {
   content: z.string().max(2000).optional().describe('Message text, up to 2000 characters'),
+  allowed_mentions: allowedMentions,
   embeds: messageEmbeds
     .optional()
     .describe(

@@ -1,8 +1,16 @@
 import { z } from 'zod'
+import { attachmentUploads, messageFiles } from '../../message/message-files'
 import { defineTool } from '../define-tool'
 import { messageContent, snowflake } from '../fields'
 import { messageComponents } from '../message-components'
-import { flagBits, messageFlags, messageNonce, stickerIds, tts } from '../message-options'
+import {
+  flagBits,
+  messageFlags,
+  messageNonce,
+  sharedClientTheme,
+  stickerIds,
+  tts,
+} from '../message-options'
 import { messagePoll } from '../message-poll'
 
 const BOT_ONLY = ['bot'] as const
@@ -308,7 +316,8 @@ export const socialSdkTools = [
     toolset: 'social-sdk',
     command: ['lobby', 'send'],
     title: 'Send a lobby message',
-    description: 'Send a message to a lobby.',
+    description:
+      'Send a message to a lobby, with content, embeds, files, components, a poll or stickers.',
     profileTypes: BOT_ONLY,
     access: 'write',
     routes: ['POST /lobbies/{lobby_id}/messages'],
@@ -316,15 +325,18 @@ export const socialSdkTools = [
       ...lobby,
       ...messageContent,
       reply_to: snowflake('Message').optional().describe('Reply to this message in the lobby'),
+      files: messageFiles,
       components: messageComponents,
       poll: messagePoll,
       sticker_ids: stickerIds,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'SUPPRESS_NOTIFICATIONS', 'IS_COMPONENTS_V2']),
       tts,
       ...messageNonce,
+      shared_client_theme: sharedClientTheme,
     },
-    run: (rest, { lobby_id, reply_to, flags, ...body }) =>
-      rest.request('POST', `/lobbies/${lobby_id}/messages`, {
+    run: (rest, { lobby_id, reply_to, flags, files, ...body }) => {
+      const upload = files && attachmentUploads(files)
+      return rest.request('POST', `/lobbies/${lobby_id}/messages`, {
         body: {
           ...body,
           message_reference:
@@ -332,8 +344,11 @@ export const socialSdkTools = [
               ? undefined
               : { message_id: reply_to, fail_if_not_exists: false },
           flags: flagBits(flags),
+          attachments: upload?.attachments,
         },
-      }),
+        files: upload?.uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_set_message_moderation_metadata',

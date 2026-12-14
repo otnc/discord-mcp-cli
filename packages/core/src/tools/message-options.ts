@@ -47,6 +47,31 @@ export const stickerIds = z
   .optional()
   .describe('Stickers to send, up to 3')
 
+/** A custom client theme shared in a message, which recipients can apply. */
+export const sharedClientTheme = z
+  .object({
+    colors: z
+      .array(z.string().regex(/^[0-9a-fA-F]{6}$/))
+      .min(1)
+      .max(5)
+      .describe('1 to 5 hex colors without #, such as ff0000'),
+    gradient_angle: z.int().min(0).max(360).describe('Angle of the gradient in degrees'),
+    base_mix: z
+      .int()
+      .min(0)
+      .max(100)
+      .describe('How much of the base theme shows through, 0 to 100'),
+    base_theme: z
+      .int()
+      .min(0)
+      .max(4)
+      .nullable()
+      .optional()
+      .describe('0 unset, 1 dark, 2 light, 3 darker, 4 midnight'),
+  })
+  .optional()
+  .describe('A custom client theme to share in the message, which recipients can apply')
+
 export const tts = z.boolean().optional().describe('Read the message aloud with text to speech')
 
 export const messageNonce = {
