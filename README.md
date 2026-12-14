@@ -2,7 +2,10 @@
 
 > Discord operations from the command line and MCP, with bot, webhook and OAuth2 auth.
 
-[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/otnc/discord-mcp-cli/ci.yml?branch=main)](https://github.com/otnc/discord-mcp-cli/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/otnc/discord-mcp-cli/ci.yml?branch=main&label=build)](https://github.com/otnc/discord-mcp-cli/actions/workflows/ci.yml)
+[![npm @djsk/discord-cli](https://img.shields.io/npm/v/@djsk/discord-cli?label=%40djsk%2Fdiscord-cli)](https://www.npmjs.com/package/@djsk/discord-cli)
+[![npm @djsk/discord-mcp](https://img.shields.io/npm/v/@djsk/discord-mcp?label=%40djsk%2Fdiscord-mcp)](https://www.npmjs.com/package/@djsk/discord-mcp)
+[![GitHub stars](https://img.shields.io/github/stars/otnc/discord-mcp-cli)](https://github.com/otnc/discord-mcp-cli/stargazers)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 [![技術者倫理|遵守済み](https://gijutsusharin.li/badge.svg)](https://gijutsusharin.li)
 

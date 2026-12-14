@@ -2,6 +2,12 @@
 
 > Discord operations from the command line, with bot, webhook and OAuth2 auth.
 
+[![npm](https://img.shields.io/npm/v/@djsk/discord-cli)](https://www.npmjs.com/package/@djsk/discord-cli)
+[![npm downloads](https://img.shields.io/npm/dm/@djsk/discord-cli)](https://www.npmjs.com/package/@djsk/discord-cli)
+[![Node.js](https://img.shields.io/node/v/@djsk/discord-cli)](https://www.npmjs.com/package/@djsk/discord-cli)
+[![Build](https://img.shields.io/github/actions/workflow/status/otnc/discord-mcp-cli/ci.yml?branch=main&label=build)](https://github.com/otnc/discord-mcp-cli/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/otnc/discord-mcp-cli)](https://github.com/otnc/discord-mcp-cli/stargazers)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/otnc/discord-mcp-cli#license)
 [![技術者倫理|遵守済み](https://gijutsusharin.li/badge.svg)](https://gijutsusharin.li)
 
 ## Install
