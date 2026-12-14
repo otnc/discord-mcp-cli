@@ -17,7 +17,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`channels-admin`](#channels-admin) | 12 |
 | [`threads`](#threads) | 7 |
 | [`message-extras`](#message-extras) | 7 |
-| [`roles`](#roles) | 9 |
+| [`roles`](#roles) | 11 |
 | [`webhooks-admin`](#webhooks-admin) | 5 |
 | [`invites`](#invites) | 8 |
 | [`events`](#events) | 12 |
@@ -40,6 +40,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`user-saved-messages`](#user-saved-messages) | 3 |
 | [`user-connections`](#user-connections) | 3 |
 | [`user-sessions`](#user-sessions) | 2 |
+| [`user-guild-owner`](#user-guild-owner) | 7 |
 | [`applications`](#applications) | 23 |
 | [`monetization`](#monetization) | 5 |
 | [`interaction-responses`](#interaction-responses) | 4 |
@@ -187,6 +188,8 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_count_role_members` | `discord-cli role member-counts` | bot, user | read | Count members per role |
 | `discord_move_roles` | `discord-cli role move` | bot, user | write | Reorder roles |
 | `discord_get_guild_permissions` | `discord-cli role permissions` | bot, user | read | Get permissions in a guild |
+| `discord_list_role_member_ids` | `discord-cli role member-ids` | user | read | List the members of a role |
+| `discord_add_role_members` | `discord-cli role add-members` | user | write | Give a role to several members |
 
 ## webhooks-admin
 
@@ -430,6 +433,18 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | --- | --- | --- | --- | --- |
 | `discord_list_sessions` | `discord-cli session list` | user | read | List logged-in sessions |
 | `discord_log_out_sessions` | `discord-cli session log-out` | user | destructive | Log out sessions |
+
+## user-guild-owner
+
+| Tool | Command | Profiles | Kind | What it does |
+| --- | --- | --- | --- | --- |
+| `discord_create_guild` | `discord-cli guild create` | user | write | Create a guild |
+| `discord_delete_guild` | `discord-cli guild delete` | user | destructive, confirmed | Delete a guild |
+| `discord_send_guild_transfer_code` | `discord-cli guild send-transfer-code` | user | write | Email a guild transfer code |
+| `discord_transfer_guild` | `discord-cli guild transfer` | user | destructive, confirmed | Transfer a guild |
+| `discord_set_vanity_url` | `discord-cli guild set-vanity-url` | user | write | Set the vanity invite |
+| `discord_set_guild_mfa_level` | `discord-cli guild set-mfa-level` | user | write | Set the guild 2FA requirement |
+| `discord_get_guild_insights` | `discord-cli guild insights` | user | read | Get guild insights |
 
 ## applications
 

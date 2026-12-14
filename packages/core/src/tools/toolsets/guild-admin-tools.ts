@@ -17,6 +17,7 @@ const templateCode = z.string().min(1).describe('Template code, from its discord
 const VERIFICATION_LEVELS = { none: 0, low: 1, medium: 2, high: 3, very_high: 4 } as const
 const CONTENT_FILTERS = { disabled: 0, members_without_roles: 1, all_members: 2 } as const
 const NOTIFICATIONS = { all_messages: 0, only_mentions: 1 } as const
+const CONTENT_LEVELS = { not_rated: 0, explicit: 1, safe: 2, age_restricted: 3 } as const
 const PROMPT_TYPES = { multiple_choice: 0, dropdown: 1 } as const
 const onboardingPrompts = z
   .array(
@@ -132,6 +133,12 @@ export const guildAdminTools = [
         .boolean()
         .optional()
         .describe('Show the boost progress bar under the guild name'),
+      owner_configured_content_level: z
+        .enum(['not_rated', 'explicit', 'safe', 'age_restricted'])
+        .optional()
+        .describe(
+          "The owner's rating of the guild's content: explicit is for adults only, age_restricted has mildly mature content",
+        ),
       reason: auditLogReason,
     },
     run: (
@@ -141,6 +148,7 @@ export const guildAdminTools = [
         verification_level,
         explicit_content_filter,
         default_message_notifications,
+        owner_configured_content_level,
         reason,
         ...body
       },
@@ -158,6 +166,10 @@ export const guildAdminTools = [
             default_message_notifications === undefined
               ? undefined
               : NOTIFICATIONS[default_message_notifications],
+          owner_configured_content_level:
+            owner_configured_content_level === undefined
+              ? undefined
+              : CONTENT_LEVELS[owner_configured_content_level],
         },
         reason,
       }),

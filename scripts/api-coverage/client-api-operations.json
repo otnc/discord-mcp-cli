@@ -95,6 +95,141 @@
       "name": "Remove Friend Suggestion"
     },
     {
+      "method": "POST",
+      "path": "/guilds",
+      "name": "Create Guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/templates/{code}",
+      "name": "Use Guild Template"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}",
+      "name": "Delete Guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/new-members-by-discord-tenure",
+      "name": "List Guild Audience New Members by Discord Tenure"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/participators-by-guild-tenure",
+      "name": "List Guild Audience Participators by Guild Tenure"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/participators-by-platform",
+      "name": "List Guild Audience Participators by Platform"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/participators-by-reg-country",
+      "name": "List Guild Audience Participators by Registration Country"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/announcements-by-channel",
+      "name": "List Guild Channel Following by Channel"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/following-guild-size-by-channel",
+      "name": "List Guild Channel Following Guild Size by Channel"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/overview",
+      "name": "List Guild Channel Following Overview"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/reach",
+      "name": "List Guild Channel Following Reach"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/base",
+      "name": "List Guild Engagement Base"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/muters",
+      "name": "List Guild Engagement Muters"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/overview",
+      "name": "List Guild Engagement Overview"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/pruneable-members",
+      "name": "List Guild Engagement Pruneable Members"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/text-channels",
+      "name": "List Guild Engagement Text Channels"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/voice-channels",
+      "name": "List Guild Engagement Voice Channels"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/activation",
+      "name": "List Guild Growth Activation Percentages"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins",
+      "name": "List Guild Growth Activation Joins"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins-by-invite-link",
+      "name": "List Guild Growth Activation Joins by Invite"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins-by-referrer",
+      "name": "List Guild Growth Activation Joins by Referrer"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins-by-source",
+      "name": "List Guild Growth Activation Joins by Sources"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/leavers",
+      "name": "List Guild Growth Activation Leavers"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/membership",
+      "name": "List Guild Growth Activation Membership"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/overview",
+      "name": "List Guild Growth Activation Overview"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/retention",
+      "name": "List Guild Growth Activation Retention"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/welcome-screen/funnel",
+      "name": "List Guild Welcome Screen Funnel"
+    },
+    {
       "method": "GET",
       "path": "/guilds/{guild_id}/application-command-index",
       "name": "Get Guild Application Command Index"
@@ -121,6 +256,11 @@
     },
     {
       "method": "POST",
+      "path": "/guilds/{guild_id}/mfa",
+      "name": "Modify Guild MFA Level"
+    },
+    {
+      "method": "POST",
       "path": "/guilds/{guild_id}/onboarding-responses",
       "name": "Create Guild Onboarding Responses"
     },
@@ -128,6 +268,11 @@
       "method": "PUT",
       "path": "/guilds/{guild_id}/onboarding-responses",
       "name": "Modify Guild Onboarding Responses"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/pincode",
+      "name": "Get Guild Ownership Transfer Code"
     },
     {
       "method": "PUT",
@@ -170,6 +315,16 @@
       "name": "Get Guild Join Request Cooldown"
     },
     {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/{role_id}/member-ids",
+      "name": "List Guild Role Members"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/roles/{role_id}/members",
+      "name": "Add Guild Role Members"
+    },
+    {
       "method": "DELETE",
       "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me",
       "name": "Delete Guild Scheduled Event User"
@@ -178,6 +333,11 @@
       "method": "PUT",
       "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me",
       "name": "Create Guild Scheduled Event User"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/vanity-url",
+      "name": "Modify Guild Vanity Invite"
     },
     {
       "method": "DELETE",

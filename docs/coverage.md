@@ -134,7 +134,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | --- | --- | --- | --- | --- |
 | GET | `/guilds/templates/{code}` | get_guild_template | `discord_get_template` | 2026-12-04 |
 | GET | `/guilds/{guild_id}` | get_guild | `discord_get_guild` | 2026-12-04 |
-| PATCH | `/guilds/{guild_id}` | update_guild | `discord_edit_guild` |  |
+| PATCH | `/guilds/{guild_id}` | update_guild | `discord_edit_guild`, `discord_transfer_guild` |  |
 | GET | `/guilds/{guild_id}/audit-logs` | list_guild_audit_log_entries | `discord_get_audit_log` | 2026-12-04 |
 | GET | `/guilds/{guild_id}/auto-moderation/rules` | list_auto_moderation_rules | `discord_list_automod_rules` | 2026-12-04 |
 | POST | `/guilds/{guild_id}/auto-moderation/rules` | create_auto_moderation_rule | `discord_create_automod_rule` | 2026-12-04 |
@@ -387,13 +387,42 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
 | GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
 | DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
+| POST | `/guilds` | Create Guild | `discord_create_guild` |  |
+| POST | `/guilds/templates/{code}` | Use Guild Template | `discord_create_guild` |  |
+| DELETE | `/guilds/{guild_id}` | Delete Guild | `discord_delete_guild` |  |
+| GET | `/guilds/{guild_id}/analytics/audience/new-members-by-discord-tenure` | List Guild Audience New Members by Discord Tenure | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/audience/participators-by-guild-tenure` | List Guild Audience Participators by Guild Tenure | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/audience/participators-by-platform` | List Guild Audience Participators by Platform | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/audience/participators-by-reg-country` | List Guild Audience Participators by Registration Country | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/channel-following/announcements-by-channel` | List Guild Channel Following by Channel | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/channel-following/following-guild-size-by-channel` | List Guild Channel Following Guild Size by Channel | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/channel-following/overview` | List Guild Channel Following Overview | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/channel-following/reach` | List Guild Channel Following Reach | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/engagement/base` | List Guild Engagement Base | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/engagement/muters` | List Guild Engagement Muters | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/engagement/overview` | List Guild Engagement Overview | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/engagement/pruneable-members` | List Guild Engagement Pruneable Members | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/engagement/text-channels` | List Guild Engagement Text Channels | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/engagement/voice-channels` | List Guild Engagement Voice Channels | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/activation` | List Guild Growth Activation Percentages | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/joins` | List Guild Growth Activation Joins | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/joins-by-invite-link` | List Guild Growth Activation Joins by Invite | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/joins-by-referrer` | List Guild Growth Activation Joins by Referrer | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/joins-by-source` | List Guild Growth Activation Joins by Sources | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/leavers` | List Guild Growth Activation Leavers | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/membership` | List Guild Growth Activation Membership | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/overview` | List Guild Growth Activation Overview | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/growth-activation/retention` | List Guild Growth Activation Retention | `discord_get_guild_insights` |  |
+| GET | `/guilds/{guild_id}/analytics/welcome-screen/funnel` | List Guild Welcome Screen Funnel | `discord_get_guild_insights` |  |
 | GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification`, `discord_submit_join_request` | 2026-12-14 |
 | PATCH | `/guilds/{guild_id}/member-verification` | Modify Guild Member Verification | `discord_edit_member_verification` |  |
 | POST | `/guilds/{guild_id}/members-search` | Search Guild Members | `discord_filter_members` |  |
 | PUT | `/guilds/{guild_id}/members/@me` | Join Guild | `discord_join_guild` |  |
+| POST | `/guilds/{guild_id}/mfa` | Modify Guild MFA Level | `discord_set_guild_mfa_level` |  |
 | POST | `/guilds/{guild_id}/onboarding-responses` | Create Guild Onboarding Responses | `discord_answer_onboarding` |  |
 | PUT | `/guilds/{guild_id}/onboarding-responses` | Modify Guild Onboarding Responses | `discord_answer_onboarding` |  |
+| PUT | `/guilds/{guild_id}/pincode` | Get Guild Ownership Transfer Code | `discord_send_guild_transfer_code` |  |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
 | DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
 | PATCH | `/guilds/{guild_id}/profile/@me` | Modify Guild Member Profile | `discord_edit_guild_profile` |  |
@@ -402,8 +431,11 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | POST | `/guilds/{guild_id}/requests/@me` | Reset Guild Join Request | `discord_withdraw_join_request` |  |
 | PUT | `/guilds/{guild_id}/requests/@me` | Create Guild Join Request | `discord_submit_join_request` |  |
 | GET | `/guilds/{guild_id}/requests/@me/cooldown` | Get Guild Join Request Cooldown | `discord_get_join_request_cooldown` |  |
+| GET | `/guilds/{guild_id}/roles/{role_id}/member-ids` | List Guild Role Members | `discord_list_role_member_ids` |  |
+| PATCH | `/guilds/{guild_id}/roles/{role_id}/members` | Add Guild Role Members | `discord_add_role_members` |  |
 | DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Delete Guild Scheduled Event User | `discord_set_event_interest` |  |
 | PUT | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Create Guild Scheduled Event User | `discord_set_event_interest` |  |
+| PATCH | `/guilds/{guild_id}/vanity-url` | Modify Guild Vanity Invite | `discord_set_vanity_url` |  |
 | DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
 | POST | `/hypesquad/online` | Join HypeSquad Online | `discord_join_hypesquad` |  |
 | POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |

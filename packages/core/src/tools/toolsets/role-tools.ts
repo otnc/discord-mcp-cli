@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake, USER_ONLY } from '../fields'
 
 const rgb = z.int().min(0).max(0xffffff)
 
@@ -190,5 +190,41 @@ export const roleTools = [
     },
     run: (rest, { guild_id, target_id, target_type }) =>
       rest.request('GET', `/guilds/${guild_id}/permissions/${target_type}/${target_id}`),
+  }),
+  defineTool({
+    name: 'discord_list_role_member_ids',
+    toolset: 'roles',
+    command: ['role', 'member-ids'],
+    title: 'List the members of a role',
+    description:
+      'List the IDs of up to 100 members who have a role. Returns nothing for the @everyone role.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['GET /guilds/{guild_id}/roles/{role_id}/member-ids'],
+    input: { guild_id: snowflake('Guild'), role_id: snowflake('Role') },
+    run: (rest, { guild_id, role_id }) =>
+      rest.request('GET', `/guilds/${guild_id}/roles/${role_id}/member-ids`),
+  }),
+  defineTool({
+    name: 'discord_add_role_members',
+    toolset: 'roles',
+    command: ['role', 'add-members'],
+    title: 'Give a role to several members',
+    description:
+      'Give a role to up to 30 members in one call. Returns the updated members by ID. Needs Manage Roles.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/roles/{role_id}/members'],
+    input: {
+      guild_id: snowflake('Guild'),
+      role_id: snowflake('Role'),
+      member_ids: z.array(snowflake('Member')).min(1).max(30).describe('1 to 30 members'),
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, role_id, member_ids, reason }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/roles/${role_id}/members`, {
+        body: { member_ids },
+        reason,
+      }),
   }),
 ]

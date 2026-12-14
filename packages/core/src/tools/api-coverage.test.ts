@@ -6,6 +6,7 @@ import type { RequestOptions, RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
 import type { DiscordTool, ToolContext } from './define-tool'
 import { routePattern } from './route-pattern'
+import { INSIGHT_REPORTS } from './toolsets/guild-owner-tools'
 
 type Operation = { method: string; path: string; operationId: string }
 type PinnedSpec = {
@@ -55,6 +56,8 @@ const SAMPLE_CANDIDATES = [
 // Inputs that make a tool take each of its routes, or that its run checks need, on top of the sample input.
 const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_create_command: [{}, { guild_id: ID }],
+  discord_create_guild: [{}, { template_code: 'x' }],
+  discord_get_guild_insights: INSIGHT_REPORTS.map((report) => ({ report })),
   discord_delete_command: [{}, { guild_id: ID }],
   discord_edit_application: [{}, { application_id: ID }],
   discord_edit_command: [{}, { guild_id: ID }],

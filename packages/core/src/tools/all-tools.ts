@@ -7,6 +7,7 @@ import { emojiStickerTools } from './toolsets/emoji-sticker-tools'
 import { eventTools } from './toolsets/event-tools'
 import { guildAdminTools } from './toolsets/guild-admin-tools'
 import { guildMembershipTools } from './toolsets/guild-membership-tools'
+import { guildOwnerTools } from './toolsets/guild-owner-tools'
 import { inboxTools } from './toolsets/inbox-tools'
 import { interactionResponseTools } from './toolsets/interaction-response-tools'
 import { interactionTools } from './toolsets/interaction-tools'
@@ -66,6 +67,7 @@ export const allTools = [
   ...userSavedMessageTools,
   ...userConnectionTools,
   ...userSessionTools,
+  ...guildOwnerTools,
   ...applicationTools,
   ...monetizationTools,
   ...interactionResponseTools,
