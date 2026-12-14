@@ -47,10 +47,11 @@ export const webhookAdminTools = [
     input: {
       channel_id: snowflake('Channel'),
       name: z.string().min(1).max(80),
+      avatar: imageDataUri.optional(),
       reason: auditLogReason,
     },
-    run: (rest, { channel_id, name, reason }) =>
-      rest.request('POST', `/channels/${channel_id}/webhooks`, { body: { name }, reason }),
+    run: (rest, { channel_id, reason, ...body }) =>
+      rest.request('POST', `/channels/${channel_id}/webhooks`, { body, reason }),
   }),
   defineTool({
     name: 'discord_delete_webhook',

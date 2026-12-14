@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { BOT_OR_USER, snowflake, USER_ONLY } from '../fields'
+import { BOT_OR_USER, imageDataUri, snowflake, USER_ONLY } from '../fields'
 
 const NOTIFICATION_LEVELS = { all: 0, mentions: 1, nothing: 2 } as const
 const INDEFINITE = -1
@@ -41,14 +41,21 @@ export const guildMembershipTools = [
     name: 'discord_set_my_nickname',
     toolset: 'guild-membership',
     command: ['guild', 'set-nickname'],
-    title: 'Set your nickname in a guild',
-    description: 'Set your own nickname in a guild, or clear it with null.',
+    title: 'Set your nickname and guild profile',
+    description:
+      'Set your own nickname in a guild, and for a bot its guild avatar, banner and bio. Fields left out stay as they are; null clears one.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['PATCH /guilds/{guild_id}/members/@me'],
-    input: { guild_id: snowflake('Guild'), nick: z.string().min(1).max(32).nullable() },
-    run: (rest, { guild_id, nick }) =>
-      rest.request('PATCH', `/guilds/${guild_id}/members/@me`, { body: { nick } }),
+    input: {
+      guild_id: snowflake('Guild'),
+      nick: z.string().min(1).max(32).nullable().optional(),
+      avatar: imageDataUri.nullable().optional().describe('Avatar in this guild (bots only)'),
+      banner: imageDataUri.nullable().optional().describe('Banner in this guild (bots only)'),
+      bio: z.string().max(300).nullable().optional().describe('About me in this guild (bots only)'),
+    },
+    run: (rest, { guild_id, ...body }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/members/@me`, { body }),
   }),
   defineTool({
     name: 'discord_edit_guild_notifications',

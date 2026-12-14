@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
+
+const rgb = z.int().min(0).max(0xffffff)
 
 const roleSettings = {
   permissions: z
@@ -14,6 +16,24 @@ const roleSettings = {
     .max(0xffffff)
     .optional()
     .describe('RGB color as an integer, such as 16711680'),
+  colors: z
+    .strictObject({
+      primary_color: rgb,
+      secondary_color: rgb.nullable().optional().describe('Second color of a gradient'),
+      tertiary_color: rgb.nullable().optional().describe('Third color of a holographic style'),
+    })
+    .optional()
+    .describe('Gradient colors as RGB integers, which need the guild to have enhanced role colors'),
+  icon: imageDataUri
+    .nullable()
+    .optional()
+    .describe('Role icon, which needs the guild to have role icons; null removes it'),
+  unicode_emoji: z
+    .string()
+    .max(100)
+    .nullable()
+    .optional()
+    .describe('A Unicode emoji shown as the role icon, such as 🛡️'),
   hoist: z.boolean().optional().describe('Show members with this role separately'),
   mentionable: z.boolean().optional(),
 }

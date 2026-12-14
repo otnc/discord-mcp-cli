@@ -1,6 +1,13 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake } from '../fields'
+import {
+  auditLogReason,
+  BOT_OR_USER,
+  bypassesVerification,
+  imageDataUri,
+  memberFlags,
+  snowflake,
+} from '../fields'
 
 const guild = { guild_id: snowflake('Guild') }
 const nullableChannel = (what: string) =>
@@ -29,6 +36,17 @@ export const guildAdminTools = [
       icon: imageDataUri.nullable().optional(),
       banner: imageDataUri.nullable().optional(),
       splash: imageDataUri.nullable().optional(),
+      discovery_splash: imageDataUri
+        .nullable()
+        .optional()
+        .describe('Background of the guild in Server Discovery'),
+      home_header: imageDataUri.nullable().optional().describe('Header image of the guild home'),
+      features: z
+        .array(z.string().min(1))
+        .optional()
+        .describe(
+          'Every feature the guild should have, replacing the current list; only some can be turned on or off, such as COMMUNITY, DISCOVERABLE, INVITES_DISABLED and RAID_ALERTS_DISABLED',
+        ),
       verification_level: z.enum(['none', 'low', 'medium', 'high', 'very_high']).optional(),
       explicit_content_filter: z
         .enum(['disabled', 'members_without_roles', 'all_members'])
@@ -169,9 +187,12 @@ export const guildAdminTools = [
       roles: z.array(snowflake('Role')).optional().describe('Role IDs to give the member'),
       mute: z.boolean().optional(),
       deaf: z.boolean().optional(),
+      bypasses_verification: bypassesVerification,
     },
-    run: (rest, { guild_id, user_id, ...body }) =>
-      rest.request('PUT', `/guilds/${guild_id}/members/${user_id}`, { body }),
+    run: (rest, { guild_id, user_id, bypasses_verification, ...body }) =>
+      rest.request('PUT', `/guilds/${guild_id}/members/${user_id}`, {
+        body: { ...body, flags: memberFlags(bypasses_verification) },
+      }),
   }),
   defineTool({
     name: 'discord_get_new_member_welcome',

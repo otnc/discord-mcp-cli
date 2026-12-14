@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { auditLogReason, BOT_OR_USER, snowflake } from '../fields'
+import {
+  auditLogReason,
+  BOT_OR_USER,
+  bypassesVerification,
+  memberFlags,
+  snowflake,
+} from '../fields'
 
 /** Discord caps a timeout at 28 days. */
 const MAX_TIMEOUT_MINUTES = 28 * 24 * 60
@@ -29,6 +35,33 @@ export const moderationTools = [
           communication_disabled_until:
             minutes === 0 ? null : new Date(Date.now() + minutes * 60_000).toISOString(),
         },
+        reason,
+      }),
+  }),
+  defineTool({
+    name: 'discord_edit_member',
+    toolset: 'moderation',
+    command: ['member', 'edit'],
+    title: 'Edit a member',
+    description:
+      "Change a member's nickname or replace all their roles in one call. Fields left out stay as they are. Needs Manage Nicknames for the nickname and Manage Roles for roles.",
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['PATCH /guilds/{guild_id}/members/{user_id}'],
+    input: {
+      guild_id: snowflake('Guild'),
+      user_id: snowflake('User'),
+      nick: z.string().min(1).max(32).nullable().optional().describe('Nickname; null clears it'),
+      roles: z
+        .array(snowflake('Role'))
+        .optional()
+        .describe('Every role the member should have, replacing the current ones'),
+      bypasses_verification: bypassesVerification,
+      reason: auditLogReason,
+    },
+    run: (rest, { guild_id, user_id, bypasses_verification, reason, ...body }) =>
+      rest.request('PATCH', `/guilds/${guild_id}/members/${user_id}`, {
+        body: { ...body, flags: memberFlags(bypasses_verification) },
         reason,
       }),
   }),

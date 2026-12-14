@@ -12,7 +12,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Toolset | Tools |
 | --- | --- |
 | [`default`](#default) | 36 |
-| [`moderation`](#moderation) | 8 |
+| [`moderation`](#moderation) | 9 |
 | [`guild-admin`](#guild-admin) | 23 |
 | [`channels-admin`](#channels-admin) | 9 |
 | [`threads`](#threads) | 7 |
@@ -94,6 +94,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_timeout_member` | `discord-cli member timeout` | bot, user | write | Time out a member |
+| `discord_edit_member` | `discord-cli member edit` | bot, user | write | Edit a member |
 | `discord_kick_member` | `discord-cli member kick` | bot, user | destructive | Kick a member |
 | `discord_ban_member` | `discord-cli ban add` | bot, user | destructive | Ban a user |
 | `discord_unban_member` | `discord-cli ban remove` | bot, user | write | Unban a user |
@@ -286,7 +287,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | --- | --- | --- | --- | --- |
 | `discord_accept_invite` | `discord-cli invite accept` | user | write | Join a guild with an invite |
 | `discord_leave_guild` | `discord-cli guild leave` | bot, user | destructive | Leave a guild |
-| `discord_set_my_nickname` | `discord-cli guild set-nickname` | bot, user | write | Set your nickname in a guild |
+| `discord_set_my_nickname` | `discord-cli guild set-nickname` | bot, user | write | Set your nickname and guild profile |
 | `discord_edit_guild_notifications` | `discord-cli guild set-notifications` | user | write | Mute a guild or change its notifications |
 
 ## join-requests

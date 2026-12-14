@@ -163,7 +163,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/guilds/{guild_id}/members/search` | search_guild_members | `discord_search_members` | 2026-12-04 |
 | GET | `/guilds/{guild_id}/members/{user_id}` | get_guild_member | `discord_get_member` | 2026-12-04 |
 | PUT | `/guilds/{guild_id}/members/{user_id}` | add_guild_member | `discord_add_guild_member` |  |
-| PATCH | `/guilds/{guild_id}/members/{user_id}` | update_guild_member | `discord_timeout_member`, `discord_edit_member_voice` | 2026-12-04 |
+| PATCH | `/guilds/{guild_id}/members/{user_id}` | update_guild_member | `discord_timeout_member`, `discord_edit_member`, `discord_edit_member_voice` | 2026-12-04 |
 | DELETE | `/guilds/{guild_id}/members/{user_id}` | delete_guild_member | `discord_kick_member` |  |
 | PUT | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | add_guild_member_role | `discord_add_member_role` | 2026-12-04 |
 | DELETE | `/guilds/{guild_id}/members/{user_id}/roles/{role_id}` | delete_guild_member_role | `discord_remove_member_role` | 2026-12-04 |
