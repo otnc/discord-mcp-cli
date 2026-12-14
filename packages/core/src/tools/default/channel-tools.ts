@@ -41,13 +41,29 @@ export const channelTools = [
         .max(2000)
         .optional()
         .describe('First message of a forum or media post'),
+      applied_tags: z
+        .array(snowflake('Forum tag'))
+        .max(5)
+        .optional()
+        .describe(
+          'Tags of a forum or media post, from available_tags of the channel; required where the channel requires tags',
+        ),
       private: z.boolean().optional().describe('Create a private thread (text channels only)'),
       auto_archive_duration: z
         .union([z.literal(60), z.literal(1440), z.literal(4320), z.literal(10080)])
         .optional()
         .describe('Minutes of inactivity before the thread is archived'),
     },
-    run: (rest, { channel_id, name, message_id, content, auto_archive_duration, ...options }) => {
+    run: (
+      rest,
+      { channel_id, name, message_id, content, applied_tags, auto_archive_duration, ...options },
+    ) => {
+      const isForumPost = content !== undefined && message_id === undefined
+      if (applied_tags !== undefined && !isForumPost) {
+        throw new Error(
+          'applied_tags needs content and no message_id: only forum and media posts have tags.',
+        )
+      }
       if (message_id !== undefined) {
         return rest.request('POST', `/channels/${channel_id}/messages/${message_id}/threads`, {
           body: { name, auto_archive_duration },
@@ -57,7 +73,7 @@ export const channelTools = [
       const kind =
         content === undefined
           ? { type: options.private ? PRIVATE_THREAD : PUBLIC_THREAD }
-          : { message: { content } }
+          : { message: { content }, applied_tags }
       return rest.request('POST', `/channels/${channel_id}/threads`, {
         body: { name, auto_archive_duration, ...kind },
       })
