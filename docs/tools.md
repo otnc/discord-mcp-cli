@@ -40,7 +40,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`user-saved-messages`](#user-saved-messages) | 3 |
 | [`user-connections`](#user-connections) | 3 |
 | [`user-sessions`](#user-sessions) | 2 |
-| [`applications`](#applications) | 20 |
+| [`applications`](#applications) | 21 |
 | [`monetization`](#monetization) | 5 |
 | [`interaction-responses`](#interaction-responses) | 4 |
 | [`social-sdk`](#social-sdk) | 16 |
@@ -315,8 +315,8 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_list_dms` | `discord-cli dm list` | user | read | List DMs and group DMs |
-| `discord_create_group_dm` | `discord-cli group-dm create` | user | write | Create a group DM |
-| `discord_add_group_dm_recipient` | `discord-cli group-dm add` | user | write | Add someone to a group DM |
+| `discord_create_group_dm` | `discord-cli group-dm create` | bot, user | write | Create a group DM |
+| `discord_add_group_dm_recipient` | `discord-cli group-dm add` | bot, user | write | Add someone to a group DM |
 | `discord_remove_group_dm_recipient` | `discord-cli group-dm remove` | user | destructive | Remove someone from a group DM |
 | `discord_accept_message_request` | `discord-cli message-request accept` | user | write | Accept a message request |
 | `discord_reject_message_request` | `discord-cli message-request reject` | user | destructive | Reject a message request |
@@ -406,6 +406,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | --- | --- | --- | --- | --- |
 | `discord_get_application` | `discord-cli app get` | bot | read | Get an application |
 | `discord_edit_application` | `discord-cli app edit` | bot | write | Edit an application |
+| `discord_edit_bot_user` | `discord-cli bot edit` | bot | write | Edit the bot's user |
 | `discord_get_activity_instance` | `discord-cli app activity-instance` | bot | read | Get an Activity instance |
 | `discord_upload_application_attachment` | `discord-cli app upload-attachment` | bot | write | Upload an application attachment |
 | `discord_list_commands` | `discord-cli app-command list` | bot | read | List application commands |

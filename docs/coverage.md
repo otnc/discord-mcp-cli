@@ -325,7 +325,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
 | GET | `/users/@me` | get_my_user | `discord_get_current_user` | 2026-12-04 |
-| PATCH | `/users/@me` | update_my_user | `discord_edit_profile` |  |
+| PATCH | `/users/@me` | update_my_user | `discord_edit_profile`, `discord_edit_bot_user` |  |
 | GET | `/users/@me/applications/{application_id}/entitlements` | get_current_user_application_entitlements | `discord_list_my_entitlements` |  |
 | GET | `/users/@me/applications/{application_id}/role-connection` | get_application_user_role_connection | `discord_get_my_role_connection` |  |
 | PUT | `/users/@me/applications/{application_id}/role-connection` | update_application_user_role_connection | `discord_set_my_role_connection` |  |

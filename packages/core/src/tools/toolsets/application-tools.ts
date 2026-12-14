@@ -143,6 +143,28 @@ export const applicationTools = [
       }),
   }),
   defineTool({
+    name: 'discord_edit_bot_user',
+    toolset: 'applications',
+    command: ['bot', 'edit'],
+    title: "Edit the bot's user",
+    description:
+      "Change the bot's username, avatar or banner. Fields left out stay as they are; null removes an image. Discord limits how often a bot can change its username.",
+    profileTypes: BOT_ONLY,
+    access: 'write',
+    routes: ['PATCH /users/@me'],
+    input: {
+      username: z.string().min(2).max(32).optional(),
+      avatar: imageDataUri.nullable().optional(),
+      banner: imageDataUri.nullable().optional(),
+    },
+    run: (rest, body) => {
+      if (Object.keys(body).length === 0) {
+        throw new Error('Give at least one field to change.')
+      }
+      return rest.request('PATCH', '/users/@me', { body })
+    },
+  }),
+  defineTool({
     name: 'discord_get_activity_instance',
     toolset: 'applications',
     command: ['app', 'activity-instance'],

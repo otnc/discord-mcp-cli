@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { searchMessages } from '../../message/search-messages'
 import { defineTool } from '../define-tool'
-import { snowflake, USER_ONLY } from '../fields'
+import { BOT_OR_USER, snowflake, USER_ONLY } from '../fields'
 import { searchFilters, searchQuery } from '../search-filters'
 
 const ACCEPTED = 2
@@ -27,13 +27,30 @@ export const userDmTools = [
     toolset: 'user-dms',
     command: ['group-dm', 'create'],
     title: 'Create a group DM',
-    description: 'Start a group DM with up to 9 other users, who must be your friends.',
-    profileTypes: USER_ONLY,
+    description:
+      'Start a group DM. A user account gives recipients, up to 9 friends. A bot gives access_tokens of users who authorized it with the gdm.join scope, and may name them with nicks.',
+    profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['POST /users/@me/channels'],
-    input: { recipients: z.array(snowflake('User')).min(2).max(9) },
-    run: (rest, { recipients }) =>
-      rest.request('POST', '/users/@me/channels', { body: { recipients } }),
+    input: {
+      recipients: z.array(snowflake('User')).min(2).max(9).optional(),
+      access_tokens: z
+        .array(z.string().min(1))
+        .min(1)
+        .max(10)
+        .optional()
+        .describe('OAuth2 access tokens with the gdm.join scope, one per user'),
+      nicks: z
+        .record(z.string().regex(/^\d{17,20}$/), z.string())
+        .optional()
+        .describe('Nicknames in the group DM, by user ID'),
+    },
+    run: (rest, body) => {
+      if ((body.recipients === undefined) === (body.access_tokens === undefined)) {
+        throw new Error('Give recipients or access_tokens, but not both.')
+      }
+      return rest.request('POST', '/users/@me/channels', { body })
+    },
   }),
   defineTool({
     name: 'discord_add_group_dm_recipient',
@@ -41,12 +58,24 @@ export const userDmTools = [
     command: ['group-dm', 'add'],
     title: 'Add someone to a group DM',
     description:
-      'Add a friend to a group DM. Used on a DM, it makes a new group DM with both users.',
-    profileTypes: USER_ONLY,
+      'Add a friend to a group DM; used on a DM, it makes a new group DM with both users. A bot gives the access_token of a user who authorized it with the gdm.join scope.',
+    profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['PUT /channels/{channel_id}/recipients/{user_id}'],
-    input: { channel_id: snowflake('Channel'), user_id: snowflake('User') },
-    run: (rest, { channel_id, user_id }) => rest.request('PUT', recipientPath(channel_id, user_id)),
+    input: {
+      channel_id: snowflake('Channel'),
+      user_id: snowflake('User'),
+      access_token: z
+        .string()
+        .min(1)
+        .optional()
+        .describe("The user's OAuth2 access token with the gdm.join scope, for a bot"),
+      nick: z.string().optional().describe('Nickname of the user in the group DM'),
+    },
+    run: (rest, { channel_id, user_id, ...body }) =>
+      rest.request('PUT', recipientPath(channel_id, user_id), {
+        body: Object.keys(body).length === 0 ? undefined : body,
+      }),
   }),
   defineTool({
     name: 'discord_remove_group_dm_recipient',

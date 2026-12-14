@@ -40,13 +40,14 @@ export const userProfileTools = [
     command: ['profile', 'edit'],
     title: 'Edit your profile',
     description:
-      'Change your display name, avatar, bio, pronouns or accent color. Fields left out stay as they are; null clears one.',
+      'Change your display name, avatar, banner, bio, pronouns or accent color. Fields left out stay as they are; null clears one.',
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['PATCH /users/@me'],
     input: {
       global_name: z.string().min(1).max(32).nullable().optional().describe('Display name'),
       avatar: imageDataUri.nullable().optional(),
+      banner: imageDataUri.nullable().optional().describe('Profile banner, which needs Nitro'),
       bio: z.string().max(190).nullable().optional(),
       pronouns: z.string().max(40).nullable().optional(),
       accent_color: z.int().min(0).max(0xffffff).nullable().optional(),
