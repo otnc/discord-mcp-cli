@@ -41,21 +41,6 @@ export const messageFlags = (flags: readonly [MessageFlag, ...MessageFlag[]]) =>
 export const flagBits = (flags: readonly MessageFlag[] | undefined) =>
   flags?.reduce((bits, flag) => bits | flagBit(flag), 0)
 
-export const messageComponents = z
-  .array(z.record(z.string(), z.unknown()))
-  .max(40)
-  .optional()
-  .describe(
-    'Component objects as defined by the Discord API, such as action rows of buttons; layout components need the IS_COMPONENTS_V2 flag',
-  )
-
-export const messagePoll = z
-  .record(z.string(), z.unknown())
-  .optional()
-  .describe(
-    'A poll as defined by the Discord API, such as {"question":{"text":"Lunch?"},"answers":[{"poll_media":{"text":"Pizza"}}],"duration":24}',
-  )
-
 export const stickerIds = z
   .array(snowflake('Sticker'))
   .max(3)

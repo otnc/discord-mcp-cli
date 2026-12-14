@@ -17,6 +17,51 @@ const templateCode = z.string().min(1).describe('Template code, from its discord
 const VERIFICATION_LEVELS = { none: 0, low: 1, medium: 2, high: 3, very_high: 4 } as const
 const CONTENT_FILTERS = { disabled: 0, members_without_roles: 1, all_members: 2 } as const
 const NOTIFICATIONS = { all_messages: 0, only_mentions: 1 } as const
+const PROMPT_TYPES = { multiple_choice: 0, dropdown: 1 } as const
+const onboardingPrompts = z
+  .array(
+    z.looseObject({
+      id: snowflake('Prompt').describe(
+        'The ID of a prompt to keep, or a new snowflake for a new one',
+      ),
+      title: z.string().min(1).max(100),
+      options: z
+        .array(
+          z.looseObject({
+            id: snowflake('Option').optional().describe('The ID of an option to keep'),
+            title: z.string().min(1).max(50),
+            description: z.string().max(100).nullable().optional(),
+            emoji_id: snowflake('Emoji').optional().describe('A custom emoji'),
+            emoji_name: z
+              .string()
+              .max(100)
+              .optional()
+              .describe('A Unicode emoji, or the name of the custom one'),
+            emoji_animated: z.boolean().optional(),
+            role_ids: z
+              .array(snowflake('Role'))
+              .max(50)
+              .optional()
+              .describe('Roles a member who picks it gets'),
+            channel_ids: z
+              .array(snowflake('Channel'))
+              .max(50)
+              .optional()
+              .describe('Channels a member who picks it sees'),
+          }),
+        )
+        .min(1)
+        .max(50),
+      type: z.enum(['multiple_choice', 'dropdown']).optional(),
+      single_select: z.boolean().optional(),
+      required: z.boolean().optional(),
+      in_onboarding: z
+        .boolean()
+        .optional()
+        .describe('Ask it when a member joins, not only in Channels & Roles'),
+    }),
+  )
+  .optional()
 
 export const guildAdminTools = [
   defineTool({
@@ -224,13 +269,13 @@ export const guildAdminTools = [
     command: ['onboarding', 'edit'],
     title: 'Edit onboarding',
     description:
-      "Replace a guild's onboarding. prompts is a list of prompt objects in the form the Discord API defines; a prompt left out is deleted. Needs Manage Guild and Manage Roles.",
+      "Replace a guild's onboarding. A prompt left out of prompts is deleted. Needs Manage Guild and Manage Roles.",
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['PUT /guilds/{guild_id}/onboarding'],
     input: {
       ...guild,
-      prompts: z.array(z.record(z.string(), z.unknown())).optional().describe('Prompt objects'),
+      prompts: onboardingPrompts,
       default_channel_ids: z
         .array(snowflake('Channel'))
         .optional()
@@ -242,9 +287,16 @@ export const guildAdminTools = [
         .describe('advanced counts the prompts toward the onboarding requirements'),
       reason: auditLogReason,
     },
-    run: (rest, { guild_id, mode, reason, ...body }) =>
+    run: (rest, { guild_id, mode, prompts, reason, ...body }) =>
       rest.request('PUT', `/guilds/${guild_id}/onboarding`, {
-        body: { ...body, mode: mode === undefined ? undefined : mode === 'advanced' ? 1 : 0 },
+        body: {
+          ...body,
+          prompts: prompts?.map(({ type, ...prompt }) => ({
+            ...prompt,
+            type: type === undefined ? undefined : PROMPT_TYPES[type],
+          })),
+          mode: mode === undefined ? undefined : mode === 'advanced' ? 1 : 0,
+        },
         reason,
       }),
   }),

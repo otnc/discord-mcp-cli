@@ -13,17 +13,17 @@ import {
   snowflake,
   splitContent,
 } from '../fields'
+import { messageComponents } from '../message-components'
 import {
   flagBits,
   keepAttachments,
   keptAttachments,
-  messageComponents,
   messageFlags,
   messageNonce,
-  messagePoll,
   stickerIds,
   tts,
 } from '../message-options'
+import { messagePoll } from '../message-poll'
 import { idList, searchFilters, searchQuery } from '../search-filters'
 
 export const messageTools = [

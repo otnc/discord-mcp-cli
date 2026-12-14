@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import type { RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
+import { withoutGatewayStore } from './without-gateway-store'
 
 const CHANNEL = '123456789012345678'
 const GUILD = '223456789012345678'
@@ -17,6 +19,18 @@ const parse = (name: string, input: Record<string, unknown>) =>
 const issuePaths = (name: string, input: Record<string, unknown>) => {
   const result = parse(name, input)
   return result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'))
+}
+
+/** Parses the input as the MCP server would, runs the tool, and returns the body it sends. */
+const sentBody = async (name: string, input: Record<string, unknown>) => {
+  const tool = toolNamed(name)
+  const request = vi.fn(async (..._args: unknown[]): Promise<unknown> => ({}))
+  await tool.run(
+    { request } as unknown as RestClient,
+    z.object(tool.input).parse(input) as never,
+    withoutGatewayStore('unused'),
+  )
+  return (request.mock.calls[0]?.[2] as { body?: unknown } | undefined)?.body
 }
 
 describe('embeds', () => {
@@ -143,6 +157,186 @@ describe('AutoMod rules', () => {
     ],
   ])('names the field of %s', (_, input, path) => {
     expect(rule(input)).toContain(path)
+  })
+})
+
+describe('components', () => {
+  const send = (components: unknown[]) =>
+    issuePaths('discord_send_message', { channel_id: CHANNEL, components })
+
+  it('accepts action rows, and a container of sections, media and selects', () => {
+    expect(
+      send([
+        {
+          type: 1,
+          components: [
+            { type: 2, style: 1, label: 'Yes', custom_id: 'yes' },
+            { type: 2, style: 5, label: 'Docs', url: 'https://example.com' },
+          ],
+        },
+        {
+          type: 17,
+          accent_color: 0x5865f2,
+          components: [
+            {
+              type: 9,
+              components: [{ type: 10, content: '# Release' }],
+              accessory: { type: 11, media: { url: 'attachment://logo.png' } },
+            },
+            { type: 14, divider: true, spacing: 2 },
+            { type: 12, items: [{ media: { url: 'https://example.com/a.png' } }] },
+            {
+              type: 1,
+              components: [
+                {
+                  type: 3,
+                  custom_id: 'pick',
+                  options: [{ label: 'A', value: 'a' }],
+                },
+              ],
+            },
+            {
+              type: 1,
+              components: [{ type: 8, custom_id: 'where', channel_types: [0] }],
+            },
+          ],
+        },
+      ]),
+    ).toEqual([])
+  })
+
+  it.each([
+    [
+      'a button label over 80 characters',
+      [{ type: 1, components: [{ type: 2, style: 1, custom_id: 'a', label: 'a'.repeat(81) }] }],
+      'components.0.components.0.label',
+    ],
+    [
+      'a string select without options',
+      [{ type: 1, components: [{ type: 3, custom_id: 'a' }] }],
+      'components.0.components.0.options',
+    ],
+    [
+      'text display over 4000 characters in a container',
+      [{ type: 17, components: [{ type: 10, content: 'a'.repeat(4001) }] }],
+      'components.0.components.0.content',
+    ],
+    [
+      'a button outside an action row',
+      [{ type: 2, style: 1, custom_id: 'a' }],
+      'components.0.type',
+    ],
+    [
+      'a section without an accessory',
+      [{ type: 9, components: [{ type: 10, content: 'a' }] }],
+      'components.0.accessory',
+    ],
+  ])('names the field of %s', (_, components, path) => {
+    expect(send(components)).toContain(path)
+  })
+})
+
+describe('polls', () => {
+  const send = (poll: unknown) => issuePaths('discord_send_message', { channel_id: CHANNEL, poll })
+
+  it('accepts a poll with emoji answers', () => {
+    expect(
+      send({
+        question: { text: 'Lunch?' },
+        answers: [{ poll_media: { text: 'Pizza', emoji: { name: '🍕' } } }],
+        duration: 1,
+        allow_multiselect: true,
+      }),
+    ).toEqual([])
+  })
+
+  it.each([
+    ['no answers', { question: { text: 'a' }, answers: [] }, 'poll.answers'],
+    [
+      'a duration over 32 days',
+      { question: { text: 'a' }, answers: [{ poll_media: { text: 'a' } }], duration: 769 },
+      'poll.duration',
+    ],
+    ['a question without text', { question: {}, answers: [] }, 'poll.question.text'],
+  ])('names the field of %s', (_, poll, path) => {
+    expect(send(poll)).toContain(path)
+  })
+})
+
+describe('onboarding prompts', () => {
+  const prompt = {
+    id: CHANNEL,
+    title: 'What brings you here?',
+    options: [{ title: 'Games', emoji_name: '🎮', role_ids: [GUILD] }],
+  }
+
+  it('sends the prompt type by its number', async () => {
+    expect(
+      await sentBody('discord_edit_onboarding', {
+        guild_id: GUILD,
+        prompts: [{ ...prompt, type: 'dropdown' }, prompt],
+      }),
+    ).toEqual({
+      prompts: [
+        { ...prompt, type: 1 },
+        { ...prompt, type: undefined },
+      ],
+      mode: undefined,
+    })
+  })
+
+  it.each([
+    ['a prompt without options', [{ ...prompt, options: [] }], 'prompts.0.options'],
+    [
+      'an option title over 50 characters',
+      [{ ...prompt, options: [{ title: 'a'.repeat(51) }] }],
+      'prompts.0.options.0.title',
+    ],
+    ['an unknown prompt type', [{ ...prompt, type: 'checkbox' }], 'prompts.0.type'],
+  ])('names the field of %s', (_, prompts, path) => {
+    expect(issuePaths('discord_edit_onboarding', { guild_id: GUILD, prompts })).toContain(path)
+  })
+})
+
+describe('other nested objects', () => {
+  it('types the install settings of each integration type', () => {
+    const edit = (config: unknown) =>
+      issuePaths('discord_edit_application', { integration_types_config: config })
+    expect(
+      edit({
+        0: {
+          oauth2_install_params: { scopes: ['bot', 'applications.commands'], permissions: '2048' },
+        },
+        1: { oauth2_install_params: null },
+      }),
+    ).toEqual([])
+    expect(
+      edit({ 0: { oauth2_install_params: { scopes: ['identify'], permissions: '0' } } }),
+    ).toContain('integration_types_config.0.oauth2_install_params.scopes.0')
+  })
+
+  it('types the payload of an interaction response', () => {
+    const respond = (data: unknown) =>
+      issuePaths('discord_respond_to_interaction', {
+        interaction_id: CHANNEL,
+        interaction_token: 'token',
+        type: 8,
+        data,
+      })
+    expect(respond({ choices: [{ name: 'One', value: 1 }] })).toEqual([])
+    expect(respond({ choices: [{ name: 'a'.repeat(101), value: 1 }] })).toContain(
+      'data.choices.0.name',
+    )
+    expect(respond({ title: 'a'.repeat(46) })).toContain('data.title')
+  })
+
+  it('types Slack attachments', () => {
+    const slack = (attachments: unknown[]) =>
+      issuePaths('discord_execute_slack_webhook', { attachments })
+    expect(
+      slack([{ title: 'Build', color: '#36a64f', fields: [{ name: 'a', value: 'b' }] }]),
+    ).toEqual([])
+    expect(slack([{ color: 'green' }])).toContain('attachments.0.color')
   })
 })
 

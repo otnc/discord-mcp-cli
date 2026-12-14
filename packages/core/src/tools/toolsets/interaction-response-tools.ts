@@ -1,15 +1,16 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import { messageContent, snowflake } from '../fields'
+import { messageComponents } from '../message-components'
+import { messageEmbeds } from '../message-embeds'
 import {
   flagBits,
   keepAttachments,
   keptAttachments,
-  messageComponents,
   messageFlags,
-  messagePoll,
   withComponents,
 } from '../message-options'
+import { messagePoll } from '../message-poll'
 
 const BOT_ONLY = ['bot'] as const
 const interactionToken = z
@@ -25,6 +26,35 @@ const original = {
 }
 const originalPath = (applicationId: string, token: string) =>
   `/webhooks/${applicationId}/${encodeURIComponent(token)}/messages/@original`
+const callbackData = z
+  .looseObject({
+    content: z.string().max(2000).optional(),
+    embeds: messageEmbeds.optional(),
+    components: z
+      .array(z.looseObject({ type: z.int().min(1) }))
+      .max(40)
+      .optional()
+      .describe('Message components, or for a modal its labels and text displays'),
+    poll: messagePoll,
+    flags: z
+      .int()
+      .min(0)
+      .optional()
+      .describe('Message flags as a bit field, such as 64 for ephemeral'),
+    choices: z
+      .array(
+        z.looseObject({
+          name: z.string().min(1).max(100),
+          value: z.union([z.string().max(100), z.number()]),
+        }),
+      )
+      .max(25)
+      .optional()
+      .describe('Autocomplete choices'),
+    custom_id: z.string().min(1).max(100).optional().describe('The ID of the modal'),
+    title: z.string().min(1).max(45).optional().describe('The title of the modal'),
+  })
+  .optional()
 
 export const interactionResponseTools = [
   defineTool({
@@ -33,7 +63,7 @@ export const interactionResponseTools = [
     command: ['interaction-response', 'send'],
     title: 'Respond to an interaction',
     description:
-      "Answer an interaction a user sent to the bot, within 3 seconds of receiving it. type is the callback type, such as 4 for a message, 5 to defer one, 6 to defer a component update, 7 to update the component's message, 8 for autocomplete choices and 9 for a modal; data is its payload as the Discord API defines it. The interaction comes from discord_inbox_events while discord-cli gateway runs for the bot.",
+      "Answer an interaction a user sent to the bot, within 3 seconds of receiving it. type is the callback type, such as 4 for a message, 5 to defer one, 6 to defer a component update, 7 to update the component's message, 8 for autocomplete choices and 9 for a modal; data is its payload: message fields for 4 and 7, choices for 8, and custom_id, title and components for 9. The interaction comes from discord_inbox_events while discord-cli gateway runs for the bot.",
     profileTypes: BOT_ONLY,
     access: 'write',
     routes: ['POST /interactions/{interaction_id}/{interaction_token}/callback'],
@@ -41,7 +71,7 @@ export const interactionResponseTools = [
       interaction_id: snowflake('Interaction'),
       interaction_token: interactionToken,
       type: z.int().min(1).max(12),
-      data: z.record(z.string(), z.unknown()).optional(),
+      data: callbackData,
       with_response: z
         .boolean()
         .optional()

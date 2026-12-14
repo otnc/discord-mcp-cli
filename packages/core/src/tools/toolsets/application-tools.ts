@@ -104,6 +104,22 @@ const commandFields = {
 }
 const commandName = z.string().min(1).max(32).describe('Command name; lowercase for slash commands')
 
+const installConfig = z
+  .looseObject({
+    oauth2_install_params: z
+      .looseObject({
+        scopes: z.array(z.enum(['applications.commands', 'bot'])).min(1),
+        permissions: z
+          .string()
+          .regex(/^\d+$/)
+          .describe('Permission bit set; only with the bot scope'),
+      })
+      .nullable()
+      .optional()
+      .describe('Scopes and permissions of the in-app install link, or null for none'),
+  })
+  .optional()
+
 export const applicationTools = [
   defineTool({
     name: 'discord_get_application',
@@ -144,7 +160,10 @@ export const applicationTools = [
         .optional()
         .describe('Scopes and permission bit set of the in-app install link'),
       integration_types_config: z
-        .record(z.string(), z.unknown())
+        .looseObject({
+          0: installConfig.describe('Guild install'),
+          1: installConfig.describe('User install'),
+        })
         .optional()
         .describe('Install settings per integration type, keyed "0" for guild and "1" for user'),
       flags: z.int().min(0).optional().describe('Application flags that may be changed'),

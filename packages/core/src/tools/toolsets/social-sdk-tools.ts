@@ -1,15 +1,9 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import { messageContent, snowflake } from '../fields'
-import {
-  flagBits,
-  messageComponents,
-  messageFlags,
-  messageNonce,
-  messagePoll,
-  stickerIds,
-  tts,
-} from '../message-options'
+import { messageComponents } from '../message-components'
+import { flagBits, messageFlags, messageNonce, stickerIds, tts } from '../message-options'
+import { messagePoll } from '../message-poll'
 
 const BOT_ONLY = ['bot'] as const
 const lobby = { lobby_id: snowflake('Lobby') }

@@ -3,22 +3,56 @@ import { attachmentUploads, messageFiles } from '../../message/message-files'
 import { sendInParts } from '../../message/send-in-parts'
 import { defineTool } from '../define-tool'
 import { imageDataUri, messageContent, snowflake, splitContent } from '../fields'
+import { messageComponents } from '../message-components'
 import {
   flagBits,
   keepAttachments,
   keptAttachments,
-  messageComponents,
   messageFlags,
-  messagePoll,
   tts,
   withComponents,
 } from '../message-options'
+import { messagePoll } from '../message-poll'
 
 const WEBHOOK_ONLY = ['webhook'] as const
 
 const SentMessageSchema = z.object({ channel_id: z.string() })
 
 const threadId = snowflake('Thread').optional().describe('The thread the message is in')
+const slackLink = z.url().max(2048)
+const slackAttachments = z
+  .array(
+    z.looseObject({
+      title: z.string().optional(),
+      title_link: slackLink.optional(),
+      text: z.string().optional(),
+      pretext: z.string().optional(),
+      color: z
+        .string()
+        .regex(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})$/)
+        .optional()
+        .describe('Hex color, such as #5865f2'),
+      author_name: z.string().optional(),
+      author_link: slackLink.optional(),
+      author_icon: slackLink.optional(),
+      image_url: slackLink.optional(),
+      thumb_url: slackLink.optional(),
+      footer: z.string().optional(),
+      footer_icon: slackLink.optional(),
+      ts: z.int().optional().describe('Unix time shown in the footer'),
+      fields: z
+        .array(
+          z.looseObject({
+            name: z.string().optional(),
+            value: z.string().optional(),
+            inline: z.boolean().optional(),
+          }),
+        )
+        .optional(),
+    }),
+  )
+  .optional()
+  .describe('Slack attachments, which Discord shows as embeds')
 
 export const webhookTools = [
   defineTool({
@@ -216,10 +250,7 @@ export const webhookTools = [
       text: z.string().max(2000).optional(),
       username: z.string().min(1).max(80).optional(),
       icon_url: z.url().optional(),
-      attachments: z
-        .array(z.record(z.string(), z.unknown()))
-        .optional()
-        .describe('Slack attachment objects'),
+      attachments: slackAttachments,
       thread_id: threadId,
     },
     run: (rest, { thread_id, ...body }) =>
