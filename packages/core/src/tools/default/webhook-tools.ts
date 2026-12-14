@@ -3,6 +3,16 @@ import { attachmentUploads, messageFiles } from '../../message/message-files'
 import { sendInParts } from '../../message/send-in-parts'
 import { defineTool } from '../define-tool'
 import { imageDataUri, messageContent, snowflake, splitContent } from '../fields'
+import {
+  flagBits,
+  keepAttachments,
+  keptAttachments,
+  messageComponents,
+  messageFlags,
+  messagePoll,
+  tts,
+  withComponents,
+} from '../message-options'
 
 const WEBHOOK_ONLY = ['webhook'] as const
 
@@ -29,7 +39,7 @@ export const webhookTools = [
     command: ['webhook', 'execute'],
     title: 'Send a message through the webhook',
     description:
-      'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; embeds and files go with the last. In a forum or media channel, give thread_id to reply in a post or thread_name to start one.',
+      'Send a message through the webhook of the profile and return the sent messages. Content over 2000 characters is split into several messages; flags and tts apply to every one, and embeds, files, components and the poll go with the last. In a forum or media channel, give thread_id to reply in a post or thread_name to start one.',
     profileTypes: WEBHOOK_ONLY,
     access: 'write',
     routes: ['POST /webhooks/{webhook_id}/{webhook_token}'],
@@ -53,10 +63,25 @@ export const webhookTools = [
         .optional()
         .describe('Tags of the post that thread_name starts'),
       files: messageFiles,
+      components: messageComponents,
+      poll: messagePoll,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'SUPPRESS_NOTIFICATIONS', 'IS_COMPONENTS_V2']),
+      tts,
     },
     run: async (
       rest,
-      { thread_id, thread_name, applied_tags, content, embeds, files, ...every },
+      {
+        thread_id,
+        thread_name,
+        applied_tags,
+        content,
+        embeds,
+        files,
+        components,
+        poll,
+        flags,
+        ...every
+      },
     ) => {
       if (thread_name !== undefined && thread_id !== undefined) {
         throw new Error('Give thread_name or thread_id, not both.')
@@ -65,17 +90,18 @@ export const webhookTools = [
         throw new Error('applied_tags needs thread_name: tags go on the post it starts.')
       }
       const upload = files && attachmentUploads(files)
-      const last = { embeds, attachments: upload?.attachments }
+      const last = { embeds, attachments: upload?.attachments, components, poll }
+      const everyPart = { ...every, flags: flagBits(flags) }
       const send = (threadId: string | undefined, body: Record<string, unknown>, isLast: boolean) =>
         rest.request('POST', '', {
-          query: { wait: true, thread_id: threadId },
+          query: { wait: true, thread_id: threadId, with_components: withComponents(components) },
           body,
           files: isLast ? upload?.uploads : undefined,
         })
       if (thread_name === undefined) {
         return sendInParts((body, isLast) => send(thread_id, body, isLast), {
           content,
-          every,
+          every: everyPart,
           last,
         })
       }
@@ -87,7 +113,7 @@ export const webhookTools = [
           createdPost.threadId ??= SentMessageSchema.parse(message).channel_id
           return message
         },
-        { content, every, first: { thread_name, applied_tags }, last },
+        { content, every: everyPart, first: { thread_name, applied_tags }, last },
       )
     },
   }),
@@ -113,9 +139,20 @@ export const webhookTools = [
     profileTypes: WEBHOOK_ONLY,
     access: 'write',
     routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}'],
-    input: { message_id: snowflake('Message'), thread_id: threadId, ...messageContent },
-    run: (rest, { message_id, thread_id, ...body }) =>
-      rest.request('PATCH', `/messages/${message_id}`, { query: { thread_id }, body }),
+    input: {
+      message_id: snowflake('Message'),
+      thread_id: threadId,
+      ...messageContent,
+      components: messageComponents,
+      poll: messagePoll,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
+      keep_attachments: keepAttachments,
+    },
+    run: (rest, { message_id, thread_id, flags, keep_attachments, ...body }) =>
+      rest.request('PATCH', `/messages/${message_id}`, {
+        query: { thread_id, with_components: withComponents(body.components) },
+        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
+      }),
   }),
   defineTool({
     name: 'discord_delete_webhook_message',

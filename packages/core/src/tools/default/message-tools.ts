@@ -13,6 +13,17 @@ import {
   snowflake,
   splitContent,
 } from '../fields'
+import {
+  flagBits,
+  keepAttachments,
+  keptAttachments,
+  messageComponents,
+  messageFlags,
+  messageNonce,
+  messagePoll,
+  stickerIds,
+  tts,
+} from '../message-options'
 import { idList, searchFilters, searchQuery } from '../search-filters'
 
 export const messageTools = [
@@ -86,7 +97,7 @@ export const messageTools = [
     command: ['message', 'send'],
     title: 'Send a message',
     description:
-      'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds, files or any of them. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first, and embeds and files go with the last.',
+      'Send a message to a channel, thread or DM channel and return the sent messages. Give content, embeds, files, components, a poll, stickers or any of them. Content over 2000 characters is split into several messages at line breaks; a reply applies to the first, flags and tts to every one, and embeds, files, components, the poll and stickers go with the last.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['POST /channels/{channel_id}/messages'],
@@ -98,8 +109,40 @@ export const messageTools = [
         .optional()
         .describe('Reply to this message in the same channel'),
       files: messageFiles,
+      components: messageComponents,
+      poll: messagePoll,
+      sticker_ids: stickerIds,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'SUPPRESS_NOTIFICATIONS', 'IS_COMPONENTS_V2']),
+      tts,
+      ...messageNonce,
+      shared_client_theme: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe('A client theme to share, as defined by the Discord API'),
     },
-    run: (rest, { channel_id, content, embeds, reply_to, files }) => {
+    run: (
+      rest,
+      {
+        channel_id,
+        content,
+        embeds,
+        reply_to,
+        files,
+        components,
+        poll,
+        sticker_ids,
+        flags,
+        tts,
+        nonce,
+        enforce_nonce,
+        shared_client_theme,
+      },
+    ) => {
+      if (nonce !== undefined && content !== undefined && content.length > 2000) {
+        throw new Error(
+          'nonce needs content that fits in one message: the parts of a split message would share it.',
+        )
+      }
       const upload = files && attachmentUploads(files)
       return sendInParts(
         (body, isLast) =>
@@ -109,11 +152,16 @@ export const messageTools = [
           }),
         {
           content,
-          first:
-            reply_to === undefined
+          every: { flags: flagBits(flags), tts },
+          first: {
+            ...(reply_to === undefined
               ? {}
-              : { message_reference: { message_id: reply_to, fail_if_not_exists: false } },
-          last: { embeds, attachments: upload?.attachments },
+              : { message_reference: { message_id: reply_to, fail_if_not_exists: false } }),
+            nonce,
+            enforce_nonce,
+            shared_client_theme,
+          },
+          last: { embeds, attachments: upload?.attachments, components, poll, sticker_ids },
         },
       )
     },
@@ -131,10 +179,13 @@ export const messageTools = [
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
       ...messageContent,
+      components: messageComponents,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
+      keep_attachments: keepAttachments,
     },
-    run: (rest, { channel_id, message_id, content, embeds }) =>
+    run: (rest, { channel_id, message_id, flags, keep_attachments, ...body }) =>
       rest.request('PATCH', `/channels/${channel_id}/messages/${message_id}`, {
-        body: { content, embeds },
+        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
       }),
   }),
   defineTool({

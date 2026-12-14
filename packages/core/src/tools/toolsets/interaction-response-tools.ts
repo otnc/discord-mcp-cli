@@ -1,13 +1,28 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import { messageContent, snowflake } from '../fields'
+import {
+  flagBits,
+  keepAttachments,
+  keptAttachments,
+  messageComponents,
+  messageFlags,
+  messagePoll,
+  withComponents,
+} from '../message-options'
 
 const BOT_ONLY = ['bot'] as const
 const interactionToken = z
   .string()
   .min(1)
   .describe('The token of the interaction, from its INTERACTION_CREATE event; valid for 15 minutes')
-const original = { application_id: snowflake('Application'), interaction_token: interactionToken }
+const original = {
+  application_id: snowflake('Application'),
+  interaction_token: interactionToken,
+  thread_id: snowflake('Thread')
+    .optional()
+    .describe('The thread the response is in, when it is not in the channel of the interaction'),
+}
 const originalPath = (applicationId: string, token: string) =>
   `/webhooks/${applicationId}/${encodeURIComponent(token)}/messages/@original`
 
@@ -49,8 +64,10 @@ export const interactionResponseTools = [
     access: 'read',
     routes: ['GET /webhooks/{webhook_id}/{webhook_token}/messages/@original'],
     input: original,
-    run: (rest, { application_id, interaction_token }) =>
-      rest.request('GET', originalPath(application_id, interaction_token)),
+    run: (rest, { application_id, interaction_token, thread_id }) =>
+      rest.request('GET', originalPath(application_id, interaction_token), {
+        query: { thread_id },
+      }),
   }),
   defineTool({
     name: 'discord_edit_interaction_response',
@@ -65,13 +82,19 @@ export const interactionResponseTools = [
     input: {
       ...original,
       ...messageContent,
-      components: z
-        .array(z.record(z.string(), z.unknown()))
-        .optional()
-        .describe('Component objects as defined by the Discord API'),
+      components: messageComponents,
+      poll: messagePoll,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
+      keep_attachments: keepAttachments,
     },
-    run: (rest, { application_id, interaction_token, ...body }) =>
-      rest.request('PATCH', originalPath(application_id, interaction_token), { body }),
+    run: (
+      rest,
+      { application_id, interaction_token, thread_id, flags, keep_attachments, ...body },
+    ) =>
+      rest.request('PATCH', originalPath(application_id, interaction_token), {
+        query: { thread_id, with_components: withComponents(body.components) },
+        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
+      }),
   }),
   defineTool({
     name: 'discord_delete_interaction_response',
@@ -83,7 +106,9 @@ export const interactionResponseTools = [
     access: 'destructive',
     routes: ['DELETE /webhooks/{webhook_id}/{webhook_token}/messages/@original'],
     input: original,
-    run: (rest, { application_id, interaction_token }) =>
-      rest.request('DELETE', originalPath(application_id, interaction_token)),
+    run: (rest, { application_id, interaction_token, thread_id }) =>
+      rest.request('DELETE', originalPath(application_id, interaction_token), {
+        query: { thread_id },
+      }),
   }),
 ]

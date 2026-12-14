@@ -65,6 +65,11 @@ Post a file, such as a long review, a chart or a screenshot:
 1. Call `discord_send_message` with `channel_id` and `files`, a list of up to 10 files. Give each a `filename` with its extension, and its contents as `text` (Markdown, CSV, code) or as a base64 data URI in `data` (images and other binary files). A long document reads better as a `.md` file than as content split into several messages.
 2. To show an attached image in an embed, set the embed's `image.url` to `attachment://` and the file name, such as `attachment://chart.png`.
 
+Send a quiet message, a poll or buttons:
+
+1. `discord_send_message` takes `flags` by name: `SUPPRESS_NOTIFICATIONS` sends it without push or desktop notifications, and `SUPPRESS_EMBEDS` hides link previews. `poll` and `components` take the objects the Discord API defines.
+2. To retry a send safely, give the same `nonce` with `enforce_nonce: true`; Discord returns the message already sent instead of sending it twice.
+
 Start a discussion in a thread:
 
 1. Call `discord_create_thread` with `channel_id`, `name` and `message_id`, to start the thread from that message.

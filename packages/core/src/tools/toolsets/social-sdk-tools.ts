@@ -1,6 +1,15 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
 import { messageContent, snowflake } from '../fields'
+import {
+  flagBits,
+  messageComponents,
+  messageFlags,
+  messageNonce,
+  messagePoll,
+  stickerIds,
+  tts,
+} from '../message-options'
 
 const BOT_ONLY = ['bot'] as const
 const lobby = { lobby_id: snowflake('Lobby') }
@@ -271,9 +280,28 @@ export const socialSdkTools = [
     profileTypes: BOT_ONLY,
     access: 'write',
     routes: ['POST /lobbies/{lobby_id}/messages'],
-    input: { ...lobby, ...messageContent },
-    run: (rest, { lobby_id, ...body }) =>
-      rest.request('POST', `/lobbies/${lobby_id}/messages`, { body }),
+    input: {
+      ...lobby,
+      ...messageContent,
+      reply_to: snowflake('Message').optional().describe('Reply to this message in the lobby'),
+      components: messageComponents,
+      poll: messagePoll,
+      sticker_ids: stickerIds,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'SUPPRESS_NOTIFICATIONS', 'IS_COMPONENTS_V2']),
+      tts,
+      ...messageNonce,
+    },
+    run: (rest, { lobby_id, reply_to, flags, ...body }) =>
+      rest.request('POST', `/lobbies/${lobby_id}/messages`, {
+        body: {
+          ...body,
+          message_reference:
+            reply_to === undefined
+              ? undefined
+              : { message_id: reply_to, fail_if_not_exists: false },
+          flags: flagBits(flags),
+        },
+      }),
   }),
   defineTool({
     name: 'discord_set_message_moderation_metadata',
