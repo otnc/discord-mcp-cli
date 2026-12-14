@@ -32,6 +32,12 @@ export const serverArgs = {
     valueHint: 'ids',
     description: 'Comma-separated guild IDs tools may act on',
   },
+  'fixed-arguments': {
+    type: 'string',
+    valueHint: 'json',
+    description:
+      'JSON object of argument values the server sets and hides from the tools, such as {"guild_id":"…"}',
+  },
   'allowed-channels': {
     type: 'string',
     valueHint: 'ids',
@@ -86,6 +92,7 @@ export const serverEnvFromArgs = (args: Partial<ParsedArgs<typeof serverArgs>>) 
     DISCORD_MCP_ENABLE_REST: args['enable-rest'] ? '1' : undefined,
     DISCORD_MCP_ALLOWED_GUILDS: args['allowed-guilds'],
     DISCORD_MCP_ALLOWED_CHANNELS: args['allowed-channels'],
+    DISCORD_MCP_FIXED_ARGUMENTS: args['fixed-arguments'],
     DISCORD_MCP_ALLOWED_MENTIONS: args['allowed-mentions'],
     DISCORD_MCP_CONFIRM: args.confirm,
     DISCORD_MCP_CONFIRM_WRITES: args['confirm-writes'] ? '1' : undefined,

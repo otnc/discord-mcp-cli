@@ -33,6 +33,11 @@ export type DiscordMcpServerOptions = {
   /** Records read tool calls in `audit` too. */
   auditReads?: boolean
   confirm: ConfirmSettings
+  /**
+   * Argument values the server sets, by tool name, from `fixedArgumentsByTool`.
+   * They are left out of the tool schema and replace what the caller sends.
+   */
+  fixedArguments?: ReadonlyMap<string, Readonly<Record<string, unknown>>>
 }
 
 const formatResult = (result: unknown) =>
@@ -52,11 +57,13 @@ export const createDiscordMcpServer = ({
   audit,
   auditReads = false,
   confirm,
+  fixedArguments = new Map(),
 }: DiscordMcpServerOptions) => {
   const confirms = (access: DiscordTool['access']) =>
     access === 'destructive' || (confirm.writes && access === 'write')
   const server = new McpServer({ name: 'discord-mcp', version })
   for (const tool of tools) {
+    const fixed = fixedArguments.get(tool.name) ?? {}
     const confirmArgument: { confirm?: z.ZodOptional<z.ZodBoolean> } =
       confirm.mode === 'flag' && confirms(tool.access)
         ? {
@@ -74,7 +81,9 @@ export const createDiscordMcpServer = ({
         title: tool.title,
         description: tool.description,
         inputSchema: z.object({
-          ...tool.input,
+          ...Object.fromEntries(
+            Object.entries(tool.input).filter(([name]) => !Object.hasOwn(fixed, name)),
+          ),
           profile: z
             .string()
             .min(1)
@@ -88,7 +97,8 @@ export const createDiscordMcpServer = ({
           openWorldHint: true,
         },
       },
-      async ({ profile, confirm: confirmed, ...input }, ctx) => {
+      async ({ profile, confirm: confirmed, ...sent }, ctx) => {
+        const input = { ...sent, ...fixed }
         const client = await clients.get(profile)
         if (!tool.profileTypes.includes(client.profileType)) {
           throw new Error(

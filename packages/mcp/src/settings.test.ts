@@ -110,4 +110,21 @@ describe('SettingsSchema', () => {
       /DISCORD_MCP_ALLOWED_CHANNELS/,
     )
   })
+
+  it('reads fixed arguments as a JSON object', () => {
+    expect(
+      parseSettings({ DISCORD_MCP_FIXED_ARGUMENTS: '{"guild_id":"100000000000000001"}' })
+        .DISCORD_MCP_FIXED_ARGUMENTS,
+    ).toEqual({ guild_id: '100000000000000001' })
+    expect(parseSettings({}).DISCORD_MCP_FIXED_ARGUMENTS).toBeUndefined()
+  })
+
+  it.each([
+    ['not JSON', 'guild_id=1'],
+    ['not an object', '["guild_id"]'],
+  ])('refuses fixed arguments that are %s', (_, value) => {
+    expect(() => parseSettings({ DISCORD_MCP_FIXED_ARGUMENTS: value })).toThrow(
+      /DISCORD_MCP_FIXED_ARGUMENTS/,
+    )
+  })
 })

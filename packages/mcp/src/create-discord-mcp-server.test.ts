@@ -24,6 +24,7 @@ type ConnectOptions = {
   auditReads?: boolean
   confirm?: ConfirmSettings
   answer?: (message: string) => { action: 'accept' | 'decline'; content?: { confirm: boolean } }
+  fixedArguments?: ReadonlyMap<string, Readonly<Record<string, unknown>>>
 }
 
 const connect = async ({
@@ -34,6 +35,7 @@ const connect = async ({
   auditReads = false,
   confirm = { mode: 'off', writes: false },
   answer,
+  fixedArguments,
 }: ConnectOptions = {}) => {
   const request = vi.fn(async (): Promise<unknown> => ({ id: '1', content: 'hi' }))
   const get = vi.fn(async (profile?: string) => ({
@@ -50,6 +52,7 @@ const connect = async ({
     audit,
     auditReads,
     confirm,
+    fixedArguments,
   })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
@@ -136,6 +139,33 @@ describe('createDiscordMcpServer', () => {
     expect(result.isError).toBe(true)
     expect(text(result)).toBe('Channel 1 is outside the allowed guilds and channels.')
     expect(request).not.toHaveBeenCalled()
+  })
+
+  describe('with fixed arguments', () => {
+    const GUILD = '223456789012345678'
+    const fixedArguments = new Map([['discord_get_guild', { guild_id: GUILD }]])
+
+    it('leaves the fixed arguments out of the tool schema', async () => {
+      const { client } = await connect({ fixedArguments })
+      const { tools } = await client.listTools()
+      const getGuild = tools.find((tool) => tool.name === 'discord_get_guild')
+      expect(getGuild?.inputSchema.properties).not.toHaveProperty('guild_id')
+      expect(getGuild?.inputSchema.required ?? []).not.toContain('guild_id')
+    })
+
+    it('fills them in, over what the caller sent, before the guard checks the call', async () => {
+      const check = vi.fn(async () => undefined)
+      const { client, request } = await connect({ fixedArguments, check })
+      const result = await client.callTool({
+        name: 'discord_get_guild',
+        arguments: { guild_id: '323456789012345678' },
+      })
+      expect(result.isError).toBeFalsy()
+      expect(check).toHaveBeenCalledWith(expect.anything(), 'discord_get_guild', {
+        guild_id: GUILD,
+      })
+      expect(request).toHaveBeenCalledWith('GET', `/guilds/${GUILD}`, expect.anything())
+    })
   })
 
   it('does not ask the guard about webhook profiles', async () => {

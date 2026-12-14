@@ -91,6 +91,23 @@ export const SettingsSchema = z.object({
   DISCORD_MCP_ENABLE_REST: flagSchema,
   /** Guild IDs tools may act on; unset allows every guild. */
   DISCORD_MCP_ALLOWED_GUILDS: snowflakeListSchema,
+  /**
+   * A JSON object of argument values the server sets for every tool that takes
+   * them, such as `{"guild_id":"…"}`; those arguments are hidden from the tools.
+   */
+  DISCORD_MCP_FIXED_ARGUMENTS: z
+    .string()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined || value === '') return undefined
+      try {
+        return JSON.parse(value) as unknown
+      } catch {
+        ctx.addIssue({ code: 'custom', message: 'Expected a JSON object' })
+        return z.NEVER
+      }
+    })
+    .pipe(z.record(z.string(), z.unknown(), { error: 'Expected a JSON object' }).optional()),
   /** Channel, thread or category IDs tools may act on; unset allows every channel. */
   DISCORD_MCP_ALLOWED_CHANNELS: snowflakeListSchema,
   /**

@@ -9,6 +9,7 @@ import {
 import packageJson from '../package.json' with { type: 'json' }
 import { createDiscordMcpServer } from './create-discord-mcp-server'
 import { createProfileClients, describeProfileError } from './create-profile-clients'
+import { fixedArgumentsByTool } from './fixed-arguments'
 import type { Settings } from './settings'
 import { restTool } from './tools/rest-tool'
 import { selectTools } from './tools/select-tools'
@@ -75,6 +76,10 @@ export const createServerFactory = ({
       )
     }
   }
+  const fixedArguments = fixedArgumentsByTool(tools, settings.DISCORD_MCP_FIXED_ARGUMENTS ?? {})
+  for (const name of fixedArguments.unused) {
+    warn(`DISCORD_MCP_FIXED_ARGUMENTS sets ${name}, which none of the exposed tools takes.`)
+  }
   const clients = createProfileClients({
     config,
     env,
@@ -101,5 +106,6 @@ export const createServerFactory = ({
         mode: settings.DISCORD_MCP_CONFIRM ?? (transport === 'http' ? 'elicit' : 'off'),
         writes: settings.DISCORD_MCP_CONFIRM_WRITES,
       },
+      fixedArguments: fixedArguments.byTool,
     })
 }
