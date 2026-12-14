@@ -41,6 +41,7 @@ The server only exposes tools that work with its default profile type. If a tool
 - A `CaptchaRequiredError` means Discord wants a human. Tell the user to do that action once in the official client. Do not try to solve or bypass the CAPTCHA.
 - Tools marked destructive delete or ban, such as `discord_delete_message`, `discord_ban_member` and `discord_delete_channel`. Confirm the target with the user first, and pass `reason` so it shows in the guild audit log. When a tool has a `confirm` argument, the server requires `confirm: true`: set it only after the user agreed to that call.
 - An error saying a guild or channel is outside the allowlist comes from `allowedGuilds` or `allowedChannels` in the config, or the server's `DISCORD_MCP_ALLOWED_GUILDS` or `DISCORD_MCP_ALLOWED_CHANNELS`. `discord-cli rest` obeys the config lists too. It is the operator's decision, so do not work around it with `discord_rest`.
+- A mention that did not ping may be limited by `allowedMentions` in the config or `DISCORD_MCP_ALLOWED_MENTIONS`, which apply to `discord_rest` too. That is also the operator's decision.
 - `DISCORD_MCP_READ_ONLY=1` hides every tool that changes something. If write tools are missing, read-only mode may be on.
 - `discord-cli rest DELETE` and destructive tool commands such as `discord-cli message delete` ask for confirmation. Pass `--yes` only when the user asked for the deletion.
 

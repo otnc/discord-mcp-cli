@@ -41,6 +41,18 @@ describe('parseConfig', () => {
     expect(() => parseConfig(`{ "allowedChannels": ${list} }`)).toThrow(/allowedChannels/)
   })
 
+  it('reads allowedMentions into a set, where an empty list allows no pings', () => {
+    expect(parseConfig('{ "allowedMentions": ["users", "roles"] }').allowedMentions).toEqual(
+      new Set(['users', 'roles']),
+    )
+    expect(parseConfig('{ "allowedMentions": [] }').allowedMentions).toEqual(new Set())
+    expect(parseConfig('{}').allowedMentions).toBeUndefined()
+  })
+
+  it('refuses a mention type Discord does not have', () => {
+    expect(() => parseConfig('{ "allowedMentions": ["here"] }')).toThrow(/allowedMentions/)
+  })
+
   it('lets a profile set the REST and gateway versions separately', () => {
     const config = parseConfig(`{
       "profiles": {

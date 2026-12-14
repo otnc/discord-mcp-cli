@@ -1,6 +1,7 @@
 import {
   type Config,
   createProfileRestClient,
+  type MentionType,
   NoProfileSelectedError,
   resolveProfile,
   selectProfile,
@@ -26,6 +27,8 @@ export type ProfileClientsOptions = {
   defaultProfileName: string | undefined
   acceptUserTokenRisk: boolean
   clientVersion: string
+  /** Mention types that messages tools send may ping; undefined leaves them to Discord. */
+  allowedMentions: ReadonlySet<MentionType> | undefined
   /** Reports lookups that failed while starting a user profile client. */
   warn: (message: string) => void
   /** What a profile's tools may use besides REST, such as its Gateway store. */
@@ -43,6 +46,7 @@ export const createProfileClients = ({
   defaultProfileName,
   acceptUserTokenRisk,
   clientVersion,
+  allowedMentions,
   warn,
   toolContext,
 }: ProfileClientsOptions) => {
@@ -58,6 +62,7 @@ export const createProfileClients = ({
     })()
     const { rest, warnings } = await createProfileRestClient(resolveProfile(profile, env), {
       clientVersion,
+      allowedMentions,
     })
     for (const warning of warnings) warn(warning)
     return { name, profileType: profile.type, rest, context: toolContext(name) }

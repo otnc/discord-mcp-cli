@@ -72,6 +72,7 @@ export const createServerFactory = ({
     defaultProfileName: settings.DISCORD_PROFILE,
     acceptUserTokenRisk,
     clientVersion: packageJson.version,
+    allowedMentions: settings.DISCORD_MCP_ALLOWED_MENTIONS ?? config?.allowedMentions,
     warn,
     toolContext,
   })

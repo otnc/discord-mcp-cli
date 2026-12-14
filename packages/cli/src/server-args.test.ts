@@ -9,6 +9,7 @@ describe('serverEnvFromArgs', () => {
         profile: 'bot-main',
         toolsets: 'default,moderation',
         'allowed-guilds': '123456789012345678',
+        'allowed-mentions': 'none',
         confirm: 'elicit',
         'read-only': true,
         'enable-rest': false,
@@ -17,6 +18,7 @@ describe('serverEnvFromArgs', () => {
       DISCORD_PROFILE: 'bot-main',
       DISCORD_TOOLSETS: 'default,moderation',
       DISCORD_MCP_ALLOWED_GUILDS: '123456789012345678',
+      DISCORD_MCP_ALLOWED_MENTIONS: 'none',
       DISCORD_MCP_CONFIRM: 'elicit',
       DISCORD_MCP_READ_ONLY: '1',
     })

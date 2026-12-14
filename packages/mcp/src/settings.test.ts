@@ -68,6 +68,25 @@ describe('SettingsSchema', () => {
     expect(settings.DISCORD_MCP_ALLOWED_CHANNELS).toBeUndefined()
   })
 
+  it.each([
+    ['', undefined],
+    ['none', new Set()],
+    [' users , roles ', new Set(['users', 'roles'])],
+  ])('reads DISCORD_MCP_ALLOWED_MENTIONS=%j', (value, expected) => {
+    expect(
+      SettingsSchema.parse({ DISCORD_MCP_ALLOWED_MENTIONS: value }).DISCORD_MCP_ALLOWED_MENTIONS,
+    ).toEqual(expected)
+  })
+
+  it.each(['here', 'none,users'])(
+    'rejects DISCORD_MCP_ALLOWED_MENTIONS=%j rather than guessing what may ping',
+    (value) => {
+      expect(() => parseSettings({ DISCORD_MCP_ALLOWED_MENTIONS: value })).toThrow(
+        /DISCORD_MCP_ALLOWED_MENTIONS/,
+      )
+    },
+  )
+
   it('rejects an allowlist entry that is not an ID', () => {
     expect(() => parseSettings({ DISCORD_MCP_ALLOWED_CHANNELS: 'general' })).toThrow(
       /DISCORD_MCP_ALLOWED_CHANNELS/,

@@ -29,7 +29,8 @@ export const loadCliConfig = async (args: ConnectionArgs) => {
 
 /**
  * Selects the profile from the options, the environment and the config, and
- * creates a REST client for it. Lookup warnings go to stderr. The resolved
+ * creates a REST client for it, which limits mentions as `allowedMentions` in
+ * the config says. Lookup warnings go to stderr. The resolved
  * profile and a user profile's super properties come back too, so the
  * Gateway can identify the same way.
  */
@@ -49,6 +50,7 @@ export const connect = async (
   const resolved = resolveProfile(profile, process.env)
   const { rest, warnings, superProperties } = await createProfileRestClient(resolved, {
     clientVersion: packageJson.version,
+    allowedMentions: config?.allowedMentions,
   })
   for (const warning of warnings) process.stderr.write(`discord-cli: ${warning}\n`)
   return { rest, profileName: name, profileType: profile.type, profile: resolved, superProperties }

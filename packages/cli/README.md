@@ -92,6 +92,8 @@ An `oauth` profile holds an OAuth2 access token and sends it as `Authorization: 
 
 `"allowedGuilds"` and `"allowedChannels"` list the guild and channel IDs that may be reached. With either set, `rest` checks the path before sending it: `/guilds/{id}`, `/channels/{id}`, `/webhooks/{id}` and `/invites/{code}` paths must point inside the lists, and other paths are refused. A channel also allows its threads, and a category allows its channels. Webhook profiles are not checked. The MCP server reads the same lists.
 
+`"allowedMentions"` lists the mention types, `users`, `roles` and `everyone`, that messages sent by the commands and by `rest` may ping, whatever their content says; `[]` pings nobody. Unset, mentions are left to Discord. The MCP server reads it too, and `serve --allowed-mentions` overrides it there; the [MCP README](https://github.com/otnc/discord-mcp-cli/tree/main/packages/mcp#settings) says which messages it covers.
+
 > [!CAUTION]
 > User profiles (`"type": "user"`) automate a personal account (a "selfbot"), which breaks Discord's Terms of Service and can get the account banned. **They are not recommended** and are unstable, since they rely on Discord's unofficial client API; they work only as a byproduct of the bot implementation. They stay disabled until you set `"acceptUserTokenRisk": true` in the config or pass `--accept-user-token-risk`, and you use them entirely at your own risk. Use a bot account instead.
 

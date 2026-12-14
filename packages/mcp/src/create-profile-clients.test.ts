@@ -8,6 +8,7 @@ const options = {
   defaultProfileName: undefined,
   acceptUserTokenRisk: false,
   clientVersion: '0.0.0',
+  allowedMentions: undefined,
   warn: () => {},
   toolContext: () => withoutGatewayStore('unused'),
 }
