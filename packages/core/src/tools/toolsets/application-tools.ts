@@ -5,6 +5,7 @@ import { imageDataUri, snowflake } from '../fields'
 
 const BOT_ONLY = ['bot'] as const
 const COMMAND_TYPES = { slash: 1, user: 2, message: 3, primary_entry_point: 4 } as const
+const COMMAND_HANDLERS = { app: 1, discord_launch_activity: 2 } as const
 const emojiName = z
   .string()
   .regex(/^\w{2,32}$/)
@@ -49,6 +50,12 @@ const commandFields = {
   nsfw: z.boolean().optional().describe('Age-restrict the command'),
   name_localizations: z.record(z.string(), z.string()).nullable().optional(),
   description_localizations: z.record(z.string(), z.string()).nullable().optional(),
+  handler: z
+    .enum(['app', 'discord_launch_activity'])
+    .optional()
+    .describe(
+      'Who answers a primary_entry_point command: app gets the interaction, discord_launch_activity has Discord launch the Activity',
+    ),
 }
 const commandName = z.string().min(1).max(32).describe('Command name; lowercase for slash commands')
 
@@ -99,11 +106,33 @@ export const applicationTools = [
       event_webhooks_url: z.url().nullable().optional(),
       event_webhooks_status: z.enum(['disabled', 'enabled']).optional(),
       event_webhooks_types: z.array(z.string()).optional().describe('Event types to receive'),
+      team_id: snowflake('Team')
+        .nullable()
+        .optional()
+        .describe('The team that owns the application'),
+      explicit_content_filter: z
+        .enum(['inherit', 'always'])
+        .optional()
+        .describe(
+          "Whether Discord scans media sent in interactions: inherit follows each guild's filter, always scans everywhere",
+        ),
+      max_participants: z
+        .int()
+        .min(-1)
+        .nullable()
+        .optional()
+        .describe('Most participants in one Activity session; -1 for no limit'),
     },
-    run: (rest, { application_id, event_webhooks_status, ...body }) =>
+    run: (rest, { application_id, event_webhooks_status, explicit_content_filter, ...body }) =>
       rest.request('PATCH', `/applications/${application_id ?? '@me'}`, {
         body: {
           ...body,
+          explicit_content_filter:
+            explicit_content_filter === undefined
+              ? undefined
+              : explicit_content_filter === 'always'
+                ? 1
+                : 0,
           event_webhooks_status:
             event_webhooks_status === undefined
               ? undefined
@@ -205,10 +234,20 @@ export const applicationTools = [
         .describe('slash by default'),
       ...commandFields,
     },
-    run: (rest, { application_id, guild_id, type, ...command }) =>
-      rest.request('POST', commandsPath(application_id, guild_id), {
-        body: { ...command, type: COMMAND_TYPES[type ?? 'slash'] },
-      }),
+    run: (rest, { application_id, guild_id, type, handler, ...command }) => {
+      if (handler !== undefined && type !== 'primary_entry_point') {
+        throw new Error(
+          'handler needs type primary_entry_point: only entry point commands have one.',
+        )
+      }
+      return rest.request('POST', commandsPath(application_id, guild_id), {
+        body: {
+          ...command,
+          type: COMMAND_TYPES[type ?? 'slash'],
+          handler: handler && COMMAND_HANDLERS[handler],
+        },
+      })
+    },
   }),
   defineTool({
     name: 'discord_edit_command',
@@ -229,8 +268,10 @@ export const applicationTools = [
       name: commandName.optional(),
       ...commandFields,
     },
-    run: (rest, { application_id, guild_id, command_id, ...body }) =>
-      rest.request('PATCH', `${commandsPath(application_id, guild_id)}/${command_id}`, { body }),
+    run: (rest, { application_id, guild_id, command_id, handler, ...body }) =>
+      rest.request('PATCH', `${commandsPath(application_id, guild_id)}/${command_id}`, {
+        body: { ...body, handler: handler && COMMAND_HANDLERS[handler] },
+      }),
   }),
   defineTool({
     name: 'discord_delete_command',
