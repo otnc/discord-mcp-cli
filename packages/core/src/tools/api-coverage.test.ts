@@ -110,6 +110,7 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_list_webhooks: [{ channel_id: ID }, { guild_id: ID }],
   discord_autocomplete_command: [{}, { guild_id: ID }],
   discord_run_slash_command: [{}, { guild_id: ID }],
+  discord_run_context_menu_command: [{ user_id: ID }, { guild_id: ID, message_id: ID }],
   discord_submit_modal: [{}, { guild_id: ID }],
 }
 
@@ -138,7 +139,13 @@ const fakeResponse = (path: string, query: unknown) => {
   }
   if (path.endsWith('/application-command-index')) {
     return {
-      application_commands: [{ id: ID, application_id: ID, version: ID, name: ID, type: 1 }],
+      application_commands: [1, 2, 3].map((type) => ({
+        id: `${ID.slice(0, -1)}${type}`,
+        application_id: ID,
+        version: ID,
+        name: ID,
+        type,
+      })),
     }
   }
   if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { createInteraction } from '../../interaction/create-interaction'
 import { findComponent } from '../../interaction/find-component'
 import { modalSubmission } from '../../interaction/modal-submission'
+import { attachmentUploads, messageFiles } from '../../message/message-files'
 import type { RestClient } from '../../rest/rest-client'
 import { defineTool } from '../define-tool'
 import { snowflake, USER_ONLY } from '../fields'
@@ -34,7 +35,19 @@ const ModalSchema = z.looseObject({
 })
 
 const COMPONENT_TYPE = { BUTTON: 2 } as const
-const CHAT_INPUT = 1
+const COMMAND_TYPE = { CHAT_INPUT: 1, USER: 2, MESSAGE: 3 } as const
+type CommandKind = keyof typeof COMMAND_TYPE
+
+const commandKindName = (kind: CommandKind) => {
+  switch (kind) {
+    case 'CHAT_INPUT':
+      return 'slash command'
+    case 'USER':
+      return 'user context menu command'
+    case 'MESSAGE':
+      return 'message context menu command'
+  }
+}
 const STORE_NOTE =
   'Needs discord-cli gateway running for the same profile: Discord ties interactions to its Gateway session, and the result comes back through it.'
 
@@ -88,10 +101,11 @@ const useComponent = async (
   })
 }
 
-const findSlashCommand = async (
+const findCommand = async (
   rest: RestClient,
   input: { channel_id: string; name: string; application_id?: string },
   guildId: string | undefined,
+  kind: CommandKind,
 ) => {
   // Apps the user installed to their own account answer everywhere, so their commands come from a second index.
   const indexes = await Promise.all([
@@ -111,11 +125,13 @@ const findSlashCommand = async (
   const matches = [...commands.values()].filter(
     (command) =>
       command.name === input.name &&
-      command.type === CHAT_INPUT &&
+      command.type === COMMAND_TYPE[kind] &&
       (input.application_id === undefined || command.application_id === input.application_id),
   )
   const [command] = matches
-  if (!command) throw new Error(`No slash command named ${input.name} is available here`)
+  if (!command) {
+    throw new Error(`No ${commandKindName(kind)} named ${input.name} is available here`)
+  }
   if (matches.length > 1) {
     throw new Error(
       `Several bots have a command named ${input.name}; pass application_id, one of ${matches.map(({ application_id }) => application_id).join(', ')}`,
@@ -144,16 +160,17 @@ const commandInput = (optionsDescription: string) => ({
 })
 
 const commandData = (
-  command: Awaited<ReturnType<typeof findSlashCommand>>,
+  command: Awaited<ReturnType<typeof findCommand>>,
   options: readonly Record<string, unknown>[] | undefined,
+  attachments: ReturnType<typeof attachmentUploads>['attachments'] = [],
 ) => ({
   version: command.version,
   id: command.id,
   name: command.name,
-  type: CHAT_INPUT,
+  type: COMMAND_TYPE.CHAT_INPUT,
   options: options ?? [],
   application_command: command,
-  attachments: [],
+  attachments,
 })
 
 export const interactionTools = [
@@ -219,17 +236,69 @@ export const interactionTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: COMMAND_ROUTES,
-    input: commandInput('Options such as [{"name":"text","type":3,"value":"hi"}]'),
+    input: {
+      ...commandInput(
+        'Options such as [{"name":"text","type":3,"value":"hi"}]; an attachment option (type 11) takes as its value the index of its file in files, counting from 0',
+      ),
+      files: messageFiles.describe(
+        'Files for the attachment options of the command, up to 10, each given as text or a data URI',
+      ),
+    },
     run: async (rest, input, context) => {
       const store = context.gatewayStore()
       const guildId = await guildIdOf(rest, input.channel_id, input.guild_id)
-      const command = await findSlashCommand(rest, input, guildId)
+      const command = await findCommand(rest, input, guildId, 'CHAT_INPUT')
+      const { attachments, uploads } = attachmentUploads(input.files ?? [])
       return createInteraction(rest, store, {
         type: 2,
         applicationId: command.application_id,
         guildId,
         channelId: input.channel_id,
-        data: commandData(command, input.options),
+        data: commandData(command, input.options, attachments),
+        files: uploads,
+      })
+    },
+  }),
+  defineTool({
+    name: 'discord_run_context_menu_command',
+    toolset: 'interactions',
+    command: ['interaction', 'context-menu'],
+    title: 'Run a context menu command',
+    description: `Run a bot's command from the Apps menu of a user or a message, as right-clicking it in the client would. Give user_id for a user command or message_id for a message command. When the bot answers with a modal, the result holds it; fill it in with discord_submit_modal. ${STORE_NOTE}`,
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: COMMAND_ROUTES,
+    input: {
+      ...location,
+      name: z.string().min(1).max(32).describe('Command name, as the Apps menu shows it'),
+      application_id: commandInput('').application_id,
+      user_id: snowflake('User').optional().describe('The user to run a user command on'),
+      message_id: snowflake('Message')
+        .optional()
+        .describe('The message in channel_id to run a message command on'),
+    },
+    run: async (rest, input, context) => {
+      if ((input.user_id === undefined) === (input.message_id === undefined)) {
+        throw new Error('Give user_id for a user command or message_id for a message command.')
+      }
+      const store = context.gatewayStore()
+      const guildId = await guildIdOf(rest, input.channel_id, input.guild_id)
+      const kind = input.user_id === undefined ? 'MESSAGE' : 'USER'
+      const command = await findCommand(rest, input, guildId, kind)
+      return createInteraction(rest, store, {
+        type: 2,
+        applicationId: command.application_id,
+        guildId,
+        channelId: input.channel_id,
+        data: {
+          version: command.version,
+          id: command.id,
+          name: command.name,
+          type: COMMAND_TYPE[kind],
+          target_id: input.user_id ?? input.message_id,
+          application_command: command,
+          attachments: [],
+        },
       })
     },
   }),
@@ -248,7 +317,7 @@ export const interactionTools = [
     run: async (rest, input, context) => {
       const store = context.gatewayStore()
       const guildId = await guildIdOf(rest, input.channel_id, input.guild_id)
-      const command = await findSlashCommand(rest, input, guildId)
+      const command = await findCommand(rest, input, guildId, 'CHAT_INPUT')
       return createInteraction(rest, store, {
         type: 4,
         applicationId: command.application_id,

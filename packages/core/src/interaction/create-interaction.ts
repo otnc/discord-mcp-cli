@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { GatewayStoreReader } from '../gateway-store/create-gateway-store-reader'
-import type { RestClient } from '../rest/rest-client'
+import type { FileAttachment, RestClient } from '../rest/rest-client'
 
 const DISCORD_EPOCH_MS = 1_420_070_400_000n
 const OUTCOME_TIMEOUT_MS = 10_000
@@ -43,6 +43,8 @@ export type InteractionOptions = {
   messageId?: string
   messageFlags?: number
   data: Record<string, unknown>
+  /** Files for attachment options, matched by index to `data.attachments`; sent as a multipart body. */
+  files?: readonly FileAttachment[]
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -94,6 +96,7 @@ export const createInteraction = async (
       nonce: sentNonce,
       data: options.data,
     },
+    files: options.files,
   })
   const deadline = Date.now() + OUTCOME_TIMEOUT_MS
   for (;;) {

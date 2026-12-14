@@ -60,15 +60,17 @@ const run = async (
     'GET /users/@me/application-command-index': { application_commands: [] },
     ...answers,
   }
-  const request = vi.fn(async (method: string, path: string, options?: { body?: unknown }) => {
-    if (path === '/interactions') {
-      const { nonce } = z.object({ nonce: z.string() }).parse(options?.body)
-      writer.record({ ...outcome(nonce), s: 3 }, AT)
-      return undefined
-    }
-    if (!(`${method} ${path}` in allAnswers)) throw new Error(`Unexpected ${method} ${path}`)
-    return allAnswers[`${method} ${path}`]
-  })
+  const request = vi.fn(
+    async (method: string, path: string, options?: { body?: unknown; files?: unknown }) => {
+      if (path === '/interactions') {
+        const { nonce } = z.object({ nonce: z.string() }).parse(options?.body)
+        writer.record({ ...outcome(nonce), s: 3 }, AT)
+        return undefined
+      }
+      if (!(`${method} ${path}` in allAnswers)) throw new Error(`Unexpected ${method} ${path}`)
+      return allAnswers[`${method} ${path}`]
+    },
+  )
   const tool: DiscordTool | undefined = interactionTools.find(
     (candidate) => candidate.name === name,
   )
@@ -78,8 +80,8 @@ const run = async (
     z.object(tool.input).parse(input),
     { gatewayStore: () => createGatewayStoreReader(db) },
   )
-  const interaction = request.mock.calls.find(([, path]) => path === '/interactions')?.[2]?.body
-  return { result, interaction }
+  const sent = request.mock.calls.find(([, path]) => path === '/interactions')?.[2]
+  return { result, interaction: sent?.body, files: sent?.files }
 }
 
 const messageAnswers = {
@@ -179,6 +181,83 @@ describe('interaction tools', () => {
         attachments: [],
       },
     })
+  })
+
+  it('uploads the files of attachment options, numbered as the options refer to them', async () => {
+    const { interaction, files } = await run(
+      'discord_run_slash_command',
+      {
+        channel_id: CHANNEL,
+        guild_id: GUILD,
+        name: 'roll',
+        options: [{ name: 'image', type: 11, value: 0 }],
+        files: [{ filename: 'cat.png', data: 'data:image/png;base64,iVBORw0KGgo=' }],
+      },
+      {
+        [`GET /guilds/${GUILD}/application-command-index`]: {
+          application_commands: [command(BOT)],
+        },
+      },
+    )
+    expect(interaction).toMatchObject({
+      data: {
+        options: [{ name: 'image', type: 11, value: 0 }],
+        attachments: [{ id: 0, filename: 'cat.png' }],
+      },
+    })
+    expect(files).toEqual([{ name: 'cat.png', data: expect.any(Blob) }])
+  })
+
+  it.each([
+    ['user', { user_id: OTHER_BOT }, 2, OTHER_BOT],
+    ['message', { message_id: MESSAGE }, 3, MESSAGE],
+  ])('runs a %s context menu command on its target', async (_, target, type, targetId) => {
+    const { interaction } = await run(
+      'discord_run_context_menu_command',
+      { channel_id: CHANNEL, guild_id: GUILD, name: 'roll', ...target },
+      {
+        // Commands of every type share the name, so the type picks the command.
+        [`GET /guilds/${GUILD}/application-command-index`]: {
+          application_commands: [1, 2, 3].map((commandType) => ({
+            ...command(BOT),
+            id: `${BOT.slice(0, 17)}${commandType}`,
+            type: commandType,
+          })),
+        },
+      },
+    )
+    expect(interaction).toMatchObject({
+      type: 2,
+      application_id: BOT,
+      data: { id: `${BOT.slice(0, 17)}${type}`, type, target_id: targetId, name: 'roll' },
+    })
+  })
+
+  it.each([
+    ['neither target', {}],
+    ['both targets', { user_id: BOT, message_id: MESSAGE }],
+  ])('refuses a context menu command with %s', async (_, target) => {
+    await expect(
+      run(
+        'discord_run_context_menu_command',
+        { channel_id: CHANNEL, guild_id: GUILD, name: 'roll', ...target },
+        {},
+      ),
+    ).rejects.toThrow('Give user_id for a user command or message_id for a message command.')
+  })
+
+  it('names the kind of command it could not find', async () => {
+    await expect(
+      run(
+        'discord_run_context_menu_command',
+        { channel_id: CHANNEL, guild_id: GUILD, name: 'roll', user_id: BOT },
+        {
+          [`GET /guilds/${GUILD}/application-command-index`]: {
+            application_commands: [command(BOT)],
+          },
+        },
+      ),
+    ).rejects.toThrow('No user context menu command named roll is available here')
   })
 
   it('looks a command up in the channel index for a DM', async () => {

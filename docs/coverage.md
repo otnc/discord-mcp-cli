@@ -70,7 +70,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
-| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel`, `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_autocomplete_command`, `discord_submit_modal` | 2026-12-04 |
+| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel`, `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` | 2026-12-04 |
 | PATCH | `/channels/{channel_id}` | update_channel | `discord_edit_channel` | 2026-12-04 |
 | DELETE | `/channels/{channel_id}` | delete_channel | `discord_delete_channel` | 2026-12-04 |
 | POST | `/channels/{channel_id}/followers` | follow_channel | `discord_follow_channel` |  |
@@ -371,7 +371,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | --- | --- | --- | --- | --- |
 | GET | `/auth/sessions` | Get Auth Sessions | `discord_list_sessions` | 2026-12-04 |
 | POST | `/auth/sessions/logout` | Logout Auth Sessions | `discord_log_out_sessions` |  |
-| GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
+| GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/channels/{channel_id}/messages/search` | Search Channel Messages | `discord_search_dm_messages` |  |
 | POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |  |
 | POST | `/channels/{channel_id}/pins/ack` | Acknowledge Pinned Messages | `discord_mark_pins_read` |  |
@@ -382,7 +382,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
 | GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
 | DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
-| GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
+| GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification`, `discord_submit_join_request` | 2026-12-14 |
 | PUT | `/guilds/{guild_id}/members/@me` | Join Guild | `discord_join_guild` |  |
 | POST | `/guilds/{guild_id}/onboarding-responses` | Create Guild Onboarding Responses | `discord_answer_onboarding` |  |
@@ -399,13 +399,13 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | PUT | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Create Guild Scheduled Event User | `discord_set_event_interest` |  |
 | DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
 | POST | `/hypesquad/online` | Join HypeSquad Online | `discord_join_hypesquad` |  |
-| POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |
+| POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |
 | POST | `/invites/{code}` | Accept Invite | `discord_accept_invite` |  |
 | GET | `/quests/@me` | List Current User Quests | `discord_list_quests` | 2026-12-04 |
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
 | POST | `/read-states/ack-bulk` | Bulk Update Read States | `discord_mark_many_read`, `discord_mark_guild_read` |  |
-| GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
+| GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/users/@me/avatars` | List Recent Avatars | `discord_list_recent_avatars` |  |
 | DELETE | `/users/@me/avatars/{avatar_id}` | Delete Recent Avatar | `discord_delete_recent_avatar` |  |
 | GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` | 2026-12-04 |

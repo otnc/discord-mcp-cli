@@ -46,7 +46,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`social-sdk`](#social-sdk) | 16 |
 | [`oauth2`](#oauth2) | 8 |
 | [`inbox`](#inbox) | 3 |
-| [`interactions`](#interactions) | 5 |
+| [`interactions`](#interactions) | 6 |
 
 ## default
 
@@ -519,5 +519,6 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_click_button` | `discord-cli interaction click` | user | write | Click a button |
 | `discord_choose_select_options` | `discord-cli interaction select` | user | write | Choose in a select menu |
 | `discord_run_slash_command` | `discord-cli interaction command` | user | write | Run a slash command |
+| `discord_run_context_menu_command` | `discord-cli interaction context-menu` | user | write | Run a context menu command |
 | `discord_autocomplete_command` | `discord-cli interaction autocomplete` | user | write | Get autocomplete choices |
 | `discord_submit_modal` | `discord-cli interaction submit-modal` | user | write | Submit a modal |
