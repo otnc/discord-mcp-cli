@@ -136,4 +136,17 @@ export const userDmTools = [
     run: (rest, { channel_id, ...filters }) =>
       searchMessages(rest, { channelId: channel_id }, searchQuery(filters)),
   }),
+  defineTool({
+    name: 'discord_search_all_dms',
+    toolset: 'user-dms',
+    command: ['dm', 'search-all'],
+    title: 'Search all DMs',
+    description:
+      'Search every DM and group DM at once by text, author, mentions or attachments, newest first unless sorted by relevance. Messages by users you blocked are left out. Returns total_results and up to 25 messages per call; page with offset.',
+    profileTypes: USER_ONLY,
+    access: 'read',
+    routes: ['POST /users/@me/messages/search/tabs'],
+    input: searchFilters,
+    run: (rest, filters) => searchMessages(rest, { everyDm: true }, searchQuery(filters)),
+  }),
 ]

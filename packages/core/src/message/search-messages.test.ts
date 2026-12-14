@@ -34,6 +34,32 @@ describe('searchMessages', () => {
     expect(found).toEqual({ ...results, messages: [{ id: '1', content: 'hit' }] })
   })
 
+  it('searches every DM by tab, sending the filters as the messages tab', async () => {
+    const sleep = vi.fn(async (_ms: number) => undefined)
+    const { rest, request } = createRest(notIndexed(0), {
+      analytics_id: 'a',
+      tabs: { messages: { ...results, cursor: {} } },
+    })
+    const found = await searchMessages(
+      rest,
+      { everyDm: true },
+      { content: 'hit', author_id: ['2'], max_id: undefined },
+      { sleep },
+    )
+    expect(request).toHaveBeenCalledWith('POST', '/users/@me/messages/search/tabs', {
+      body: { tabs: { messages: { content: 'hit', author_id: ['2'], max_id: undefined } } },
+    })
+    expect(request).toHaveBeenCalledTimes(2)
+    expect(found).toEqual({ ...results, cursor: {}, messages: [{ id: '1', content: 'hit' }] })
+  })
+
+  it('names the account while its DMs are being indexed', async () => {
+    const { rest } = createRest(notIndexed(1), notIndexed(1), notIndexed(1))
+    await expect(
+      searchMessages(rest, { everyDm: true }, {}, { sleep: async () => undefined }),
+    ).rejects.toThrow('Discord is still indexing this account for search.')
+  })
+
   it('searches a DM channel, and names it while it is being indexed', async () => {
     const sleep = vi.fn(async (_ms: number) => undefined)
     const { rest, request } = createRest(notIndexed(1), notIndexed(1), notIndexed(1))

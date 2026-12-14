@@ -45,6 +45,7 @@ const SAMPLE_CANDIDATES = [
   [{}],
   [{ id: ID, position: 1 }],
   [{ id: ID }],
+  [{ channel_id: ID, message_id: ID }],
   [{ type: 1, key: 'x', name: 'x', description: 'x' }],
   [],
   { appearance: { developerMode: true } },
@@ -137,6 +138,11 @@ const fakeResponse = (path: string, query: unknown) => {
     }
   }
   if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }
+  if (path === '/users/@me/messages/search/tabs') {
+    return { tabs: { messages: { total_results: 0, messages: [] } } }
+  }
+  // A guild channel with messages, so marking the guild read has something to send.
+  if (/^\/guilds\/\d+\/channels$/.test(path)) return [{ id: ID, last_message_id: ID }]
   return path.includes('/settings-proto/') ? { settings: '' } : []
 }
 

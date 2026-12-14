@@ -16,18 +16,22 @@ const SearchResultsSchema = z.looseObject({
   total_results: z.number(),
   messages: z.array(z.array(z.unknown())),
 })
+const TabResultsSchema = z.looseObject({ tabs: z.looseObject({ messages: SearchResultsSchema }) })
 
-/** A guild, or a DM or group DM, which only user accounts can search. */
-export type SearchScope = { guildId: string } | { channelId: string }
+/**
+ * A guild, or a DM or group DM, or every DM and group DM at once; only user
+ * accounts can search DMs.
+ */
+export type SearchScope = { guildId: string } | { channelId: string } | { everyDm: true }
 
 export type SearchMessagesOptions = {
   sleep?: (ms: number) => Promise<unknown>
 }
 
 /**
- * Searches the messages of a guild, or of a DM or group DM, with Discord's
+ * Searches the messages of a guild, a DM or group DM, or every DM at once, with Discord's
  * search filters, given as query parameters such as `content`, `author_id` or
- * `channel_id`. While they are not yet indexed, Discord answers 202 with a `retry_after`; this waits and
+ * `channel_id`. Every DM is searched by tab, with the filters as the `messages` tab. While they are not yet indexed, Discord answers 202 with a `retry_after`; this waits and
  * asks again a few times, at most 10 seconds each, before giving up. The
  * `messages` field, an array of one-message arrays, is flattened.
  *
@@ -45,15 +49,33 @@ export const searchMessages = async (
     sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
   }: SearchMessagesOptions = {},
 ) => {
-  const [path, what] =
+  const { what, search } =
     'guildId' in scope
-      ? [`/guilds/${scope.guildId}/messages/search`, 'guild']
-      : [`/channels/${scope.channelId}/messages/search`, 'channel']
+      ? {
+          what: 'guild',
+          search: () => rest.request('GET', `/guilds/${scope.guildId}/messages/search`, { query }),
+        }
+      : 'channelId' in scope
+        ? {
+            what: 'channel',
+            search: () =>
+              rest.request('GET', `/channels/${scope.channelId}/messages/search`, { query }),
+          }
+        : {
+            what: 'account',
+            search: () =>
+              rest.request('POST', '/users/@me/messages/search/tabs', {
+                body: { tabs: { messages: query } },
+              }),
+          }
   for (let attempt = 1; ; attempt++) {
-    const response = await rest.request('GET', path, { query })
+    const response = await search()
     const notReady = IndexNotReadySchema.safeParse(response)
     if (!notReady.success) {
-      const results = SearchResultsSchema.parse(response)
+      const results =
+        'everyDm' in scope
+          ? TabResultsSchema.parse(response).tabs.messages
+          : SearchResultsSchema.parse(response)
       return { ...results, messages: results.messages.flat() }
     }
     if (attempt === MAX_ATTEMPTS) {

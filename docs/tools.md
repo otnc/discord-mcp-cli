@@ -16,7 +16,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`guild-admin`](#guild-admin) | 23 |
 | [`channels-admin`](#channels-admin) | 9 |
 | [`threads`](#threads) | 7 |
-| [`message-extras`](#message-extras) | 6 |
+| [`message-extras`](#message-extras) | 7 |
 | [`roles`](#roles) | 9 |
 | [`webhooks-admin`](#webhooks-admin) | 5 |
 | [`invites`](#invites) | 8 |
@@ -30,9 +30,9 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`guild-membership`](#guild-membership) | 5 |
 | [`join-requests`](#join-requests) | 4 |
 | [`user-relationships`](#user-relationships) | 11 |
-| [`user-dms`](#user-dms) | 7 |
+| [`user-dms`](#user-dms) | 8 |
 | [`user-profile`](#user-profile) | 9 |
-| [`user-read-states`](#user-read-states) | 1 |
+| [`user-read-states`](#user-read-states) | 6 |
 | [`user-billing`](#user-billing) | 7 |
 | [`user-gifts`](#user-gifts) | 6 |
 | [`user-quests`](#user-quests) | 3 |
@@ -166,6 +166,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_clear_reactions` | `discord-cli reaction clear` | bot, user | destructive | Clear reactions |
 | `discord_remove_user_reaction` | `discord-cli reaction remove-user` | bot, user | write | Remove someone's reaction |
 | `discord_get_poll_voters` | `discord-cli poll voters` | bot, user | read | Get poll voters |
+| `discord_vote_poll` | `discord-cli poll vote` | user | write | Vote in a poll |
 | `discord_end_poll` | `discord-cli poll end` | bot, user | write | End a poll |
 
 ## roles
@@ -327,6 +328,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_accept_message_request` | `discord-cli message-request accept` | user | write | Accept a message request |
 | `discord_reject_message_request` | `discord-cli message-request reject` | user | destructive | Reject a message request |
 | `discord_search_dm_messages` | `discord-cli dm search` | user | read | Search a DM |
+| `discord_search_all_dms` | `discord-cli dm search-all` | user | read | Search all DMs |
 
 ## user-profile
 
@@ -347,6 +349,11 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_mark_read` | `discord-cli message mark-read` | user | write | Mark a channel read |
+| `discord_mark_many_read` | `discord-cli message mark-many-read` | user | write | Mark many channels read |
+| `discord_mark_guild_read` | `discord-cli guild mark-read` | user | write | Mark a guild read |
+| `discord_mark_pins_read` | `discord-cli pin mark-read` | user | write | Mark pins read |
+| `discord_list_recent_mentions` | `discord-cli mention list` | user | read | List recent mentions |
+| `discord_remove_recent_mention` | `discord-cli mention remove` | user | write | Remove a recent mention |
 
 ## user-billing
 

@@ -146,7 +146,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | PUT | `/guilds/{guild_id}/bans/{user_id}` | ban_user_from_guild | `discord_ban_member` |  |
 | DELETE | `/guilds/{guild_id}/bans/{user_id}` | unban_user_from_guild | `discord_unban_member` |  |
 | POST | `/guilds/{guild_id}/bulk-ban` | bulk_ban_users_from_guild | `discord_bulk_ban_members` |  |
-| GET | `/guilds/{guild_id}/channels` | list_guild_channels | `discord_list_channels` | 2026-12-04 |
+| GET | `/guilds/{guild_id}/channels` | list_guild_channels | `discord_list_channels`, `discord_mark_guild_read` | 2026-12-04 |
 | POST | `/guilds/{guild_id}/channels` | create_guild_channel | `discord_create_channel` | 2026-12-04 |
 | PATCH | `/guilds/{guild_id}/channels` | bulk_update_guild_channels | `discord_move_channels` |  |
 | GET | `/guilds/{guild_id}/emojis` | list_guild_emojis | `discord_list_emojis` | 2026-12-04 |
@@ -374,6 +374,8 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
 | GET | `/channels/{channel_id}/messages/search` | Search Channel Messages | `discord_search_dm_messages` |  |
 | POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |  |
+| POST | `/channels/{channel_id}/pins/ack` | Acknowledge Pinned Messages | `discord_mark_pins_read` |  |
+| PUT | `/channels/{channel_id}/polls/{message_id}/answers/@me` | Create Poll Vote | `discord_vote_poll` |  |
 | DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
 | GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
@@ -392,6 +394,7 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/quests/@me` | List Current User Quests | `discord_list_quests` | 2026-12-04 |
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
+| POST | `/read-states/ack-bulk` | Bulk Update Read States | `discord_mark_many_read`, `discord_mark_guild_read` |  |
 | GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_autocomplete_command` |  |
 | GET | `/users/@me/avatars` | List Recent Avatars | `discord_list_recent_avatars` |  |
 | DELETE | `/users/@me/avatars/{avatar_id}` | Delete Recent Avatar | `discord_delete_recent_avatar` |  |
@@ -408,6 +411,9 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` | 2026-12-04 |
 | GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` | 2026-12-04 |
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications` |  |
+| GET | `/users/@me/mentions` | List Recent Mentions | `discord_list_recent_mentions` |  |
+| DELETE | `/users/@me/mentions/{message_id}` | Delete Recent Mention | `discord_remove_recent_mention` |  |
+| POST | `/users/@me/messages/search/tabs` | Search User Messages by Tab | `discord_search_all_dms` |  |
 | GET | `/users/@me/notes` | Get User Notes | `discord_list_notes` |  |
 | GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |  |
 | PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |  |

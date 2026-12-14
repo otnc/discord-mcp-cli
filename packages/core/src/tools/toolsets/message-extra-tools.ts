@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTool } from '../define-tool'
-import { BOT_OR_USER, reactionEmoji, reactionPath, snowflake } from '../fields'
+import { BOT_OR_USER, reactionEmoji, reactionPath, snowflake, USER_ONLY } from '../fields'
 
 const message = { channel_id: snowflake('Channel'), message_id: snowflake('Message') }
 
@@ -88,6 +88,30 @@ export const messageExtraTools = [
     run: (rest, { channel_id, message_id, answer_id, ...query }) =>
       rest.request('GET', `/channels/${channel_id}/polls/${message_id}/answers/${answer_id}`, {
         query,
+      }),
+  }),
+  defineTool({
+    name: 'discord_vote_poll',
+    toolset: 'message-extras',
+    command: ['poll', 'vote'],
+    title: 'Vote in a poll',
+    description:
+      'Vote for answers of a poll, replacing your earlier vote, or take your vote back with an empty list. Answer IDs count from 1 in the order of the answers.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['PUT /channels/{channel_id}/polls/{message_id}/answers/@me'],
+    input: {
+      ...message,
+      answer_ids: z
+        .array(z.int().min(1))
+        .max(10)
+        .describe(
+          'The answers to vote for, counting from 1; more than one only when the poll allows it, and [] removes your vote',
+        ),
+    },
+    run: (rest, { channel_id, message_id, answer_ids }) =>
+      rest.request('PUT', `/channels/${channel_id}/polls/${message_id}/answers/@me`, {
+        body: { answer_ids },
       }),
   }),
   defineTool({

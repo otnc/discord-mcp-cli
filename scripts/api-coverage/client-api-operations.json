@@ -30,6 +30,16 @@
       "name": "Acknowledge Message"
     },
     {
+      "method": "POST",
+      "path": "/channels/{channel_id}/pins/ack",
+      "name": "Acknowledge Pinned Messages"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/polls/{message_id}/answers/@me",
+      "name": "Create Poll Vote"
+    },
+    {
       "method": "DELETE",
       "path": "/channels/{channel_id}/recipients/@me",
       "name": "Reject Message Request"
@@ -120,6 +130,11 @@
       "name": "Accept Quest"
     },
     {
+      "method": "POST",
+      "path": "/read-states/ack-bulk",
+      "name": "Bulk Update Read States"
+    },
+    {
       "method": "GET",
       "path": "/users/@me/application-command-index",
       "name": "Get User Application Command Index"
@@ -198,6 +213,21 @@
       "method": "PATCH",
       "path": "/users/@me/guilds/{guild_id}/settings",
       "name": "Modify User Guild Settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/mentions",
+      "name": "List Recent Mentions"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/mentions/{message_id}",
+      "name": "Delete Recent Mention"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/messages/search/tabs",
+      "name": "Search User Messages by Tab"
     },
     {
       "method": "GET",
