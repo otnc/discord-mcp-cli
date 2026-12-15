@@ -118,7 +118,7 @@ export const channelTools = [
         .datetime({ offset: true })
         .optional()
         .describe('Threads archived before this ISO 8601 time'),
-      limit: z.int().min(1).max(100).optional().describe('Most threads to return, 1 to 100'),
+      limit: z.int().min(2).max(100).optional().describe('Most threads to return, 2 to 100'),
     },
     run: (rest, { channel_id, private: isPrivate, ...query }) =>
       rest.request(

@@ -81,10 +81,10 @@ export const guildAdminTools = [
       name: z.string().min(2).max(100).optional(),
       description: z
         .string()
-        .max(120)
+        .max(300)
         .nullable()
         .optional()
-        .describe('Description shown in Server Discovery and invites, up to 120 characters'),
+        .describe('Description shown in Server Discovery and invites, up to 300 characters'),
       icon: imageDataUri.nullable().optional().describe('Guild icon'),
       banner: imageDataUri.nullable().optional().describe('Banner, which needs the BANNER feature'),
       splash: imageDataUri

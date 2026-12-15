@@ -136,7 +136,7 @@ export const threadTools = [
     input: {
       channel_id: snowflake('Parent channel'),
       before: snowflake('Thread').optional().describe('Return threads before this thread ID'),
-      limit: pageSize(100),
+      limit: z.int().min(2).max(100).optional().describe('Most threads to return, 2 to 100'),
     },
     run: (rest, { channel_id, ...query }) =>
       rest.request('GET', `/channels/${channel_id}/users/@me/threads/archived/private`, {

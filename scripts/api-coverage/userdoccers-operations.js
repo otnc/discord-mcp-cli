@@ -96,7 +96,7 @@ const fetchRoutes = async (ref) => {
   return { commit, routes: sortRoutes(routes.flat()) }
 }
 
-const main = async ([command, ref = 'main']) => {
+const main = async ([command, ref = 'master']) => {
   if (command !== 'update' && command !== 'check') {
     throw new Error('Usage: userdoccers-operations.js <update|check> [ref]')
   }

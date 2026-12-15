@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 import type { RestClient } from '../rest/rest-client'
 import { allTools } from './all-tools'
 import { TOOLSETS } from './toolsets'
@@ -470,5 +471,24 @@ describe('allTools', () => {
         ...event,
       }),
     ).rejects.toThrow(message)
+  })
+
+  it.each([
+    ['discord_list_archived_threads', { channel_id: CHANNEL }],
+    ['discord_list_my_archived_threads', { channel_id: CHANNEL }],
+  ])('pages %s by at least 2 threads, since Discord refuses a limit of 1', (name, input) => {
+    const tool = allTools.find((candidate) => candidate.name === name)
+    if (!tool) throw new Error(`No tool ${name}`)
+    const schema = z.object(tool.input)
+    expect(schema.safeParse({ ...input, limit: 1 }).success).toBe(false)
+    expect(schema.safeParse({ ...input, limit: 2 }).success).toBe(true)
+  })
+
+  it('takes a guild description of up to 300 characters', () => {
+    const tool = allTools.find((candidate) => candidate.name === 'discord_edit_guild')
+    if (!tool) throw new Error('No tool discord_edit_guild')
+    const schema = z.object(tool.input)
+    expect(schema.safeParse({ guild_id: GUILD, description: 'a'.repeat(300) }).success).toBe(true)
+    expect(schema.safeParse({ guild_id: GUILD, description: 'a'.repeat(301) }).success).toBe(false)
   })
 })
