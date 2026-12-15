@@ -820,11 +820,11 @@ Userdoccers marks these routes deprecated.
 
 ### Not decided
 
-Whether these routes get tools has not been decided. Each group may become its own issue.
+Whether these routes get tools has not been decided. Each group links the issue where that will be decided.
 
 #### Developer tools for user accounts
 
-Applications, teams, testers, assets, managed links, activities, game claims, widget configs and the Social SDK, as the Developer Portal uses them.
+Applications, teams, testers, assets, managed links, activities, game claims, widget configs and the Social SDK, as the Developer Portal uses them. Tracked in [#122](https://github.com/otnc/discord-mcp-cli/issues/122).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -927,7 +927,7 @@ Applications, teams, testers, assets, managed links, activities, game claims, wi
 
 #### Discovery and the app directory
 
-Browsing and searching discoverable guilds and apps, and a guild's discovery settings and profile.
+Browsing and searching discoverable guilds and apps, and a guild's discovery settings and profile. Tracked in [#123](https://github.com/otnc/discord-mcp-cli/issues/123).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -953,7 +953,7 @@ Browsing and searching discoverable guilds and apps, and a guild's discovery set
 
 #### Directory channels
 
-Listing and managing the entries of a directory channel.
+Listing and managing the entries of a directory channel. Tracked in [#124](https://github.com/otnc/discord-mcp-cli/issues/124).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -969,7 +969,7 @@ Listing and managing the entries of a directory channel.
 
 #### Role subscriptions, guild products and powerups
 
-Selling roles and products in a guild and spending boosts on powerups.
+Selling roles and products in a guild and spending boosts on powerups. Tracked in [#125](https://github.com/otnc/discord-mcp-cli/issues/125).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1006,7 +1006,7 @@ Selling roles and products in a guild and spending boosts on powerups.
 
 #### Collectibles and the shop
 
-Browsing the shop, collectibles and published store listings.
+Browsing the shop, collectibles and published store listings. Tracked in [#126](https://github.com/otnc/discord-mcp-cli/issues/126).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1035,7 +1035,7 @@ Browsing the shop, collectibles and published store listings.
 
 #### AI features
 
-Summaries, translations, titles and grammar fixes made by Discord.
+Summaries, translations, titles and grammar fixes made by Discord. Tracked in [#127](https://github.com/otnc/discord-mcp-cli/issues/127).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1046,7 +1046,7 @@ Summaries, translations, titles and grammar fixes made by Discord.
 
 #### Reports
 
-Reporting content to Discord and contesting a report or a safety warning.
+Reporting content to Discord and contesting a report or a safety warning. Tracked in [#128](https://github.com/otnc/discord-mcp-cli/issues/128).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1070,7 +1070,7 @@ Reporting content to Discord and contesting a report or a safety warning.
 
 #### Safety hub
 
-The account standing and its classifications.
+The account standing and its classifications. Tracked in [#129](https://github.com/otnc/discord-mcp-cli/issues/129).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1083,7 +1083,7 @@ The account standing and its classifications.
 
 #### Family center
 
-Linking a teen and a parent account.
+Linking a teen and a parent account. Tracked in [#130](https://github.com/otnc/discord-mcp-cli/issues/130).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1096,7 +1096,7 @@ Linking a teen and a parent account.
 
 #### Quests
 
-Reading quests and claiming their rewards.
+Reading quests and claiming their rewards. Tracked in [#131](https://github.com/otnc/discord-mcp-cli/issues/131).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1112,7 +1112,7 @@ Reading quests and claiming their rewards.
 
 #### Presence and activities
 
-Setting an activity without the Gateway, and activity statistics and secrets.
+Setting an activity without the Gateway, and activity statistics and secrets. Tracked in [#132](https://github.com/otnc/discord-mcp-cli/issues/132).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1128,7 +1128,7 @@ Setting an activity without the Gateway, and activity statistics and secrets.
 
 #### Account, settings and relationships
 
-Legacy settings, email and notification settings, consents, the notification center, friend invites, game friends, bulk relationship changes, connections, data packages, affinities and other routes about the account itself.
+Legacy settings, email and notification settings, consents, the notification center, friend invites, game friends, bulk relationship changes, connections, data packages, affinities and other routes about the account itself. Tracked in [#133](https://github.com/otnc/discord-mcp-cli/issues/133).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1192,7 +1192,7 @@ Legacy settings, email and notification settings, consents, the notification cen
 
 #### Guild management
 
-Join requests, ban search, integrations, new member actions, role connections, game servers, AutoMod incidents and other guild routes not yet looked at for a tool.
+Join requests, ban search, integrations, new member actions, role connections, game servers, AutoMod incidents and other guild routes not yet looked at for a tool. Tracked in [#134](https://github.com/otnc/discord-mcp-cli/issues/134).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -1241,7 +1241,7 @@ Join requests, ban search, integrations, new member actions, role connections, g
 
 #### Messages and channels
 
-Message actions such as greetings and reactions by type, search tabs, thread settings, summaries, safety warnings, message requests, DMs by user, attachments, embeds, GIFs and service webhooks.
+Message actions such as greetings and reactions by type, search tabs, thread settings, summaries, safety warnings, message requests, DMs by user, attachments, embeds, GIFs and service webhooks. Tracked in [#135](https://github.com/otnc/discord-mcp-cli/issues/135).
 
 | Method | Path | Operation |
 | --- | --- | --- |

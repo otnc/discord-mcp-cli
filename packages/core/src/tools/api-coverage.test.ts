@@ -22,7 +22,7 @@ type Userdoccers = {
 type ClientApiScope = {
   source: { repository: string; commit: string }
   outOfScope: { title: string; reason: string; routes: string[] }[]
-  undecided: { title: string; description: string; routes: string[] }[]
+  undecided: { title: string; description: string; issue: number; routes: string[] }[]
 }
 
 const readOperations = async (file: string) =>
@@ -353,10 +353,17 @@ const renderCoverage = (
     '',
     '### Not decided',
     '',
-    'Whether these routes get tools has not been decided. Each group may become its own issue.',
+    'Whether these routes get tools has not been decided. Each group links the issue where that will be decided.',
   )
-  for (const { title, description, routes } of scope.undecided) {
-    lines.push('', `#### ${title}`, '', description, '', ...routeTable(routes))
+  for (const { title, description, issue, routes } of scope.undecided) {
+    lines.push(
+      '',
+      `#### ${title}`,
+      '',
+      `${description} Tracked in [#${issue}](https://github.com/otnc/discord-mcp-cli/issues/${issue}).`,
+      '',
+      ...routeTable(routes),
+    )
   }
   return `${lines.join('\n')}\n`
 }

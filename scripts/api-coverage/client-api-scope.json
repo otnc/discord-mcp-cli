@@ -328,6 +328,7 @@
     {
       "title": "Developer tools for user accounts",
       "description": "Applications, teams, testers, assets, managed links, activities, game claims, widget configs and the Social SDK, as the Developer Portal uses them.",
+      "issue": 122,
       "routes": [
         "GET /activities/shelf",
         "GET /activities/{application_id}/test-mode",
@@ -430,6 +431,7 @@
     {
       "title": "Discovery and the app directory",
       "description": "Browsing and searching discoverable guilds and apps, and a guild's discovery settings and profile.",
+      "issue": 123,
       "routes": [
         "GET /application-directory-static/applications/{application_id}",
         "GET /application-directory-static/applications/{application_id}/similar",
@@ -455,6 +457,7 @@
     {
       "title": "Directory channels",
       "description": "Listing and managing the entries of a directory channel.",
+      "issue": 124,
       "routes": [
         "GET /channels/{channel_id}/directory-entries",
         "GET /channels/{channel_id}/directory-entries/counts",
@@ -470,6 +473,7 @@
     {
       "title": "Role subscriptions, guild products and powerups",
       "description": "Selling roles and products in a guild and spending boosts on powerups.",
+      "issue": 125,
       "routes": [
         "GET /guilds/{guild_id}/entitlements",
         "PATCH /guilds/{guild_id}/entitlements/{entitlement_id}",
@@ -506,6 +510,7 @@
     {
       "title": "Collectibles and the shop",
       "description": "Browsing the shop, collectibles and published store listings.",
+      "issue": 126,
       "routes": [
         "GET /checkpoint",
         "POST /checkpoint/loot",
@@ -534,6 +539,7 @@
     {
       "title": "AI features",
       "description": "Summaries, translations, titles and grammar fixes made by Discord.",
+      "issue": 127,
       "routes": [
         "POST /ai/fix-grammar",
         "POST /ai/summarize-thread/{channel_id}",
@@ -544,6 +550,7 @@
     {
       "title": "Reports",
       "description": "Reporting content to Discord and contesting a report or a safety warning.",
+      "issue": 128,
       "routes": [
         "POST /attachments/report-false-positive",
         "POST /attachments/sender-report-false-positive",
@@ -567,6 +574,7 @@
     {
       "title": "Safety hub",
       "description": "The account standing and its classifications.",
+      "issue": 129,
       "routes": [
         "GET /safety-hub/@me",
         "PUT /safety-hub/request-review/{classification_id}",
@@ -579,6 +587,7 @@
     {
       "title": "Family center",
       "description": "Linking a teen and a parent account.",
+      "issue": 130,
       "routes": [
         "GET /family-center/@me",
         "GET /family-center/@me/link-code",
@@ -591,6 +600,7 @@
     {
       "title": "Quests",
       "description": "Reading quests and claiming their rewards.",
+      "issue": 131,
       "routes": [
         "GET /quests/@me/claimed",
         "POST /quests/creatives/{ad_creative_id}/claim-reward",
@@ -606,6 +616,7 @@
     {
       "title": "Presence and activities",
       "description": "Setting an activity without the Gateway, and activity statistics and secrets.",
+      "issue": 132,
       "routes": [
         "GET /activities",
         "POST /activities",
@@ -621,6 +632,7 @@
     {
       "title": "Account, settings and relationships",
       "description": "Legacy settings, email and notification settings, consents, the notification center, friend invites, game friends, bulk relationship changes, connections, data packages, affinities and other routes about the account itself.",
+      "issue": 133,
       "routes": [
         "POST /game-invite/@me",
         "DELETE /game-invite/@me",
@@ -684,6 +696,7 @@
     {
       "title": "Guild management",
       "description": "Join requests, ban search, integrations, new member actions, role connections, game servers, AutoMod incidents and other guild routes not yet looked at for a tool.",
+      "issue": 134,
       "routes": [
         "GET /emojis/{emoji_id}/guild",
         "GET /emojis/{emoji_id}/source",
@@ -732,6 +745,7 @@
     {
       "title": "Messages and channels",
       "description": "Message actions such as greetings and reactions by type, search tabs, thread settings, summaries, safety warnings, message requests, DMs by user, attachments, embeds, GIFs and service webhooks.",
+      "issue": 135,
       "routes": [
         "POST /attachments/refresh-urls",
         "PUT /channels/recipients/@me/batch-reject",
