@@ -8,7 +8,7 @@ For user profiles, they also send 114 of the 741 routes of Discord's own client 
 
 Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
 
-The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 12 of the client API routes below have been.
+The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 26 of the client API routes below have been.
 
 | Area | Covered |
 | --- | --- |
@@ -371,7 +371,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
-| GET | `/applications/{application_id}/assets` | Get Application Assets | `discord_list_application_assets` |  |
+| GET | `/applications/{application_id}/assets` | Get Application Assets | `discord_list_application_assets` | 2026-12-15 |
 | DELETE | `/applications/{application_id}/{application_asset_key}` | Delete Application Asset | `discord_delete_application_asset` |  |
 | GET | `/auth/sessions` | Get Auth Sessions | `discord_list_sessions` | 2026-12-15 |
 | POST | `/auth/sessions/logout` | Logout Auth Sessions | `discord_log_out_sessions` |  |
@@ -382,12 +382,12 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | PUT | `/channels/{channel_id}/polls/{message_id}/answers/@me` | Create Poll Vote | `discord_vote_poll` |  |
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
 | DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
-| POST | `/channels/{channel_id}/tags` | Create Channel Tag | `discord_create_forum_tag` |  |
-| PUT | `/channels/{channel_id}/tags/{forum_tag_id}` | Modify Channel Tag | `discord_edit_forum_tag` |  |
-| DELETE | `/channels/{channel_id}/tags/{forum_tag_id}` | Delete Channel Tag | `discord_delete_forum_tag` |  |
+| POST | `/channels/{channel_id}/tags` | Create Channel Tag | `discord_create_forum_tag` | 2026-12-15 |
+| PUT | `/channels/{channel_id}/tags/{forum_tag_id}` | Modify Channel Tag | `discord_edit_forum_tag` | 2026-12-15 |
+| DELETE | `/channels/{channel_id}/tags/{forum_tag_id}` | Delete Channel Tag | `discord_delete_forum_tag` | 2026-12-15 |
 | GET | `/entitlements/gift-codes/{gift_code_code}` | Get Gift Code | `discord_get_gift_code` |  |
 | POST | `/entitlements/gift-codes/{gift_code_code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
-| GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
+| GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` | 2026-12-15 |
 | DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
 | POST | `/guilds` | Create Guild | `discord_create_guild` |  |
 | POST | `/guilds/templates/{template_code}` | Use Guild Template | `discord_create_guild` |  |
@@ -419,7 +419,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/guilds/{guild_id}/application-command-index` | Get Guild Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/guilds/{guild_id}/member-verification` | Get Guild Member Verification | `discord_get_member_verification`, `discord_submit_join_request` | 2026-12-15 |
 | PATCH | `/guilds/{guild_id}/member-verification` | Modify Guild Member Verification | `discord_edit_member_verification` |  |
-| POST | `/guilds/{guild_id}/members-search` | Search Guild Members | `discord_filter_members` |  |
+| POST | `/guilds/{guild_id}/members-search` | Search Guild Members | `discord_filter_members` | 2026-12-15 |
 | PUT | `/guilds/{guild_id}/members/@me` | Join Guild | `discord_join_guild` |  |
 | POST | `/guilds/{guild_id}/mfa` | Modify Guild MFA Level | `discord_set_guild_mfa_level` |  |
 | POST | `/guilds/{guild_id}/onboarding-responses` | Create Guild Onboarding Responses | `discord_answer_onboarding` |  |
@@ -433,7 +433,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | PUT | `/guilds/{guild_id}/requests/@me` | Create Guild Join Request | `discord_submit_join_request` |  |
 | DELETE | `/guilds/{guild_id}/requests/@me` | Delete Guild Join Request | `discord_withdraw_join_request` |  |
 | GET | `/guilds/{guild_id}/requests/@me/cooldown` | Get Guild Join Request Cooldown | `discord_get_join_request_cooldown` |  |
-| GET | `/guilds/{guild_id}/roles/{role_id}/member-ids` | List Guild Role Members | `discord_list_role_member_ids` |  |
+| GET | `/guilds/{guild_id}/roles/{role_id}/member-ids` | List Guild Role Members | `discord_list_role_member_ids` | 2026-12-15 |
 | PATCH | `/guilds/{guild_id}/roles/{role_id}/members` | Add Guild Role Members | `discord_add_role_members` |  |
 | PUT | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Create Guild Scheduled Event User | `discord_set_event_interest` |  |
 | DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Delete Guild Scheduled Event User | `discord_set_event_interest` |  |
@@ -447,7 +447,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
 | POST | `/read-states/ack-bulk` | Bulk Update Read States | `discord_mark_many_read`, `discord_mark_guild_read` |  |
 | GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
-| GET | `/users/@me/avatars` | List Recent Avatars | `discord_list_recent_avatars` |  |
+| GET | `/users/@me/avatars` | List Recent Avatars | `discord_list_recent_avatars` | 2026-12-15 |
 | DELETE | `/users/@me/avatars/{avatar_id}` | Delete Recent Avatar | `discord_delete_recent_avatar` |  |
 | GET | `/users/@me/billing/payment-sources` | List Payment Sources | `discord_list_payment_sources` | 2026-12-15 |
 | GET | `/users/@me/billing/payments` | List Payments | `discord_list_payments` | 2026-12-15 |
@@ -456,17 +456,17 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` | 2026-12-15 |
 | PATCH | `/users/@me/connections/{connection_type}/{connection_id}` | Modify User Connection | `discord_edit_connection` |  |
 | DELETE | `/users/@me/connections/{connection_type}/{connection_id}` | Delete User Connection | `discord_remove_connection` |  |
-| GET | `/users/@me/dms/{user_id}` | Get DM Channel | `discord_get_dm_channel` |  |
+| GET | `/users/@me/dms/{user_id}` | Get DM Channel | `discord_get_dm_channel` | 2026-12-15 |
 | GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |  |
 | POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |  |
 | DELETE | `/users/@me/entitlements/gift-codes/{gift_code_code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
 | GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` | 2026-12-15 |
 | GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` | 2026-12-15 |
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications`, `discord_edit_channel_notifications` |  |
-| GET | `/users/@me/mentions` | List Recent Mentions | `discord_list_recent_mentions` |  |
+| GET | `/users/@me/mentions` | List Recent Mentions | `discord_list_recent_mentions` | 2026-12-15 |
 | DELETE | `/users/@me/mentions/{message_id}` | Delete Recent Mention | `discord_remove_recent_mention` |  |
-| POST | `/users/@me/messages/search/tabs` | Search User Messages by Tab | `discord_search_all_dms` |  |
-| GET | `/users/@me/notes` | Get User Notes | `discord_list_notes` |  |
+| POST | `/users/@me/messages/search/tabs` | Search User Messages by Tab | `discord_search_all_dms` | 2026-12-15 |
+| GET | `/users/@me/notes` | Get User Notes | `discord_list_notes` | 2026-12-15 |
 | GET | `/users/@me/notes/{user_id}` | Get User Note | `discord_get_note` |  |
 | PUT | `/users/@me/notes/{user_id}` | Modify User Note | `discord_set_note` |  |
 | PATCH | `/users/@me/profile` | Modify User Profile | `discord_edit_profile` |  |
@@ -480,11 +480,11 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/users/@me/saved-messages` | List Saved Messages | `discord_list_saved_messages` |  |
 | PUT | `/users/@me/saved-messages/{channel_id}/{message_id}` | Save Message | `discord_save_message` |  |
 | DELETE | `/users/@me/saved-messages/{channel_id}/{message_id}` | Unsave Message | `discord_unsave_message` |  |
-| GET | `/users/@me/scheduled-events` | List User Guild Scheduled Events | `discord_list_my_events` |  |
+| GET | `/users/@me/scheduled-events` | List User Guild Scheduled Events | `discord_list_my_events` | 2026-12-15 |
 | GET | `/users/@me/settings-proto/{user_settings_proto_type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` | 2026-12-15 |
 | PATCH | `/users/@me/settings-proto/{user_settings_proto_type}` | Modify User Settings Proto | `discord_edit_settings` |  |
 | GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` | 2026-12-15 |
-| GET | `/users/{user_id}/relationships` | List Mutual Relationships | `discord_list_mutual_friends` |  |
+| GET | `/users/{user_id}/relationships` | List Mutual Relationships | `discord_list_mutual_friends` | 2026-12-15 |
 
 ### Out of scope
 

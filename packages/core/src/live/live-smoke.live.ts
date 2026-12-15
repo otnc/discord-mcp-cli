@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { type Profile, ProfileSchema } from '../config/config-schema'
 import { resolveProfile } from '../config/resolve-profile'
 import { createProfileRestClient } from '../rest/create-profile-rest-client'
-import { DiscordApiError } from '../rest/errors'
+import { DiscordApiError, DiscordRestError } from '../rest/errors'
 import { allTools } from '../tools/all-tools'
 import type { DiscordTool, ProfileType } from '../tools/define-tool'
 import { withoutGatewayStore } from '../tools/without-gateway-store'
@@ -216,9 +216,29 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     cleanups.delete('template')
   })
 
-  it('lists and searches members, which needs the Server Members intent', async () => {
+  it('lists, searches and filters members, which needs the Server Members intent', {
+    timeout: 120_000,
+  }, async () => {
     await run('discord_list_members', { guild_id: guildId, limit: 5 })
     await run('discord_search_members', { guild_id: guildId, query: 'a', limit: 5 })
+    const filter = () =>
+      run('discord_filter_members', {
+        guild_id: guildId,
+        joined_after: '2015-01-01T00:00:00Z',
+        sort: 'joined_newest',
+        limit: 5,
+      })
+    try {
+      await filter()
+    } catch (error) {
+      // A guild nobody searched lately is indexed on the first request, which the tool
+      // reports with the wait Discord asked for, so the step waits once and tries again.
+      const wait =
+        error instanceof DiscordRestError && error.message.match(/Try again in (\d+) second/)
+      if (!wait) throw error
+      await new Promise((resolve) => setTimeout(resolve, Number(wait[1]) * 1000))
+      await filter()
+    }
   })
 
   it('creates and changes a channel', async () => {
@@ -254,6 +274,27 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
       target_id: guildId,
     })
     await run('discord_trigger_typing', { channel_id: state.channelId })
+  })
+
+  it('creates, edits and deletes a forum tag in a forum of its own', async () => {
+    const channel_id = idOf(
+      await run('discord_create_channel', {
+        guild_id: guildId,
+        name: `dmc-live-forum-${Date.now()}`,
+        type: 'forum',
+        reason: 'discord-mcp-cli live smoke test',
+      }),
+    )
+    cleanups.set('forum', () => run('discord_delete_channel', { channel_id }))
+    const { available_tags } = z
+      .object({ available_tags: z.array(z.object({ id: z.string(), name: z.string() })) })
+      .parse(await run('discord_create_forum_tag', { channel_id, name: 'dmc live' }))
+    const tag = available_tags.find(({ name }) => name === 'dmc live')
+    if (tag === undefined) throw new Error('The new tag is missing from the forum')
+    await run('discord_edit_forum_tag', { channel_id, tag_id: tag.id, name: 'dmc live, edited' })
+    await run('discord_delete_forum_tag', { channel_id, tag_id: tag.id })
+    await run('discord_delete_channel', { channel_id })
+    cleanups.delete('forum')
   })
 
   it('sends, edits, reacts to and pins a message', async () => {
@@ -477,6 +518,7 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
     await run('discord_list_commands', { application_id: app.id })
     await run('discord_get_role_connection_metadata', { application_id: app.id })
     await run('discord_list_entitlements', { application_id: app.id, limit: 5 })
+    await run('discord_list_application_assets', { application_id: app.id })
   })
 
   it('creates, edits and deletes a guild command', async () => {
@@ -562,6 +604,7 @@ describe.skipIf(botToken === undefined || guildId === '')('bot profile in the te
       channel_id: dm,
       content: 'discord-mcp-cli live smoke test',
     })
+    await run('discord_get_dm_channel', { user_id: targetUserId })
   })
 
   it('deletes the channel', async () => {
@@ -637,4 +680,27 @@ describe.skipIf(userToken === undefined)('user profile, reading only', () => {
     await run('discord_list_boost_slots')
     await run('discord_list_quests')
   })
+
+  it('reads its mentions, notes, friend suggestions and recent avatars', async () => {
+    await run('discord_list_recent_mentions', { limit: 5 })
+    await run('discord_list_notes')
+    await run('discord_list_friend_suggestions')
+    await run('discord_list_recent_avatars')
+    await run('discord_search_all_dms', { limit: 1 })
+    if (targetUserId !== undefined) {
+      await run('discord_list_mutual_friends', { user_id: targetUserId })
+    }
+  })
+
+  it.skipIf(guildId === '')(
+    'reads its events and the members of a role in the test guild',
+    async () => {
+      await run('discord_list_my_events', { guild_id: guildId })
+      const roles = z.array(IdSchema).parse(await run('discord_list_roles', { guild_id: guildId }))
+      // The @everyone role shares the guild's ID, and Discord lists no members for it.
+      const role = roles.find(({ id }) => id !== guildId)
+      if (role === undefined) return
+      await run('discord_list_role_member_ids', { guild_id: guildId, role_id: role.id })
+    },
+  )
 })

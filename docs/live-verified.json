@@ -51,6 +51,11 @@
       "profile": "bot",
       "verified": "2026-12-15"
     },
+    "DELETE /channels/{channel_id}/tags/{tag_id}": {
+      "tool": "discord_delete_forum_tag",
+      "profile": "bot",
+      "verified": "2026-12-15"
+    },
     "DELETE /channels/{channel_id}/thread-members/@me": {
       "tool": "discord_leave_thread",
       "profile": "bot",
@@ -118,6 +123,11 @@
     },
     "GET /applications/{application_id}": {
       "tool": "discord_get_application",
+      "profile": "bot",
+      "verified": "2026-12-15"
+    },
+    "GET /applications/{application_id}/assets": {
+      "tool": "discord_list_application_assets",
       "profile": "bot",
       "verified": "2026-12-15"
     },
@@ -234,6 +244,11 @@
     "GET /channels/{channel_id}/webhooks": {
       "tool": "discord_list_webhooks",
       "profile": "bot",
+      "verified": "2026-12-15"
+    },
+    "GET /friend-suggestions": {
+      "tool": "discord_list_friend_suggestions",
+      "profile": "user",
       "verified": "2026-12-15"
     },
     "GET /gateway": {
@@ -353,7 +368,7 @@
     },
     "GET /guilds/{guild_id}/roles": {
       "tool": "discord_list_roles",
-      "profile": "bot",
+      "profile": "user",
       "verified": "2026-12-15"
     },
     "GET /guilds/{guild_id}/roles/member-counts": {
@@ -364,6 +379,11 @@
     "GET /guilds/{guild_id}/roles/{role_id}": {
       "tool": "discord_get_role",
       "profile": "bot",
+      "verified": "2026-12-15"
+    },
+    "GET /guilds/{guild_id}/roles/{role_id}/member-ids": {
+      "tool": "discord_list_role_member_ids",
+      "profile": "user",
       "verified": "2026-12-15"
     },
     "GET /guilds/{guild_id}/scheduled-events": {
@@ -476,6 +496,11 @@
       "profile": "user",
       "verified": "2026-12-15"
     },
+    "GET /users/@me/avatars": {
+      "tool": "discord_list_recent_avatars",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
     "GET /users/@me/billing/payment-sources": {
       "tool": "discord_list_payment_sources",
       "profile": "user",
@@ -501,6 +526,11 @@
       "profile": "user",
       "verified": "2026-12-15"
     },
+    "GET /users/@me/dms/{user_id}": {
+      "tool": "discord_get_dm_channel",
+      "profile": "bot",
+      "verified": "2026-12-15"
+    },
     "GET /users/@me/entitlements/gifts": {
       "tool": "discord_list_giftable_entitlements",
       "profile": "user",
@@ -516,8 +546,23 @@
       "profile": "user",
       "verified": "2026-12-15"
     },
+    "GET /users/@me/mentions": {
+      "tool": "discord_list_recent_mentions",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
+    "GET /users/@me/notes": {
+      "tool": "discord_list_notes",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
     "GET /users/@me/relationships": {
       "tool": "discord_list_relationships",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
+    "GET /users/@me/scheduled-events": {
+      "tool": "discord_list_my_events",
       "profile": "user",
       "verified": "2026-12-15"
     },
@@ -533,6 +578,11 @@
     },
     "GET /users/{user_id}/profile": {
       "tool": "discord_get_user_profile",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
+    "GET /users/{user_id}/relationships": {
+      "tool": "discord_list_mutual_friends",
       "profile": "user",
       "verified": "2026-12-15"
     },
@@ -676,6 +726,11 @@
       "profile": "bot",
       "verified": "2026-12-15"
     },
+    "POST /channels/{channel_id}/tags": {
+      "tool": "discord_create_forum_tag",
+      "profile": "bot",
+      "verified": "2026-12-15"
+    },
     "POST /channels/{channel_id}/typing": {
       "tool": "discord_trigger_typing",
       "profile": "bot",
@@ -701,6 +756,11 @@
       "profile": "bot",
       "verified": "2026-12-15"
     },
+    "POST /guilds/{guild_id}/members-search": {
+      "tool": "discord_filter_members",
+      "profile": "bot",
+      "verified": "2026-12-15"
+    },
     "POST /guilds/{guild_id}/roles": {
       "tool": "discord_create_role",
       "profile": "bot",
@@ -719,6 +779,11 @@
     "POST /users/@me/channels": {
       "tool": "discord_open_dm",
       "profile": "bot",
+      "verified": "2026-12-15"
+    },
+    "POST /users/@me/messages/search/tabs": {
+      "tool": "discord_search_all_dms",
+      "profile": "user",
       "verified": "2026-12-15"
     },
     "POST /webhooks/{webhook_id}/{webhook_token}": {
@@ -753,6 +818,11 @@
     },
     "PUT /channels/{channel_id}/permissions/{overwrite_id}": {
       "tool": "discord_set_channel_permissions",
+      "profile": "bot",
+      "verified": "2026-12-15"
+    },
+    "PUT /channels/{channel_id}/tags/{tag_id}": {
+      "tool": "discord_edit_forum_tag",
       "profile": "bot",
       "verified": "2026-12-15"
     },

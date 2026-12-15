@@ -92,7 +92,7 @@ Set up a guild with nothing in it you care about, and a bot in it with the Admin
 | `DISCORD_LIVE_USER_TOKEN` | Optional. A user token for the user profile steps, which only read |
 | `DISCORD_LIVE_ACCEPT_USER_TOKEN_RISK` | `1` to run the user profile steps. Automating a user account breaks Discord's Terms of Service; use an account you can lose |
 
-The bot creates a channel named `dmc-live-<time>`, and in it messages, a thread, a webhook and an invite. It also creates a role, a scheduled event, an emoji and a disabled AutoMod rule, and sets its own nickname. It deletes or undoes each of them, and a cleanup step undoes whatever a failed step left behind. If a cleanup fails, the run says which one, so you can remove it from the guild by hand.
+The bot creates a channel named `dmc-live-<time>`, and in it messages, a thread, a webhook and an invite. It also creates a forum channel named `dmc-live-forum-<time>` with a tag, a role, a scheduled event, an emoji and a disabled AutoMod rule, and sets its own nickname. It deletes or undoes each of them, and a cleanup step undoes whatever a failed step left behind. If a cleanup fails, the run says which one, so you can remove it from the guild by hand.
 
 Kicking, banning, voice, join requests and the user profile tools that change something are not run, because they need more accounts or guild features, or would act on a real account.
 ## Pull requests
