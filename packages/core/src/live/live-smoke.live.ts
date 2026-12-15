@@ -678,7 +678,11 @@ describe.skipIf(userToken === undefined)('user profile, reading only', () => {
     await run('discord_list_payment_sources')
     await run('discord_list_payments', { limit: 1 })
     await run('discord_list_boost_slots')
-    await run('discord_list_quests')
+    const { quests } = z
+      .object({ quests: z.array(IdSchema) })
+      .parse(await run('discord_list_quests'))
+    if (quests.length > 0) await run('discord_get_quest', { quest_id: quests[0].id })
+    await run('discord_list_claimed_quests')
   })
 
   it('reads its mentions, notes, friend suggestions and recent avatars', async () => {

@@ -471,6 +471,16 @@
       "profile": "user",
       "verified": "2026-12-15"
     },
+    "GET /quests/@me/claimed": {
+      "tool": "discord_list_claimed_quests",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
+    "GET /quests/{quest_id}": {
+      "tool": "discord_get_quest",
+      "profile": "user",
+      "verified": "2026-12-15"
+    },
     "GET /soundboard-default-sounds": {
       "tool": "discord_list_default_sounds",
       "profile": "bot",

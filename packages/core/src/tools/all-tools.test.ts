@@ -426,6 +426,38 @@ describe('allTools', () => {
     ])
   })
 
+  it('dismisses a quest from every place that allows it by default, and returns the last status', async () => {
+    const tool = allTools.find((candidate) => candidate.name === 'discord_dismiss_quest')
+    if (!tool) throw new Error('No tool discord_dismiss_quest')
+    const request = vi.fn(async (_method: string, path: string) => ({ path }))
+    const result = await tool.run(
+      { request } as unknown as RestClient,
+      { quest_id: GUILD } as never,
+      withoutGatewayStore('unused'),
+    )
+    expect(request.mock.calls.map(([method, path]) => `${method} ${path}`)).toEqual(
+      [0, 1, 4, 5, 10, 13].map(
+        (area) => `POST /quests/${GUILD}/dismissible-content/${area}/dismiss`,
+      ),
+    )
+    expect(result).toEqual({ path: `/quests/${GUILD}/dismissible-content/13/dismiss` })
+  })
+
+  it('dismisses a quest only from the places given, after asking a person', async () => {
+    const { call } = await runTool('discord_dismiss_quest', {
+      quest_id: GUILD,
+      areas: ['active_now'],
+    })
+    expect(call).toEqual(['POST', `/quests/${GUILD}/dismissible-content/4/dismiss`])
+    const tool = allTools.find((candidate) => candidate.name === 'discord_dismiss_quest')
+    expect(tool?.confirmation?.({ quest_id: GUILD, areas: ['active_now'] } as never)).toBe(
+      `Stop showing quest ${GUILD} in active_now?`,
+    )
+    expect(tool?.confirmation?.({ quest_id: GUILD } as never)).toBe(
+      `Stop showing quest ${GUILD} everywhere it can be dismissed?`,
+    )
+  })
+
   it.each([
     [{ kind: 'external', location: 'Tokyo' }, 'An external event needs location and end_time.'],
     [{ kind: 'voice' }, 'A voice event needs channel_id.'],

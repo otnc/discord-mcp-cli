@@ -155,6 +155,16 @@
       ]
     },
     {
+      "title": "Quest ad placements",
+      "reason": "Choosing which sponsored quest the official client shows in an ad slot, and claiming the reward of an ad creative with the sealed metadata of such a decision. They serve the client's ad delivery, and discord_list_quests already lists the quests offered to the account.",
+      "routes": [
+        "POST /quests/creatives/{ad_creative_id}/claim-reward",
+        "GET /quests/decision",
+        "GET /quests/earned-decision",
+        "GET /quests/get-decisions"
+      ]
+    },
+    {
       "title": "The official client's own plumbing",
       "reason": "Push notification devices, client downloads and updates, experiments, tutorials, surveys, upsell and warning dismissals, message preloading and usage tracking. They serve the official client, not anything the owner does.",
       "routes": [
@@ -214,6 +224,7 @@
         "POST /partner-sdk/applications/{application_id}/storefront/skus/{sku_id}/eligibility",
         "GET /quests/preview",
         "DELETE /quests/reset-recent-quest-completions",
+        "GET /quests/{quest_id}/preview",
         "POST /quests/{quest_id}/preview/complete",
         "DELETE /quests/{quest_id}/preview/dismissibility",
         "DELETE /quests/{quest_id}/preview/status",
@@ -595,22 +606,6 @@
         "POST /users/@me/linked-users",
         "PATCH /users/@me/linked-users",
         "DELETE /users/@me/linked-users"
-      ]
-    },
-    {
-      "title": "Quests",
-      "description": "Reading quests and claiming their rewards.",
-      "issue": 131,
-      "routes": [
-        "GET /quests/@me/claimed",
-        "POST /quests/creatives/{ad_creative_id}/claim-reward",
-        "GET /quests/decision",
-        "GET /quests/earned-decision",
-        "GET /quests/get-decisions",
-        "GET /quests/{quest_id}",
-        "POST /quests/{quest_id}/dismissible-content/{quest_content_type}/dismiss",
-        "GET /quests/{quest_id}/preview",
-        "GET /quests/{quest_id}/reward-code"
       ]
     },
     {

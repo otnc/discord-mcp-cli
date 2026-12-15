@@ -4,11 +4,11 @@
 
 The curated MCP tools cover 247 of the 250 operations in Discord's OpenAPI spec, pinned at [`discord/discord-api-spec@6542300`](https://github.com/discord/discord-api-spec/blob/654230017d4f5ee3e6a59a769ffc40cf61001e3f/specs/openapi.json). The other operations are still reachable with `discord_rest` and `discord-cli rest`.
 
-For user profiles, they also send 114 of the 741 routes of Discord's own client that the spec leaves out. See [Client API](#client-api) for those routes and for the ones left out on purpose.
+For user profiles, they also send 118 of the 741 routes of Discord's own client that the spec leaves out. See [Client API](#client-api) for those routes and for the ones left out on purpose.
 
 Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
 
-The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 26 of the client API routes below have been.
+The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 28 of the client API routes below have been.
 
 | Area | Covered |
 | --- | --- |
@@ -367,7 +367,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 
 ## Client API
 
-[Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers/tree/bbd05352523ca466e8a1b36cea7897aa5e6c941e), the unofficial user API documentation, documents 975 routes of Discord's own client, of which 741 are not in the OpenAPI spec. Discord does not support them for third parties and may change them without notice. Of those 741, the tools send 114, 265 are [out of scope](#out-of-scope) and 362 are [not decided](#not-decided) yet. Paths and names are as Userdoccers writes them.
+[Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers/tree/bbd05352523ca466e8a1b36cea7897aa5e6c941e), the unofficial user API documentation, documents 975 routes of Discord's own client, of which 741 are not in the OpenAPI spec. Discord does not support them for third parties and may change them without notice. Of those 741, the tools send 118, 270 are [out of scope](#out-of-scope) and 353 are [not decided](#not-decided) yet. Paths and names are as Userdoccers writes them.
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
@@ -443,8 +443,12 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |
 | POST | `/invites/{invite_code}` | Accept Invite | `discord_accept_invite` |  |
 | GET | `/quests/@me` | List Current User Quests | `discord_list_quests` | 2026-12-15 |
+| GET | `/quests/@me/claimed` | List Claimed Quests | `discord_list_claimed_quests` | 2026-12-15 |
+| GET | `/quests/{quest_id}` | Get Quest Config | `discord_get_quest` | 2026-12-15 |
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
+| POST | `/quests/{quest_id}/dismissible-content/{quest_content_type}/dismiss` | Dismiss Quest Content | `discord_dismiss_quest` |  |
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
+| GET | `/quests/{quest_id}/reward-code` | Get Quest Reward Code | `discord_get_quest_reward_code` |  |
 | POST | `/read-states/ack-bulk` | Bulk Update Read States | `discord_mark_many_read`, `discord_mark_guild_read` |  |
 | GET | `/users/@me/application-command-index` | Get User Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/users/@me/avatars` | List Recent Avatars | `discord_list_recent_avatars` | 2026-12-15 |
@@ -643,6 +647,17 @@ Quest heartbeats, video progress and console quests report play or watching that
 | POST | `/quests/{quest_id}/heartbeat` | Send Quest Heartbeat |
 | POST | `/quests/{quest_id}/video-progress` | Send Quest Video Progress |
 
+#### Quest ad placements
+
+Choosing which sponsored quest the official client shows in an ad slot, and claiming the reward of an ad creative with the sealed metadata of such a decision. They serve the client's ad delivery, and discord_list_quests already lists the quests offered to the account.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/quests/creatives/{ad_creative_id}/claim-reward` | Claim Quest Creative Reward |
+| GET | `/quests/decision` | Get Quest Placement |
+| GET | `/quests/earned-decision` | Get Earned Quest Placement |
+| GET | `/quests/get-decisions` | Get Quest Decisions |
+
 #### The official client's own plumbing
 
 Push notification devices, client downloads and updates, experiments, tutorials, surveys, upsell and warning dismissals, message preloading and usage tracking. They serve the official client, not anything the owner does.
@@ -706,6 +721,7 @@ Storefront and SKU management, team payouts, company and identity verification, 
 | POST | `/partner-sdk/applications/{application_id}/storefront/skus/{sku_id}/eligibility` | Check Social Layer SKU Purchase Eligibility |
 | GET | `/quests/preview` | Get Quest Creative Preview |
 | DELETE | `/quests/reset-recent-quest-completions` | Reset Recent Quest Completions |
+| GET | `/quests/{quest_id}/preview` | Get Quest Preview |
 | POST | `/quests/{quest_id}/preview/complete` | Complete Quest |
 | DELETE | `/quests/{quest_id}/preview/dismissibility` | Reset Quest Dismissibility |
 | DELETE | `/quests/{quest_id}/preview/status` | Reset Quest |
@@ -1093,22 +1109,6 @@ Linking a teen and a parent account. Tracked in [#130](https://github.com/otnc/d
 | POST | `/users/@me/linked-users` | Create Linked User Request |
 | PATCH | `/users/@me/linked-users` | Modify Linked User |
 | DELETE | `/users/@me/linked-users` | Remove Linked User |
-
-#### Quests
-
-Reading quests and claiming their rewards. Tracked in [#131](https://github.com/otnc/discord-mcp-cli/issues/131).
-
-| Method | Path | Operation |
-| --- | --- | --- |
-| GET | `/quests/@me/claimed` | List Claimed Quests |
-| POST | `/quests/creatives/{ad_creative_id}/claim-reward` | Claim Quest Creative Reward |
-| GET | `/quests/decision` | Get Quest Placement |
-| GET | `/quests/earned-decision` | Get Earned Quest Placement |
-| GET | `/quests/get-decisions` | Get Quest Decisions |
-| GET | `/quests/{quest_id}` | Get Quest Config |
-| POST | `/quests/{quest_id}/dismissible-content/{quest_content_type}/dismiss` | Dismiss Quest Content |
-| GET | `/quests/{quest_id}/preview` | Get Quest Preview |
-| GET | `/quests/{quest_id}/reward-code` | Get Quest Reward Code |
 
 #### Presence and activities
 

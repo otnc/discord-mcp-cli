@@ -35,7 +35,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`user-read-states`](#user-read-states) | 6 |
 | [`user-billing`](#user-billing) | 7 |
 | [`user-gifts`](#user-gifts) | 6 |
-| [`user-quests`](#user-quests) | 3 |
+| [`user-quests`](#user-quests) | 7 |
 | [`user-settings`](#user-settings) | 2 |
 | [`user-saved-messages`](#user-saved-messages) | 3 |
 | [`user-connections`](#user-connections) | 3 |
@@ -401,6 +401,10 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_list_quests` | `discord-cli quest list` | user | read | List quests |
+| `discord_get_quest` | `discord-cli quest get` | user | read | Get a quest |
+| `discord_list_claimed_quests` | `discord-cli quest claimed` | user | read | List claimed quests |
+| `discord_get_quest_reward_code` | `discord-cli quest reward-code` | user | read | Get a quest reward code |
+| `discord_dismiss_quest` | `discord-cli quest dismiss` | user | write, confirmed | Dismiss a quest |
 | `discord_accept_quest` | `discord-cli quest accept` | user | write, confirmed | Accept a quest |
 | `discord_claim_quest_reward` | `discord-cli quest claim` | user | write, confirmed | Claim a quest reward |
 
