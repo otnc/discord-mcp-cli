@@ -26,7 +26,7 @@
     "test:live": "vitest run --config vitest.live.config.ts",
     "env:init": "migenv init",
     "env:check": "migenv check",
-    "test:scripts": "node --test scripts/release/next-version.test.js scripts/api-coverage/discord-operations.test.js",
+    "test:scripts": "node --test scripts/release/next-version.test.js scripts/api-coverage/discord-operations.test.js scripts/api-coverage/userdoccers-operations.test.js",
     "typecheck": "tsc --noEmit",
     "format": "biome format --write",
     "format:check": "biome format",
@@ -37,6 +37,8 @@
     "release:version": "node scripts/release/next-version.js",
     "coverage:update-spec": "node scripts/api-coverage/discord-operations.js update",
     "coverage:check-spec": "node scripts/api-coverage/discord-operations.js check",
+    "coverage:update-userdoccers": "node scripts/api-coverage/userdoccers-operations.js update",
+    "coverage:check-userdoccers": "node scripts/api-coverage/userdoccers-operations.js check",
     "coverage:docs": "vitest run packages/core/src/tools/api-coverage.test.ts packages/core/src/tools/tool-docs.test.ts --update"
   },
   "devDependencies": {

@@ -40,6 +40,8 @@ Run these from the repository root.
 | `pnpm run coverage:docs` | Regenerate `docs/coverage.md` and `docs/tools.md` from the tool definitions |
 | `pnpm run coverage:check-spec` | Compare the pinned operations with Discord's latest OpenAPI spec |
 | `pnpm run coverage:update-spec` | Pin the operations of Discord's latest OpenAPI spec (pass a commit or branch to pin another) |
+| `pnpm run coverage:check-userdoccers` | Compare the pinned client routes with the latest Userdoccers (pass a commit or branch to compare another) |
+| `pnpm run coverage:update-userdoccers` | Pin the client routes of the latest Userdoccers (pass a commit or branch to pin another) |
 | `pnpm run typecheck` | Type-check every package with `tsc --noEmit` |
 | `pnpm run format` | Format the code, writing the fixes (Biome) |
 | `pnpm run format:check` | Check formatting without writing (Biome) |
@@ -67,7 +69,11 @@ Each MCP tool lists the Discord routes it sends in `routes`, written as in Disco
 
 The `Discord API spec` workflow runs `coverage:check-spec` every week and fails when Discord adds or removes operations. To take the new spec, run `pnpm run coverage:update-spec`, then `pnpm run coverage:docs`, and fix any tool whose route was removed.
 
-Some tools for user profiles send routes of Discord's own client, which the spec leaves out. Each such route goes in `scripts/api-coverage/client-api-operations.json` by hand, named as on [Userdoccers](https://docs.discord.food/), with the Userdoccers commit it was checked against. The coverage test refuses a route listed there that the spec already has or that no tool sends, and `docs/coverage.md` lists these routes in their own section.
+Some tools for user profiles send routes of Discord's own client, which the spec leaves out. `scripts/api-coverage/userdoccers-operations.json` pins every route that [Userdoccers](https://docs.discord.food/), the unofficial user API documentation, documents at one commit, and such a tool route must match one of them outside the spec. Path parameter names may differ, since Userdoccers names them after objects (`{application_asset_key}`).
+
+`scripts/api-coverage/client-api-scope.json` sorts the Userdoccers routes outside the spec that no tool sends into groups: out of scope, each group with its reason, and not decided yet. The coverage test fails when such a route is in no group, or when a listed route is in the spec, missing from Userdoccers or sent by a tool. After adding a tool for a listed route, remove the route from its group. `docs/coverage.md` shows the routes the tools send and both lists.
+
+No workflow runs `coverage:check-userdoccers`, since Userdoccers changes often. To take a newer Userdoccers, run `pnpm run coverage:update-userdoccers`, put the new routes in a group of `client-api-scope.json` with its `source` set to the new commit, then run `pnpm run coverage:docs`.
 
 ## Live smoke test
 

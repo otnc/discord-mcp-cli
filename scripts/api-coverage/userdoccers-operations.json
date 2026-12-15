@@ -1,0 +1,5891 @@
+{
+  "source": {
+    "repository": "discord-userdoccers/discord-userdoccers",
+    "commit": "bbd05352523ca466e8a1b36cea7897aa5e6c941e"
+  },
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/activities",
+      "name": "List Global Activity Statistics",
+      "page": "resources/presence"
+    },
+    {
+      "method": "POST",
+      "path": "/activities",
+      "name": "Update Activity Session",
+      "page": "resources/presence"
+    },
+    {
+      "method": "GET",
+      "path": "/activities/shelf",
+      "name": "List Embedded Activities",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/activities/statistics/applications/{application_id}",
+      "name": "List Application Activity Statistics",
+      "page": "resources/presence"
+    },
+    {
+      "method": "GET",
+      "path": "/activities/{application_id}/instances/{channel_id}",
+      "name": "List Embedded Activity Instances",
+      "page": "resources/application",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/activities/{application_id}/test-mode",
+      "name": "Query Application Test Mode",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/activities/{channel_id}/{application_id}",
+      "name": "Launch Embedded Activity",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/age-verification/verify",
+      "name": "Verify Age",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/ai/fix-grammar",
+      "name": "Fix Grammar",
+      "page": "resources/ai"
+    },
+    {
+      "method": "POST",
+      "path": "/ai/summarize-thread/{channel_id}",
+      "name": "Summarize Thread",
+      "page": "resources/ai"
+    },
+    {
+      "method": "POST",
+      "path": "/ai/title",
+      "name": "Paraphrase Thread Title",
+      "page": "resources/ai"
+    },
+    {
+      "method": "POST",
+      "path": "/ai/translate",
+      "name": "Translate Message",
+      "page": "resources/ai"
+    },
+    {
+      "method": "GET",
+      "path": "/apex/experiments",
+      "name": "Get Apex Experiment Assignments",
+      "page": "topics/experiments"
+    },
+    {
+      "method": "GET",
+      "path": "/apex/experiments/metadata",
+      "name": "Get Metadata for Apex Experiments",
+      "page": "topics/experiments"
+    },
+    {
+      "method": "GET",
+      "path": "/application-directory-static/applications/{application_id}",
+      "name": "Get Application Directory Application",
+      "page": "resources/application-directory"
+    },
+    {
+      "method": "GET",
+      "path": "/application-directory-static/applications/{application_id}/similar",
+      "name": "List Application Directory Similar Applications",
+      "page": "resources/application-directory"
+    },
+    {
+      "method": "GET",
+      "path": "/application-directory-static/categories",
+      "name": "List Application Directory Categories",
+      "page": "resources/application-directory"
+    },
+    {
+      "method": "GET",
+      "path": "/application-directory-static/collections",
+      "name": "List Application Directory Collections",
+      "page": "resources/application-directory"
+    },
+    {
+      "method": "GET",
+      "path": "/application-directory-static/search",
+      "name": "Search Applications Directory",
+      "page": "resources/application-directory"
+    },
+    {
+      "method": "GET",
+      "path": "/application-directory/applications/{application_id}/embed",
+      "name": "Get Application Directory Application Embed",
+      "page": "resources/application-directory"
+    },
+    {
+      "method": "POST",
+      "path": "/application-identities",
+      "name": "List Bulk Application Identities",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/applications",
+      "name": "List Applications",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications",
+      "name": "Create Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications-with-assets",
+      "name": "List Applications with Assets",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/@me",
+      "name": "Get Current Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/@me",
+      "name": "Modify Current Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/non-games/detectable",
+      "name": "List Detectable Non Game Applications",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/public",
+      "name": "List Partial Applications",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/storefront/interactions/premium-button/{store_listing_id}",
+      "name": "Get Application Storefront for Premium Button",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}",
+      "name": "Get Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}",
+      "name": "Modify Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/activities/{instance_location_id}/instances/{instance_instance_id}/leave",
+      "name": "Leave Embedded Activity Instance",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/activity-instances/{activity_instance_composite_instance_id}",
+      "name": "Get Embedded Activity Instance",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/application-command-index",
+      "name": "Get Application Command Index",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/assets",
+      "name": "Get Application Assets",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/assets",
+      "name": "Create Application Asset",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/assets/upload",
+      "name": "Upload Application Asset",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/attachment",
+      "name": "Create Application Attachment",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/auto-verification",
+      "name": "Verify Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/bot",
+      "name": "Create Application Bot",
+      "page": "resources/application",
+      "deprecated": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/bot",
+      "name": "Modify Application Bot",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/bot/reset",
+      "name": "Reset Application Bot Token",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/can-delete",
+      "name": "Get Application Undeletable Reason",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/commands",
+      "name": "List Global Application Commands",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/commands",
+      "name": "Create Global Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/commands",
+      "name": "Bulk Modify Global Application Commands",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/commands/{command_id}",
+      "name": "Get Global Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/commands/{command_id}",
+      "name": "Modify Global Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/commands/{command_id}",
+      "name": "Delete Global Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/delete",
+      "name": "Delete Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/disclosures",
+      "name": "List Application Disclosures",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/disclosures",
+      "name": "Acknowledge Application Disclosures",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/discoverability-state",
+      "name": "Get Application Discoverability State",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/embedded-activity-config",
+      "name": "Get Embedded Activity Config",
+      "page": "resources/application"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/embedded-activity-config",
+      "name": "Modify Embedded Activity Config",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/emojis",
+      "name": "List Application Emojis",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/emojis",
+      "name": "Create Application Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/emojis/{emoji_id}",
+      "name": "Get Application Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/emojis/{emoji_id}",
+      "name": "Modify Application Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/emojis/{emoji_id}",
+      "name": "Delete Application Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/entitlements",
+      "name": "List Application Entitlements",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/entitlements",
+      "name": "Create Application Entitlement",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/entitlements/{entitlement_id}",
+      "name": "Get Application Entitlement",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/entitlements/{entitlement_id}",
+      "name": "Delete Application Entitlement",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/entitlements/{entitlement_id}/consume",
+      "name": "Consume Application Entitlement",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/external-assets",
+      "name": "Proxy Application Assets",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/external-identity-provider-configurations",
+      "name": "List Application External Identity Provider Configurations",
+      "page": "resources/application"
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/external-identity-provider-configurations/{identity_provider_type}",
+      "name": "Create Application External Identity Provider Configuration",
+      "page": "resources/application"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/external-identity-provider-configurations/{identity_provider_type}",
+      "name": "Remove Application External Identity Provider Configuration",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/game-claims",
+      "name": "List Application Game Claims",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/game-claims/{game_claim_id}",
+      "name": "Get Application Game Claim",
+      "page": "resources/game"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/game-claims/{game_claim_id}",
+      "name": "Modify Application Game Claim",
+      "page": "resources/game"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/game-claims/{game_claim_id}",
+      "name": "Delete Application Game Claim",
+      "page": "resources/game"
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/game-claims/{game_id}",
+      "name": "Create Application Game Claim",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/gift-code-batches",
+      "name": "List Application Gift Code Batches",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/gift-code-batches",
+      "name": "Create Application Gift Code Batch",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/gift-code-batches/{gift_code_batch_id}",
+      "name": "Get Application Gift Code Batch",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+      "name": "List Guild Application Commands",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+      "name": "Create Guild Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+      "name": "Bulk Modify Guild Application Commands",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/permissions",
+      "name": "List Guild Application Command Permissions",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+      "name": "Get Guild Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+      "name": "Modify Guild Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+      "name": "Delete Guild Application Command",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions",
+      "name": "Get Application Command Permissions",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions",
+      "name": "Modify Application Command Permissions",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/managed-links/",
+      "name": "List Application Managed Links",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/managed-links/",
+      "name": "Create Application Managed Link",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/managed-links/{activity_link_id}",
+      "name": "Get Application Managed Link",
+      "page": "resources/application"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/managed-links/{activity_link_id}",
+      "name": "Update Application Managed Link",
+      "page": "resources/application"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/managed-links/{activity_link_id}",
+      "name": "Delete Application Managed Link",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/proxy-config",
+      "name": "Get Application Proxy Config",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/proxy-config",
+      "name": "Modify Application Proxy Config",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/public",
+      "name": "Get Partial Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/quick-links/",
+      "name": "Create Application Quick Link",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/quick-links/{activity_link_id}",
+      "name": "Get Application Quick Link",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/request-additional-intents",
+      "name": "Request Application Gateway Intents",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/reset",
+      "name": "Reset Application Secret",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/rpc",
+      "name": "Get RPC Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/set-embedded",
+      "name": "Set Application Embeddability",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/skus",
+      "name": "List Application SKUs",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/social-sdk/enable",
+      "name": "Enable Social SDK",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/store-layout",
+      "name": "Get Application Store Layout",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/storefront/publish",
+      "name": "Modify Application Storefront Publish States",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/transfer",
+      "name": "Transfer Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/users/{user_id}/identities/{external_user_id}/profile",
+      "name": "Get User Application Profile",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/users/{user_id}/identities/{external_user_id}/profile",
+      "name": "Modify User Application Profile",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/verification",
+      "name": "Get Application Verification Eligibility",
+      "page": "resources/application",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/widget-configs",
+      "name": "List Application Widget Configs",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/widget-configs",
+      "name": "Create Application Widget Config",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/widget-configs/{widget_config_id}",
+      "name": "Modify Application Widget Config",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/widget-configs/{widget_config_id}",
+      "name": "Delete Application Widget Config",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/widget-configs/{widget_config_id}/publish",
+      "name": "Publish Application Widget Config",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/widget-configs/{widget_config_id}/unpublish",
+      "name": "Unpublish Application Widget Config",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/{application_asset_key}",
+      "name": "Update Application Asset",
+      "page": "resources/application"
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/{application_asset_key}",
+      "name": "Delete Application Asset",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/refresh-urls",
+      "name": "Refresh Attachment URLs",
+      "page": "topics/cloud-uploads"
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/report-false-positive",
+      "name": "Report Explicit Content False Positive",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/sender-report-false-positive",
+      "name": "Report Sent Explicit Content False Positive",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/attachments/{cloud_attachment_upload_filename}",
+      "name": "Delete Attachment",
+      "page": "topics/cloud-uploads"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/authorize-ip",
+      "name": "Authorize IP Address",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/conditional/finish",
+      "name": "Finish Passwordless Login",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/conditional/start",
+      "name": "Start Conditional Login",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/fingerprint",
+      "name": "Create Fingerprint",
+      "page": "topics/experiments",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/auth/forgot",
+      "name": "Forgot Password",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/handoff",
+      "name": "Create Handoff Token",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/handoff/exchange",
+      "name": "Exchange Handoff Token",
+      "page": "authentication"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/location-metadata",
+      "name": "Get Location Metadata",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "name": "Login Account",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "name": "Logout",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/sms/send",
+      "name": "Send MFA SMS",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/mfa/{authenticator_type}",
+      "name": "Verify MFA Login",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/one-time-login",
+      "name": "One-Time Login",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/password/validate",
+      "name": "Get Password Strength",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/passwordless/start",
+      "name": "Start Passwordless Login",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "name": "Register Account",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/register/phone",
+      "name": "Register Account with Phone Number",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/reset",
+      "name": "Reset Password",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/revert",
+      "name": "Revert Account",
+      "page": "authentication"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/sessions",
+      "name": "Get Auth Sessions",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/sessions/logout",
+      "name": "Logout Auth Sessions",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/verify",
+      "name": "Verify Email Address",
+      "page": "topics/email-verification"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/verify/resend",
+      "name": "Resend Verification Email",
+      "page": "topics/email-verification"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/verify/view-backup-codes-challenge",
+      "name": "Send Backup Codes Challenge",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/popup-bridge/{payment_source_type}",
+      "name": "Create Billing Popup Bridge",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/popup-bridge/{payment_source_type}/callback",
+      "name": "Create Billing Popup Bridge Callback",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/popup-bridge/{payment_source_type}/callback/{state}/{response_type}",
+      "name": "Create Billing Popup Bridge Redirect",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/billing/verify-purchase-request",
+      "name": "Verify Purchase Request",
+      "page": "resources/payment"
+    },
+    {
+      "method": "GET",
+      "path": "/bogo-promotions",
+      "name": "List BOGO Promotions",
+      "page": "resources/promotion"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/preload-messages",
+      "name": "Preload Messages",
+      "page": "resources/message"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/recipients/@me/batch-reject",
+      "name": "Batch Reject Message Requests",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}",
+      "name": "Get Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}",
+      "name": "Modify Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}",
+      "name": "Delete Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/add-safety-warning",
+      "name": "Add Safety Warning",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/application-command-index",
+      "name": "Get Channel Application Command Index",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/attachments",
+      "name": "Create Message Attachments",
+      "page": "topics/cloud-uploads"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/blocked-user-warning-dismissal",
+      "name": "Acknowledge Blocked User Warning",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/call",
+      "name": "Get Call Eligibility",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/call",
+      "name": "Modify Call",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/call/ring",
+      "name": "Ring Channel Recipients",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/call/stop-ringing",
+      "name": "Stop Ringing Channel Recipients",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/custom-call-sounds",
+      "name": "Send Custom Call Sound",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/directory-entries",
+      "name": "List Directory Entries",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/directory-entries/counts",
+      "name": "Get Directory Counts",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/directory-entries/list",
+      "name": "List Partial Directory Entries",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/directory-entries/search",
+      "name": "Search Directory Entries",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/directory-entry/{entity_id}",
+      "name": "Get Directory Entry",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/directory-entry/{entity_id}",
+      "name": "Create Directory Entry",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/directory-entry/{entity_id}",
+      "name": "Modify Directory Entry",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/directory-entry/{entity_id}",
+      "name": "Delete Directory Entry",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/explicit-media",
+      "name": "Scan Explicit Media",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/followers",
+      "name": "Follow Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/greet",
+      "name": "Create Greet Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/integrations",
+      "name": "List Channel Integrations",
+      "page": "resources/integration"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/integrations/{integration_id}",
+      "name": "Delete Channel Integration",
+      "page": "resources/integration"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/invites",
+      "name": "List Channel Invites",
+      "page": "resources/invite"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/invites",
+      "name": "Create Channel Invite",
+      "page": "resources/invite"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/linked-accounts",
+      "name": "Get Channel Linked Accounts",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/linked-lobby",
+      "name": "Remove Lobby Link",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/media-post-preview",
+      "name": "Get Channel Media Preview",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages",
+      "name": "List Messages",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages",
+      "name": "Create Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/bulk-delete",
+      "name": "Bulk Delete Messages",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/pins",
+      "name": "List Message Pins",
+      "page": "resources/message"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/messages/pins/{message_id}",
+      "name": "Pin Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/pins/{message_id}",
+      "name": "Unpin Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/search",
+      "name": "Search Channel Messages",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/search/tabs",
+      "name": "Search Channel Messages by Tab",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "name": "Get Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "name": "Edit Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "name": "Delete Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/ack",
+      "name": "Acknowledge Message",
+      "page": "topics/read-state"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/crosspost",
+      "name": "Crosspost Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/hide-guild-feed",
+      "name": "Hide Message from Guild Feed",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/hide-guild-feed",
+      "name": "Unhide Message from Guild Feed",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/{message_id}/interaction-data",
+      "name": "Get Message Interaction Data",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions",
+      "name": "Delete All Reactions",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}",
+      "name": "List Reactions",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}",
+      "name": "Delete Reaction Emoji",
+      "page": "resources/message"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me",
+      "name": "Create Reaction",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{reaction_type}/@me",
+      "name": "Delete Own Reaction",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{reaction_type}/{user_id}",
+      "name": "Delete Reaction",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/threads",
+      "name": "Create Thread from Message",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/permissions/{overwrite_id}",
+      "name": "Modify Channel Permissions",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/permissions/{overwrite_id}",
+      "name": "Delete Channel Permission",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/pins",
+      "name": "List Pinned Messages",
+      "page": "resources/message",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/pins/ack",
+      "name": "Acknowledge Pinned Messages",
+      "page": "topics/read-state"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/polls/{message_id}/answers/@me",
+      "name": "Create Poll Vote",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/polls/{message_id}/answers/{poll_answer_id}",
+      "name": "List Poll Answer Voters",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/polls/{message_id}/expire",
+      "name": "End Poll",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/post-data",
+      "name": "Get Channel Post Data",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/recipients/@me",
+      "name": "Update Message Request",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/recipients/@me",
+      "name": "Reject Message Request",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/recipients/{user_id}",
+      "name": "Add Channel Recipient",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/recipients/{user_id}",
+      "name": "Remove Channel Recipient",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/safety-warning/report-false-positive",
+      "name": "Report Safety Warning False Positive",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/safety-warnings",
+      "name": "Delete Safety Warnings",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/safety-warnings/ack",
+      "name": "Acknowledge Safety Warnings",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/send-soundboard-sound",
+      "name": "Send Soundboard Sound",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/summaries",
+      "name": "List Conversation Summaries",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/summaries/{summary_id}",
+      "name": "Delete Conversation Summary",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/tags",
+      "name": "Create Channel Tag",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/tags/{forum_tag_id}",
+      "name": "Modify Channel Tag",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/tags/{forum_tag_id}",
+      "name": "Delete Channel Tag",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/thread-members",
+      "name": "List Thread Members",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/thread-members/@me",
+      "name": "Join Thread",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/thread-members/@me",
+      "name": "Leave Thread",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/thread-members/@me/settings",
+      "name": "Modify Thread Settings",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/thread-members/{user_id}",
+      "name": "Get Thread Member",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/thread-members/{user_id}",
+      "name": "Add Thread Member",
+      "page": "resources/channel"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/thread-members/{user_id}",
+      "name": "Remove Thread Member",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/threads",
+      "name": "Create Thread",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/active",
+      "name": "List Active Threads",
+      "page": "resources/channel",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/archived/private",
+      "name": "List Private Archived Threads",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/archived/public",
+      "name": "List Public Archived Threads",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/search",
+      "name": "Search Threads",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/typing",
+      "name": "Trigger Typing Indicator",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/users/@me/threads/archived/private",
+      "name": "List Joined Private Archived Threads",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/voice-channel-effects",
+      "name": "Send Voice Channel Effect",
+      "page": "resources/voice"
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/voice-status",
+      "name": "Modify Channel Status",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/webhooks",
+      "name": "List Channel Webhooks",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/webhooks",
+      "name": "Create Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{read_state_id}/messages/ack",
+      "name": "Delete Read State",
+      "page": "topics/read-state"
+    },
+    {
+      "method": "GET",
+      "path": "/checkpoint",
+      "name": "Get Checkpoint",
+      "page": "resources/checkpoint"
+    },
+    {
+      "method": "POST",
+      "path": "/checkpoint/loot",
+      "name": "Claim Checkpoint Avatar Decoration",
+      "page": "resources/checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/collectibles-categories",
+      "name": "List Collectibles Categories",
+      "page": "resources/collectibles",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/collectibles-categories/v2",
+      "name": "List Collectibles Categories V2",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/collectibles-products/{sku_id}",
+      "name": "Get Collectibles Product",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/collectibles-shop",
+      "name": "Get Collectibles Shop",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/collectibles-shop-tab-layouts/{collectibles_shop_tab}",
+      "name": "Get Collectibles Shop Tab Layout",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/companies",
+      "name": "Search Companies",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/company/{company_id}",
+      "name": "Get Company",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/connections/{connection_type}/authorize",
+      "name": "Authorize User Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "POST",
+      "path": "/connections/{connection_type}/callback",
+      "name": "Create User Connection Callback",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "POST",
+      "path": "/consoles/connect-request",
+      "name": "Create Console Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/consoles/connect-request/{nonce}",
+      "name": "Cancel Console Connection Request",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/consoles/xbox/presences",
+      "name": "List Presences for Xbox",
+      "page": "resources/presence"
+    },
+    {
+      "method": "GET",
+      "path": "/consoles/{connection_type}/devices",
+      "name": "List Console Devices",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "POST",
+      "path": "/consoles/{connection_type}/devices/{device_id}/commands",
+      "name": "Send Console Command",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/consoles/{connection_type}/devices/{device_id}/commands/{command_id}",
+      "name": "Cancel Console Command",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "POST",
+      "path": "/dev-portal-csat-survey-response",
+      "name": "Submit Developer Portal CSAT Survey",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/discoverable-guilds",
+      "name": "List Discoverable Guilds",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/discoverable-guilds/search",
+      "name": "Search Discoverable Guilds",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/discovery/categories",
+      "name": "List Discovery Categories",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/discovery/search",
+      "name": "Search Published Guilds",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/discovery/valid-term",
+      "name": "Validate Discovery Search Term",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/discovery/{guild_id}",
+      "name": "Get Discovery Slug",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/download/{release_channel}",
+      "name": "Get Latest Application Installer",
+      "page": "topics/client-distribution",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/downloads/distributions/app/installers/latest",
+      "name": "Get Latest Distributed Application Installer",
+      "page": "topics/client-distribution"
+    },
+    {
+      "method": "GET",
+      "path": "/emojis/{emoji_id}/guild",
+      "name": "Get Emoji Guild",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/emojis/{emoji_id}/source",
+      "name": "Get Emoji Source",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/entitlements/gift-codes/{gift_code_code}",
+      "name": "Get Gift Code",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "POST",
+      "path": "/entitlements/gift-codes/{gift_code_code}/redeem",
+      "name": "Redeem Gift Code",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/experiments",
+      "name": "Get Experiment Assignments",
+      "page": "topics/experiments"
+    },
+    {
+      "method": "GET",
+      "path": "/family-center/@me",
+      "name": "Get Family Center Overview",
+      "page": "resources/family-center"
+    },
+    {
+      "method": "GET",
+      "path": "/family-center/@me/link-code",
+      "name": "Get Link Code",
+      "page": "resources/family-center"
+    },
+    {
+      "method": "GET",
+      "path": "/friend-suggestions",
+      "name": "List Friend Suggestions",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "DELETE",
+      "path": "/friend-suggestions/{user_id}",
+      "name": "Remove Friend Suggestion",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/game-invite/@me",
+      "name": "Create Game Invite",
+      "page": "resources/game-invite"
+    },
+    {
+      "method": "DELETE",
+      "path": "/game-invite/@me",
+      "name": "Delete Game Invites",
+      "page": "resources/game-invite"
+    },
+    {
+      "method": "DELETE",
+      "path": "/game-invite/@me/{game_invite_invite_id}",
+      "name": "Delete Game Invite",
+      "page": "resources/game-invite"
+    },
+    {
+      "method": "GET",
+      "path": "/games",
+      "name": "List Games",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/games/detectable",
+      "name": "List Detectable Games",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/games/detectable/exclusions",
+      "name": "List Detectable Game Exclusions",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/games/{game_id}",
+      "name": "Get Game",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/games/{game_id}/announcements",
+      "name": "List Game Announcements",
+      "page": "resources/game"
+    },
+    {
+      "method": "GET",
+      "path": "/gateway",
+      "name": "Get Gateway",
+      "page": "gateway/using-gateway"
+    },
+    {
+      "method": "GET",
+      "path": "/gateway/bot",
+      "name": "Get Gateway Bot",
+      "page": "gateway/using-gateway"
+    },
+    {
+      "method": "GET",
+      "path": "/gifs/search",
+      "name": "Search GIFs",
+      "page": "resources/integration"
+    },
+    {
+      "method": "POST",
+      "path": "/gifs/select",
+      "name": "Track Selected GIF",
+      "page": "resources/integration"
+    },
+    {
+      "method": "GET",
+      "path": "/gifs/suggest",
+      "name": "List Suggested GIF Search Terms",
+      "page": "resources/integration",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/gifs/trending",
+      "name": "List Trending GIF Categories",
+      "page": "resources/integration"
+    },
+    {
+      "method": "GET",
+      "path": "/gifs/trending-gifs",
+      "name": "List Trending GIFs",
+      "page": "resources/integration"
+    },
+    {
+      "method": "GET",
+      "path": "/gifs/trending-search",
+      "name": "List Trending GIF Search Terms",
+      "page": "resources/integration",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/guilds",
+      "name": "Create Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/automations/email-domain-lookup",
+      "name": "Query Student Hubs",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/automations/email-domain-lookup/verify-code",
+      "name": "Join Student Hub",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/templates/{template_code}",
+      "name": "Get Guild Template",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/templates/{template_code}",
+      "name": "Use Guild Template",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{channel_id}/products/attachments",
+      "name": "Create Guild Product Attachments",
+      "page": "topics/cloud-uploads"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}",
+      "name": "Get Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}",
+      "name": "Modify Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}",
+      "name": "Delete Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/ack",
+      "name": "Acknowledge Guild",
+      "page": "topics/read-state",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/ack/{read_state_type}/{entity_id}",
+      "name": "Acknowledge Guild Feature",
+      "page": "topics/read-state"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/admin-server-eligibility",
+      "name": "Get Admin Community Eligibility",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/new-members-by-discord-tenure",
+      "name": "List Guild Audience New Members by Discord Tenure",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/participators-by-guild-tenure",
+      "name": "List Guild Audience Participators by Guild Tenure",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/participators-by-platform",
+      "name": "List Guild Audience Participators by Platform",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/audience/participators-by-reg-country",
+      "name": "List Guild Audience Participators by Registration Country",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/announcements-by-channel",
+      "name": "List Guild Channel Following by Channel",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/following-guild-size",
+      "name": "List Guild Channel Following Guild Size",
+      "page": "resources/guild-analytics",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/following-guild-size-by-channel",
+      "name": "List Guild Channel Following Guild Size by Channel",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/overview",
+      "name": "List Guild Channel Following Overview",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/channel-following/reach",
+      "name": "List Guild Channel Following Reach",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/base",
+      "name": "List Guild Engagement Base",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/muters",
+      "name": "List Guild Engagement Muters",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/overview",
+      "name": "List Guild Engagement Overview",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/pruneable-members",
+      "name": "List Guild Engagement Pruneable Members",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/text-channels",
+      "name": "List Guild Engagement Text Channels",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/engagement/voice-channels",
+      "name": "List Guild Engagement Voice Channels",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/activation",
+      "name": "List Guild Growth Activation Percentages",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins",
+      "name": "List Guild Growth Activation Joins",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins-by-invite-link",
+      "name": "List Guild Growth Activation Joins by Invite",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins-by-referrer",
+      "name": "List Guild Growth Activation Joins by Referrer",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/joins-by-source",
+      "name": "List Guild Growth Activation Joins by Sources",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/leavers",
+      "name": "List Guild Growth Activation Leavers",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/membership",
+      "name": "List Guild Growth Activation Membership",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/overview",
+      "name": "List Guild Growth Activation Overview",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/growth-activation/retention",
+      "name": "List Guild Growth Activation Retention",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/welcome-screen/funnel",
+      "name": "List Guild Welcome Screen Funnel",
+      "page": "resources/guild-analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/analytics/welcome-screen/users",
+      "name": "List Guild Welcome Screen Users",
+      "page": "resources/guild-analytics",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/application-command-index",
+      "name": "Get Guild Application Command Index",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/applications",
+      "name": "List Guild Applications",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/audit-logs",
+      "name": "List Guild Audit Log Entries",
+      "page": "resources/audit-log"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/alert-action",
+      "name": "Execute AutoMod Alert Action",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/clear-mention-raid",
+      "name": "Clear Mention Raid Incident",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/false-alarm",
+      "name": "Resolve AutoMod Incident",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/report-raid",
+      "name": "Report AutoMod Incident",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/auto-moderation/rules",
+      "name": "List Guild AutoMod Rules",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/rules",
+      "name": "Create Guild AutoMod Rule",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/validate",
+      "name": "Validate Guild AutoMod Rule",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/{automod_rule_id}",
+      "name": "Get Guild AutoMod Rule",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/{automod_rule_id}",
+      "name": "Modify Guild AutoMod Rule",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/{automod_rule_id}",
+      "name": "Delete Guild AutoMod Rule",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/bans",
+      "name": "List Guild Bans",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/bans/search",
+      "name": "Search Guild Bans",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/bans/{user_id}",
+      "name": "Get Guild Ban",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/bans/{user_id}",
+      "name": "Create Guild Ban",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/bans/{user_id}",
+      "name": "Delete Guild Ban",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/basic",
+      "name": "Get Guild Basic",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/bulk-ban",
+      "name": "Bulk Guild Ban",
+      "page": "resources/guild",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/bulk-ban/v2",
+      "name": "Bulk Guild Ban V2",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/channels",
+      "name": "List Guild Channels",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/channels",
+      "name": "Create Guild Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/channels",
+      "name": "Modify Guild Channel Positions",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/creator-monetization/accept-new-terms-demonetized",
+      "name": "Accept Creator Monetization New Terms Demonetized",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/creator-monetization/accept-terms",
+      "name": "Accept Creator Monetization Terms",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/creator-monetization/enable-requests",
+      "name": "Create Creator Monetization Enable Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/creator-monetization/enable-requests/{creator_monetization_request_id}/accept-terms",
+      "name": "Accept Creator Monetization Enable Request Terms",
+      "page": "resources/guild",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/creator-monetization/marketing/onboarding",
+      "name": "Get Creator Monetization Marketing Onboarding",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/creator-monetization/ownership-transfer/onboarding",
+      "name": "Update Creator Monetization Team",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/creator-monetization/remove-monetization",
+      "name": "Remove Creator Monetization",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/creator-monetization/requirements",
+      "name": "Get Creator Monetization Eligibility",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/creator-monetization/restrictions",
+      "name": "Get Creator Monetization Restrictions",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/directory-entries/broadcast",
+      "name": "Get Directory Broadcast Info",
+      "page": "resources/directory-entry"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/discovery-categories/{discovery_category_id}",
+      "name": "Add Guild Discovery Subcategory",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/discovery-categories/{discovery_category_id}",
+      "name": "Remove Guild Discovery Subcategory",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/discovery-metadata",
+      "name": "Get Guild Discovery Metadata",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/discovery-metadata",
+      "name": "Modify Guild Discovery Metadata",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/discovery-requirements",
+      "name": "Get Guild Discovery Requirements",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/emojis",
+      "name": "List Guild Emojis",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/emojis",
+      "name": "Create Guild Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+      "name": "Get Guild Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+      "name": "Modify Guild Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+      "name": "Delete Guild Emoji",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/entitlements",
+      "name": "List Guild Entitlements",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/entitlements/{entitlement_id}",
+      "name": "Modify Guild Powerup",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/game-server-regions",
+      "name": "List Guild Game Server Regions",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/game-servers",
+      "name": "List Guild Game Servers",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/game-servers/{game_server_id}/wake",
+      "name": "Wake Guild Game Server",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/incident-actions",
+      "name": "Modify AutoMod Incident Actions",
+      "page": "resources/auto-moderation"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/integrations",
+      "name": "List Guild Integrations",
+      "page": "resources/integration"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/integrations",
+      "name": "Create Guild Integration",
+      "page": "resources/integration"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/integrations/{integration_id}",
+      "name": "Modify Guild Integration",
+      "page": "resources/integration"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/integrations/{integration_id}",
+      "name": "Delete Guild Integration",
+      "page": "resources/integration"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/integrations/{integration_id}/sync",
+      "name": "Sync Guild Integration",
+      "page": "resources/integration"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/invites",
+      "name": "List Guild Invites",
+      "page": "resources/invite"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/join-admin-server",
+      "name": "Join Admin Community",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/member-verification",
+      "name": "Get Guild Member Verification",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/member-verification",
+      "name": "Modify Guild Member Verification",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members",
+      "name": "List Guild Members",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/members-search",
+      "name": "Search Guild Members",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/members/@me",
+      "name": "Join Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/members/@me",
+      "name": "Modify Current Guild Member",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/members/@me/nick",
+      "name": "Modify Current Guild Member Nick",
+      "page": "resources/guild",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members/search",
+      "name": "Query Guild Members",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/members/supplemental",
+      "name": "List Guild Members Supplemental",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members/unusual-dm-activity",
+      "name": "List Guild Members With Unusual DM Activity",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "name": "Get Guild Member",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "name": "Add Guild Member",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "name": "Modify Guild Member",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "name": "Remove Guild Member",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+      "name": "Add Guild Member Role",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+      "name": "Remove Guild Member Role",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/messages/search",
+      "name": "Search Guild Messages",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/messages/search/tabs",
+      "name": "Search Guild Messages by Tab",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/mfa",
+      "name": "Modify Guild MFA Level",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/migrate-bypass-slowmode-permission",
+      "name": "Migrate Bypass Slowmode Permission",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/migrate-command-scope",
+      "name": "Migrate Guild Command Scope",
+      "page": "resources/integration"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/migrate-pin-permission",
+      "name": "Migrate Pin Permission",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/new-member-action/{channel_id}",
+      "name": "Complete Guild New Member Action",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/new-member-actions",
+      "name": "Get Guild New Member Actions",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/new-member-actions/{channel_id}",
+      "name": "Modify Guild New Member Action",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/new-member-welcome",
+      "name": "Get Guild New Member Welcome",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/new-member-welcome",
+      "name": "Modify Guild New Member Welcome",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/onboarding",
+      "name": "Get Guild Onboarding",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/onboarding",
+      "name": "Modify Guild Onboarding",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/onboarding-responses",
+      "name": "Create Guild Onboarding Responses",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/onboarding-responses",
+      "name": "Modify Guild Onboarding Responses",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/onboarding/allowed-applications",
+      "name": "List Guild Onboarding Allowed Applications",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/pincode",
+      "name": "Get Guild Ownership Transfer Code",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/powerups",
+      "name": "List Guild Powerups",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/premium/subscriptions",
+      "name": "List Premium Guild Subscriptions",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/premium/subscriptions",
+      "name": "Create Premium Guild Subscriptions",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/premium/subscriptions/{premium_guild_subscription_id}",
+      "name": "Delete Premium Guild Subscription",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/preview",
+      "name": "Get Guild Preview",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/products",
+      "name": "Create Guild Product Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/products/listings",
+      "name": "List Guild Product Listings",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/products/listings/{product_listing_id}",
+      "name": "Get Guild Product Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/products/listings/{product_listing_id}",
+      "name": "Modify Guild Product Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/products/listings/{product_listing_id}",
+      "name": "Delete Guild Product Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/products/listings/{product_listing_id}/attachments/{attachment_id}/download",
+      "name": "Get Guild Product Listing Attachment URL",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/profile",
+      "name": "Get Guild Profile",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/profile",
+      "name": "Modify Guild Profile",
+      "page": "resources/discovery"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/profile/@me",
+      "name": "Modify Guild Member Profile",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/prune",
+      "name": "Get Guild Prune",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/prune",
+      "name": "Prune Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/regions",
+      "name": "List Guild Voice Regions",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests",
+      "name": "List Guild Join Requests",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/requests",
+      "name": "Bulk Action Guild Join Requests",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Get Current User Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Reset Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Create Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/requests/@me",
+      "name": "Delete Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests/@me/cooldown",
+      "name": "Get Guild Join Request Cooldown",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/requests/id/{guild_join_request_id}",
+      "name": "Action Guild Join Request by ID",
+      "page": "resources/guild",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests/users/{user_id}",
+      "name": "List User Guild Join Requests",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/requests/{guild_join_request_id}",
+      "name": "Action Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/requests/{guild_join_request_id}/ack",
+      "name": "Acknowledge Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/resource-channels/{channel_id}",
+      "name": "Modify Guild Resource Channel",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings",
+      "name": "List Guild Role Subscription Group Listings",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings",
+      "name": "Create Guild Role Subscription Group Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}",
+      "name": "Get Guild Role Subscription Group Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}",
+      "name": "Modify Guild Role Subscription Group Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}",
+      "name": "Delete Guild Role Subscription Group Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings",
+      "name": "Create Guild Role Subscription Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings/{subscription_listing_id}",
+      "name": "Modify Guild Role Subscription Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings/{subscription_listing_id}",
+      "name": "Delete Guild Role Subscription Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings/{subscription_listing_id}/archive",
+      "name": "Archive Guild Role Subscription Listing",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/role-subscriptions/settings",
+      "name": "Get Guild Role Subscriptions Settings",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/role-subscriptions/settings",
+      "name": "Modify Guild Role Subscriptions Settings",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/role-subscriptions/subscription-listings/{subscription_listing_id}/trial",
+      "name": "Modify Guild Role Subscription Listing Trial",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/role-subscriptions/subscription-listings/{subscription_listing_id}/trial/{subscription_trial_id}/eligibility",
+      "name": "Get Guild Role Subscription Listing Trial Eligibility",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/role-subscriptions/templates",
+      "name": "List Guild Role Subscription Listing Templates",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/role-subscriptions/trials",
+      "name": "List Guild Role Subscription Trials",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles",
+      "name": "List Guild Roles",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/roles",
+      "name": "Create Guild Role",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/roles",
+      "name": "Modify Guild Role Positions",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/connections-configurations",
+      "name": "List Guild Role Connections Configurations",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/member-counts",
+      "name": "Get Guild Role Member Counts",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/{role_id}",
+      "name": "Get Guild Role",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/roles/{role_id}",
+      "name": "Modify Guild Role",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/roles/{role_id}",
+      "name": "Delete Guild Role",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/roles/{role_id}/connections/assign",
+      "name": "Assign Guild Role Connection",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/{role_id}/connections/configuration",
+      "name": "Get Guild Role Connection Configuration",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/roles/{role_id}/connections/configuration",
+      "name": "Modify Guild Role Connection Configuration",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/{role_id}/connections/eligibility",
+      "name": "Get Guild Role Connection Eligibility",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/roles/{role_id}/connections/unassign",
+      "name": "Unassign Guild Role Connection",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/{role_id}/member-ids",
+      "name": "List Guild Role Members",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/roles/{role_id}/members",
+      "name": "Add Guild Role Members",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events",
+      "name": "List Guild Scheduled Events",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/scheduled-events",
+      "name": "Create Guild Scheduled Event",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+      "name": "Get Guild Scheduled Event",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+      "name": "Modify Guild Scheduled Event",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+      "name": "Delete Guild Scheduled Event",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions",
+      "name": "Create Guild Scheduled Event Exception",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{guild_scheduled_event_exception_id}",
+      "name": "Modify Guild Scheduled Event Exception",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{guild_scheduled_event_exception_id}",
+      "name": "Delete Guild Scheduled Event Exception",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users",
+      "name": "List Guild Scheduled Event Users",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me",
+      "name": "Create Guild Scheduled Event User",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me",
+      "name": "Delete Guild Scheduled Event User",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts",
+      "name": "Get Guild Scheduled Event User Count",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users",
+      "name": "List Guild Scheduled Event Exception Users",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users/@me",
+      "name": "Create Guild Scheduled Event Exception User",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users/@me",
+      "name": "Delete Guild Scheduled Event Exception User",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/skus/{sku_id}",
+      "name": "Add Guild Powerup",
+      "page": "resources/guild"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/skus/{sku_id}",
+      "name": "Remove Guild Powerup",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/soundboard-sounds",
+      "name": "List Guild Soundboard Sounds",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/soundboard-sounds",
+      "name": "Create Guild Soundboard Sound",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+      "name": "Get Guild Soundboard Sound",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+      "name": "Modify Guild Soundboard Sound",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+      "name": "Delete Guild Soundboard Sound",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/stickers",
+      "name": "List Guild Stickers",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/stickers",
+      "name": "Create Guild Sticker",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+      "name": "Get Guild Sticker",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+      "name": "Modify Guild Sticker",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+      "name": "Delete Guild Sticker",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/templates",
+      "name": "List Guild Templates",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/templates",
+      "name": "Create Guild Template",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/templates/{template_code}",
+      "name": "Sync Guild Template",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/templates/{template_code}",
+      "name": "Modify Guild Template",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/templates/{template_code}",
+      "name": "Delete Guild Template",
+      "page": "resources/guild-template"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/threads/active",
+      "name": "List Guild Active Threads",
+      "page": "resources/channel"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/top-emojis",
+      "name": "List Guild Top Emojis",
+      "page": "resources/emoji"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/top-games",
+      "name": "List Guild Top Games",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/top-read-channels",
+      "name": "List Guild Top Read Channels",
+      "page": "resources/channel",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/vanity-url",
+      "name": "Get Guild Vanity Invite",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/vanity-url",
+      "name": "Modify Guild Vanity Invite",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/voice-states/@me",
+      "name": "Get Current User Voice State",
+      "page": "resources/voice"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/voice-states/@me",
+      "name": "Modify Current User Voice State",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/voice-states/{user_id}",
+      "name": "Get User Voice State",
+      "page": "resources/voice"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/voice-states/{user_id}",
+      "name": "Modify User Voice State",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/webhooks",
+      "name": "List Guild Webhooks",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/welcome-screen",
+      "name": "Get Guild Welcome Screen",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/welcome-screen",
+      "name": "Modify Guild Welcome Screen",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/widget",
+      "name": "Get Guild Widget Settings",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/widget",
+      "name": "Modify Guild Widget",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/widget.json",
+      "name": "Get Guild Widget",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/widget.png",
+      "name": "Get Guild Widget Image",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/hub-waitlist/signup",
+      "name": "Join Student Hub Waitlist",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/hypesquad/online",
+      "name": "Join HypeSquad Online",
+      "page": "resources/user"
+    },
+    {
+      "method": "DELETE",
+      "path": "/hypesquad/online",
+      "name": "Leave HypeSquad Online",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/integrations/{integration_id}/join",
+      "name": "Join Integration Guild",
+      "page": "resources/integration"
+    },
+    {
+      "method": "POST",
+      "path": "/interactions",
+      "name": "Create Interaction",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "POST",
+      "path": "/interactions/{interaction_id}/{interaction_token}/callback",
+      "name": "Create Interaction Response",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{invite_code}",
+      "name": "Get Invite",
+      "page": "resources/invite"
+    },
+    {
+      "method": "POST",
+      "path": "/invites/{invite_code}",
+      "name": "Accept Invite",
+      "page": "resources/invite"
+    },
+    {
+      "method": "DELETE",
+      "path": "/invites/{invite_code}",
+      "name": "Delete Invite",
+      "page": "resources/invite"
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{invite_code}/friend-members",
+      "name": "List Invite Friend Members",
+      "page": "resources/invite"
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{invite_code}/target-users",
+      "name": "List Invite Target Users",
+      "page": "resources/invite"
+    },
+    {
+      "method": "PUT",
+      "path": "/invites/{invite_code}/target-users",
+      "name": "Update Invite Target Users",
+      "page": "resources/invite"
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{invite_code}/target-users/job-status",
+      "name": "Get Invite Target Users Job Status",
+      "page": "resources/invite"
+    },
+    {
+      "method": "GET",
+      "path": "/join-requests/{guild_join_request_id}",
+      "name": "Get Guild Join Request",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/join-requests/{guild_join_request_id}/interview",
+      "name": "Create Guild Join Request Interview",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies",
+      "name": "Create Lobby",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "PUT",
+      "path": "/lobbies",
+      "name": "Join or Create Lobby",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "GET",
+      "path": "/lobbies/{lobby_id}",
+      "name": "Get Lobby",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "PATCH",
+      "path": "/lobbies/{lobby_id}",
+      "name": "Modify Lobby",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "DELETE",
+      "path": "/lobbies/{lobby_id}",
+      "name": "Delete Lobby",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "PATCH",
+      "path": "/lobbies/{lobby_id}/channel-linking",
+      "name": "Modify Lobby Linked Channel",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "DELETE",
+      "path": "/lobbies/{lobby_id}/members/@me",
+      "name": "Leave Lobby",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/members/@me/invites",
+      "name": "Create Lobby Invite for Current User",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/members/bulk",
+      "name": "Bulk Update Lobby Members",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "PUT",
+      "path": "/lobbies/{lobby_id}/members/{user_id}",
+      "name": "Add Lobby Member",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "DELETE",
+      "path": "/lobbies/{lobby_id}/members/{user_id}",
+      "name": "Remove Lobby Member",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/members/{user_id}/invites",
+      "name": "Create Lobby Invite",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "GET",
+      "path": "/lobbies/{lobby_id}/messages",
+      "name": "List Lobby Messages",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/messages",
+      "name": "Create Lobby Message",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "PUT",
+      "path": "/lobbies/{lobby_id}/messages/{message_id}/moderation-metadata",
+      "name": "Update Lobby Message Moderation Metadata",
+      "page": "resources/lobby"
+    },
+    {
+      "method": "PATCH",
+      "path": "/messages/explicit-media",
+      "name": "Bulk Scan Explicit Media",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/mfa/finish",
+      "name": "Verify MFA",
+      "page": "authentication"
+    },
+    {
+      "method": "GET",
+      "path": "/modules/{release_channel}/versions.json",
+      "name": "Get Native Module Versions",
+      "page": "topics/client-distribution",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/modules/{release_channel}/{module_name}/{module_version}",
+      "name": "Get Native Module",
+      "page": "topics/client-distribution",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/@me",
+      "name": "Get Current Authorization Information",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/allowlist/accept",
+      "name": "Accept Application Tester Invitation",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/applications/{application_id}/allowlist",
+      "name": "List Application Testers",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/applications/{application_id}/allowlist",
+      "name": "Add Application Tester",
+      "page": "resources/application"
+    },
+    {
+      "method": "DELETE",
+      "path": "/oauth2/applications/{application_id}/allowlist/{user_id}",
+      "name": "Remove Application Tester",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/applications/{application_id}/assets",
+      "name": "List OAuth2 Application Assets",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/applications/{application_id}/assets",
+      "name": "Create OAuth2 Application Asset",
+      "page": "resources/application"
+    },
+    {
+      "method": "DELETE",
+      "path": "/oauth2/applications/{application_id}/assets/{oauth2_application_asset_id}",
+      "name": "Delete OAuth2 Application Asset",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/applications/{application_id}/tokens",
+      "name": "Get Application OAuth2 Authorizations",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/authorize",
+      "name": "Preview OAuth2 Authorization",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/authorize",
+      "name": "Create OAuth2 Authorization",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/device/authorize",
+      "name": "Get OAuth2 Device Code",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/device/finish",
+      "name": "Finish OAuth2 Device Flow",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/device/verify",
+      "name": "Get OAuth2 Device Flow",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/keys",
+      "name": "Get OpenID Connect Keys",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "name": "Get OAuth2 Token",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/oauth2/token/revoke",
+      "name": "Revoke OAuth2 Token",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/tokens",
+      "name": "Get OAuth2 Authorizations",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/tokens/{token_id}",
+      "name": "Get OAuth2 Authorization",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "DELETE",
+      "path": "/oauth2/tokens/{token_id}",
+      "name": "Delete OAuth2 Authorization",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/userinfo",
+      "name": "Get OpenID User Information",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/outbound-promotions",
+      "name": "List Outbound Promotions",
+      "page": "resources/promotion",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/outbound-promotions/{promotion_id}/claim",
+      "name": "Claim Promotion",
+      "page": "resources/promotion"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/application/{application_id}/skus",
+      "name": "List Social Layer SKUs",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/application/{application_id}/skus",
+      "name": "Create Social Layer SKU",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/applications/{application_id}/storefront",
+      "name": "Get Application Storefront",
+      "page": "resources/store"
+    },
+    {
+      "method": "PUT",
+      "path": "/partner-sdk/applications/{application_id}/storefront",
+      "name": "Modify Application Storefront",
+      "page": "resources/store"
+    },
+    {
+      "method": "DELETE",
+      "path": "/partner-sdk/applications/{application_id}/storefront",
+      "name": "Delete Application Storefront",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/applications/{application_id}/storefront/skus/{sku_id}",
+      "name": "Get Application SKU Storefront",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/applications/{application_id}/storefront/skus/{sku_id}/eligibility",
+      "name": "Check Social Layer SKU Purchase Eligibility",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/child-token",
+      "name": "Exchange Provisional Account Child Token",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "PUT",
+      "path": "/partner-sdk/dms/{user_1_id}/{user_2_id}/messages/{message_id}/moderation-metadata",
+      "name": "Update User Message Moderation Metadata",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/guilds/{guild_id}/application-storefront",
+      "name": "Get Guild Application Storefront",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/guilds/{guild_id}/application-storefront/announcement",
+      "name": "Get Guild Application Storefront Announcement",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/guilds/{guild_id}/application-storefront/skus/{sku_id}",
+      "name": "Get Guild Application SKU Storefront",
+      "page": "resources/store",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/guilds/{guild_id}/application-storefront/skus/{sku_id}/eligibility",
+      "name": "Check Social Layer SKU Purchase Eligibility By Guild",
+      "page": "resources/store",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/provisional-accounts/unmerge",
+      "name": "Unmerge Provisional Account",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/provisional-accounts/unmerge/bot",
+      "name": "Unmerge Provisional Account with Bot",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/storefront-config",
+      "name": "Get Social Layer Storefront Config",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/storefront-eligibility",
+      "name": "Get Social Layer Storefront Eligibilities",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/token",
+      "name": "Get Provisional Account Token",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/token/bot",
+      "name": "Get Provisional Account Token with Bot",
+      "page": "topics/oauth2"
+    },
+    {
+      "method": "GET",
+      "path": "/partner-sdk/users/@me/channels",
+      "name": "List User Message Summaries",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/phone-verifications/resend",
+      "name": "Resend Verification Code",
+      "page": "topics/phone-verification"
+    },
+    {
+      "method": "POST",
+      "path": "/phone-verifications/verify",
+      "name": "Verify Phone Number",
+      "page": "topics/phone-verification"
+    },
+    {
+      "method": "GET",
+      "path": "/presences",
+      "name": "List Presences",
+      "page": "resources/presence",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/presences",
+      "name": "Update Presence",
+      "page": "resources/presence",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/promotions",
+      "name": "List Promotions",
+      "page": "resources/promotion"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/@me",
+      "name": "List Current User Quests",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/@me/claimed",
+      "name": "List Claimed Quests",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/creatives/{ad_creative_id}/claim-reward",
+      "name": "Claim Quest Creative Reward",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/decision",
+      "name": "Get Quest Placement",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/earned-decision",
+      "name": "Get Earned Quest Placement",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/get-decisions",
+      "name": "Get Quest Decisions",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/preview",
+      "name": "Get Quest Creative Preview",
+      "page": "resources/quests"
+    },
+    {
+      "method": "DELETE",
+      "path": "/quests/reset-recent-quest-completions",
+      "name": "Reset Recent Quest Completions",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/{quest_id}",
+      "name": "Get Quest Config",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/claim-reward",
+      "name": "Claim Quest Reward",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/console/start",
+      "name": "Start Console Quest",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/console/stop",
+      "name": "Stop Console Quest",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/dismissible-content/{quest_content_type}/dismiss",
+      "name": "Dismiss Quest Content",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/enroll",
+      "name": "Accept Quest",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/heartbeat",
+      "name": "Send Quest Heartbeat",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/{quest_id}/preview",
+      "name": "Get Quest Preview",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/preview/complete",
+      "name": "Complete Quest",
+      "page": "resources/quests"
+    },
+    {
+      "method": "DELETE",
+      "path": "/quests/{quest_id}/preview/dismissibility",
+      "name": "Reset Quest Dismissibility",
+      "page": "resources/quests"
+    },
+    {
+      "method": "DELETE",
+      "path": "/quests/{quest_id}/preview/status",
+      "name": "Reset Quest",
+      "page": "resources/quests"
+    },
+    {
+      "method": "GET",
+      "path": "/quests/{quest_id}/reward-code",
+      "name": "Get Quest Reward Code",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/quests/{quest_id}/video-progress",
+      "name": "Send Quest Video Progress",
+      "page": "resources/quests"
+    },
+    {
+      "method": "POST",
+      "path": "/read-states/ack-bulk",
+      "name": "Bulk Update Read States",
+      "page": "topics/read-state"
+    },
+    {
+      "method": "GET",
+      "path": "/referrals/{referral_id}",
+      "name": "Get Premium Referral",
+      "page": "resources/premium-referral"
+    },
+    {
+      "method": "GET",
+      "path": "/report",
+      "name": "Get Report Reasons",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/report",
+      "name": "Create Report",
+      "page": "topics/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/report/options",
+      "name": "Get Report Options",
+      "page": "topics/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/reporting/menu/{type}",
+      "name": "Get Report Menu",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reporting/review",
+      "name": "Request Report Review",
+      "page": "topics/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/reporting/unauthenticated/capabilities",
+      "name": "Get Unauthenticated Report Capabilities",
+      "page": "topics/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/reporting/unauthenticated/experiment",
+      "name": "Query Unauthenticated Report Eligibility",
+      "page": "topics/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/reporting/unauthenticated/menu/{type}",
+      "name": "Get Unauthenticated Report Menu",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reporting/unauthenticated/{type}",
+      "name": "Submit Unauthenticated Report Menu",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reporting/unauthenticated/{type}/code",
+      "name": "Get Unauthenticated Report Verification Code",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reporting/unauthenticated/{type}/verify",
+      "name": "Verify Unauthenticated Report",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reporting/{type}",
+      "name": "Submit Report Menu",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reports",
+      "name": "Create Staged Report",
+      "page": "topics/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/reports/channels/{channel_id}/messages/{message_id}",
+      "name": "Stage Report",
+      "page": "topics/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/safety-hub/@me",
+      "name": "Get User Safety Hub",
+      "page": "resources/safety-hub"
+    },
+    {
+      "method": "PUT",
+      "path": "/safety-hub/request-review/{classification_id}",
+      "name": "Request Classification Review",
+      "page": "resources/safety-hub"
+    },
+    {
+      "method": "POST",
+      "path": "/safety-hub/suspended/@me",
+      "name": "Get Suspended User Safety Hub",
+      "page": "resources/safety-hub"
+    },
+    {
+      "method": "POST",
+      "path": "/safety-hub/suspended/check-verification",
+      "name": "Check Age Verification for Suspended User",
+      "page": "resources/safety-hub"
+    },
+    {
+      "method": "PUT",
+      "path": "/safety-hub/suspended/request-review/{classification_id}",
+      "name": "Request Classification Review for Suspended User",
+      "page": "resources/safety-hub"
+    },
+    {
+      "method": "POST",
+      "path": "/safety-hub/suspended/request-verification",
+      "name": "Request Age Verification for Suspended User",
+      "page": "resources/safety-hub"
+    },
+    {
+      "method": "GET",
+      "path": "/shop/search",
+      "name": "Search Collectibles",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/social-sdk/releases",
+      "name": "List Social SDK Releases",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/social-sdk/releases/{sdk_release_version}",
+      "name": "Get Social SDK Release",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/soundboard-default-sounds",
+      "name": "List Default Soundboard Sounds",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "GET",
+      "path": "/soundboard-sounds/{sound_id}/guild/{guild_id}",
+      "name": "Get Soundboard Sound Guild",
+      "page": "resources/soundboard"
+    },
+    {
+      "method": "POST",
+      "path": "/stage-instances",
+      "name": "Create Stage Instance",
+      "page": "resources/stage-instance"
+    },
+    {
+      "method": "GET",
+      "path": "/stage-instances/{channel_id}",
+      "name": "Get Stage Instance",
+      "page": "resources/stage-instance"
+    },
+    {
+      "method": "PATCH",
+      "path": "/stage-instances/{channel_id}",
+      "name": "Modify Stage Instance",
+      "page": "resources/stage-instance"
+    },
+    {
+      "method": "DELETE",
+      "path": "/stage-instances/{channel_id}",
+      "name": "Delete Stage Instance",
+      "page": "resources/stage-instance"
+    },
+    {
+      "method": "GET",
+      "path": "/sticker-packs",
+      "name": "List Sticker Packs",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "GET",
+      "path": "/sticker-packs/{sticker_pack_id}",
+      "name": "Get Sticker Pack",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "GET",
+      "path": "/stickers/{sticker_id}",
+      "name": "Get Sticker",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "GET",
+      "path": "/stickers/{sticker_id}/guild",
+      "name": "Get Sticker Guild",
+      "page": "resources/sticker"
+    },
+    {
+      "method": "GET",
+      "path": "/store/applications/{application_id}/assets",
+      "name": "List Application Store Assets",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/applications/{application_id}/assets",
+      "name": "Create Application Store Asset",
+      "page": "resources/store"
+    },
+    {
+      "method": "DELETE",
+      "path": "/store/applications/{application_id}/assets/{asset_id}",
+      "name": "Delete Application Store Asset",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/consumable/pricing/{sku_id}",
+      "name": "Get Consumable SKU Pricing",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/email/resend-payment-verification",
+      "name": "Resend Payment Verification Email",
+      "page": "resources/payment"
+    },
+    {
+      "method": "GET",
+      "path": "/store/eulas/{eula_id}",
+      "name": "Get EULA",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/listings",
+      "name": "Create Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/listings/{store_listing_id}",
+      "name": "Get Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "PATCH",
+      "path": "/store/listings/{store_listing_id}",
+      "name": "Modify Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "DELETE",
+      "path": "/store/listings/{store_listing_id}",
+      "name": "Delete Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/price-tiers",
+      "name": "List Store Price Tiers",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/price-tiers/{price_tier}",
+      "name": "Get Store Price Tier",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/published-listings/applications",
+      "name": "List Bulk Application Primary Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/published-listings/applications/{application_id}",
+      "name": "Get Application Primary Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/published-listings/skus",
+      "name": "List Application Published Store Listings",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/published-listings/skus/subscription-plans",
+      "name": "List Bulk Published Subscription Plans",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/published-listings/skus/{sku_id}",
+      "name": "Get SKU Published Store Listing",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/published-listings/skus/{sku_id}/subscription-plans",
+      "name": "List Published Subscription Plans",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/skus",
+      "name": "Create SKU",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/skus/{sku_id}",
+      "name": "Get SKU",
+      "page": "resources/store"
+    },
+    {
+      "method": "PATCH",
+      "path": "/store/skus/{sku_id}",
+      "name": "Modify SKU",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/skus/{sku_id}/listings",
+      "name": "List SKU Store Listings",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/skus/{sku_id}/plans",
+      "name": "List Subscription Plans",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/store/skus/{sku_id}/purchase",
+      "name": "Get SKU Purchase Preview",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/store/skus/{sku_id}/purchase",
+      "name": "Create SKU Purchase",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/storefront/collections/{collection_id}",
+      "name": "Get Storefront Collection",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/storefront/products/sku/{sku_id}",
+      "name": "Get Storefront Product By SKU ID",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/storefront/products/skus",
+      "name": "List Storefront Products By SKU ID",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/storefront/products/{product_id}",
+      "name": "Get Storefront Product",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/storefront/skus/prices",
+      "name": "List Storefront SKU Prices",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/streams/{stream_key}/notify",
+      "name": "Broadcast Stream Notification",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/streams/{stream_key}/preview",
+      "name": "Get Stream Preview",
+      "page": "resources/voice"
+    },
+    {
+      "method": "POST",
+      "path": "/streams/{stream_key}/preview",
+      "name": "Upload Stream Preview",
+      "page": "resources/voice"
+    },
+    {
+      "method": "POST",
+      "path": "/streams/{stream_key}/preview/video",
+      "name": "Upload Video Stream Preview",
+      "page": "resources/voice"
+    },
+    {
+      "method": "PATCH",
+      "path": "/streams/{stream_key}/stream",
+      "name": "Modify Stream",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/subscription-plans/{subscription_plan_id}/subscription-group-listing",
+      "name": "Get Subscription Group Listing By Subscription Plan",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/teams",
+      "name": "List Teams",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams",
+      "name": "Create Team",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/invite/accept",
+      "name": "Accept Team Invite",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}",
+      "name": "Get Team",
+      "page": "resources/team"
+    },
+    {
+      "method": "PATCH",
+      "path": "/teams/{team_id}",
+      "name": "Modify Team",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}/applications",
+      "name": "List Team Applications",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{team_id}/companies",
+      "name": "Create Company",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{team_id}/delete",
+      "name": "Delete Team",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}/identity/verification",
+      "name": "Get Team Identity Verification",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{team_id}/identity/verification",
+      "name": "Create Team Identity Verification",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}/members",
+      "name": "List Team Members",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{team_id}/members",
+      "name": "Add Team Member",
+      "page": "resources/team"
+    },
+    {
+      "method": "PATCH",
+      "path": "/teams/{team_id}/members/{user_id}",
+      "name": "Modify Team Member",
+      "page": "resources/team"
+    },
+    {
+      "method": "DELETE",
+      "path": "/teams/{team_id}/members/{user_id}",
+      "name": "Remove Team Member",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}/payouts",
+      "name": "List Team Payouts",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}/payouts/onboarding",
+      "name": "Get Team Payout Onboarding",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/teams/{team_id}/payouts/{payout_id}/report",
+      "name": "Get Team Payout Report",
+      "page": "resources/team"
+    },
+    {
+      "method": "POST",
+      "path": "/teams/{team_id}/stripe/connect/redirect-url",
+      "name": "Get Team Stripe Connect URL",
+      "page": "resources/team"
+    },
+    {
+      "method": "GET",
+      "path": "/tutorial",
+      "name": "Get Tutorial",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/tutorial/indicators/suppress",
+      "name": "Suppress Tutorial",
+      "page": "resources/user"
+    },
+    {
+      "method": "PUT",
+      "path": "/tutorial/indicators/{indicator}",
+      "name": "Confirm Tutorial Indicator",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/unfurler/embed-urls",
+      "name": "Unfurl Embeds",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/unfurler/unfurl",
+      "name": "Unfurl Embed",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/unique-username/username-attempt-unauthed",
+      "name": "Get Unique Username Eligibility",
+      "page": "authentication"
+    },
+    {
+      "method": "GET",
+      "path": "/unique-username/username-suggestions-unauthed",
+      "name": "Get Unique Username Suggestions",
+      "page": "authentication"
+    },
+    {
+      "method": "POST",
+      "path": "/unverified-applications",
+      "name": "Report Unverified Application",
+      "page": "resources/application"
+    },
+    {
+      "method": "POST",
+      "path": "/unverified-applications/icons",
+      "name": "Upload Unverified Application Icon",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/updates/distributions/app/manifests/latest",
+      "name": "Get Latest Distributed Application Manifest",
+      "page": "topics/client-distribution"
+    },
+    {
+      "method": "GET",
+      "path": "/updates/{release_channel}",
+      "name": "Get Application Updates",
+      "page": "topics/client-distribution",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me",
+      "name": "Get Current User",
+      "page": "resources/user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me",
+      "name": "Modify Current User",
+      "page": "resources/user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/account",
+      "name": "Modify Current User Account",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/activities/statistics/applications",
+      "name": "List User Application Activity Statistics",
+      "page": "resources/presence"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/activities/subscribe",
+      "name": "Update Activity Subscriptions",
+      "page": "resources/presence"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/affinities/channels",
+      "name": "List Channel Affinities",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/affinities/guilds",
+      "name": "List Guild Affinities",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/affinities/users",
+      "name": "List User Affinities",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/affinities/v2/users",
+      "name": "List User Affinities v2",
+      "page": "resources/user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/agreements",
+      "name": "Modify User Agreements",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/application-command-index",
+      "name": "Get User Application Command Index",
+      "page": "interactions/application-commands"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/application-identities/{application_id}/{external_user_id}/config",
+      "name": "Modify User Application Profile Config",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/applications/role-connections",
+      "name": "List User Application Role Connections",
+      "page": "resources/application"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/applications/{application_id}/entitlements",
+      "name": "List User Application Entitlements",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/applications/{application_id}/role-connection",
+      "name": "Get User Application Role Connection",
+      "page": "resources/application"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/applications/{application_id}/role-connection",
+      "name": "Modify User Application Role Connection",
+      "page": "resources/application"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/audio-settings/{audio_context_type}/{user_id}",
+      "name": "Modify Audio Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/avatars",
+      "name": "List Recent Avatars",
+      "page": "resources/user"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/avatars/{avatar_id}",
+      "name": "Delete Recent Avatar",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/adyen/payment-methods",
+      "name": "List Available Adyen Payment Methods",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/checkout-recovery",
+      "name": "Get Checkout Recovery",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/churn-user-offer",
+      "name": "Get Churn User Offer",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/churn-user-offer",
+      "name": "Create Churn User Offer",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/country-code",
+      "name": "Get Billing Country Code",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/eligible-application-subscription-guilds",
+      "name": "List Eligible Application Subscription Guilds",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/invoice/breakdown",
+      "name": "Get Payment Invoice Breakdown",
+      "page": "resources/payment"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/localized-pricing-promo",
+      "name": "Get Localized Pricing Promo",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/location-info",
+      "name": "Get Billing Location Info",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/nitro-affinity",
+      "name": "List Premium User Affinities",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payment-source-creation-context",
+      "name": "Get Payment Source Creation Context",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payment-sources",
+      "name": "List Payment Sources",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/payment-sources",
+      "name": "Create Payment Source",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/payment-sources/validate-billing-address",
+      "name": "Validate Billing Address",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payment-sources/{payment_source_id}",
+      "name": "Get Payment Source",
+      "page": "resources/billing"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/billing/payment-sources/{payment_source_id}",
+      "name": "Modify Payment Source",
+      "page": "resources/billing"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/billing/payment-sources/{payment_source_id}",
+      "name": "Delete Payment Source",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payments",
+      "name": "List Payments",
+      "page": "resources/payment"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/payments/{payment_id}",
+      "name": "Get Payment",
+      "page": "resources/payment"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/payments/{payment_id}/void",
+      "name": "Void Payment",
+      "page": "resources/payment"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/paypal/billing-agreement-tokens",
+      "name": "Create PayPal Billing Agreement Token",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/stripe/setup-intents",
+      "name": "Get Stripe Setup Intent Secret",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/subscriptions",
+      "name": "List Subscriptions",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/subscriptions",
+      "name": "Create Subscription",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/subscriptions/preview",
+      "name": "Create Subscription Preview",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}",
+      "name": "Get Subscription",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}",
+      "name": "Modify Subscription",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}",
+      "name": "Delete Subscription",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}/invoices",
+      "name": "List Subscription Invoices",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}/invoices/{subscription_invoice_id}/pay",
+      "name": "Pay Subscription Invoice",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}/preview",
+      "name": "Get Subscription Preview",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}/preview",
+      "name": "Modify Subscription Preview",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/subscriptions/{subscription_id}/promotion-reward",
+      "name": "Claim Subscription Promotion Reward",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/user-offer",
+      "name": "Get User Offer",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/user-offer/ack",
+      "name": "Acknowledge User Offer",
+      "page": "resources/billing"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/user-offer/redeem",
+      "name": "Redeem User Offer",
+      "page": "resources/billing"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/billing/user-trial-offer",
+      "name": "Get User Trial Offer",
+      "page": "resources/billing",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/billing/user-trial-offer/{user_trial_offer_id}/ack",
+      "name": "Acknowledge User Trial Offer",
+      "page": "resources/billing",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/captcha/verify",
+      "name": "Verify User Captcha",
+      "page": "resources/user",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/channels",
+      "name": "List Private Channels",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/channels",
+      "name": "Create Private Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/channels/bulk-leave",
+      "name": "Bulk Leave Group DMs",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/channels/group-dm-shell",
+      "name": "Create Group DM Shell",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/claim-premium-collectibles-product",
+      "name": "Claim Premium Collectibles Product",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/claim-reward-category-product",
+      "name": "Claim Reward Category Product",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/clan",
+      "name": "Set Guild Identity",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/collectibles-marketing",
+      "name": "Get Collectibles Marketing",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/collectibles-purchases",
+      "name": "List User Purchased Collectibles",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/connections",
+      "name": "List User Connections",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/connections/contacts/{connection_id}",
+      "name": "Create Contact Sync Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/connections/contacts/{connection_id}/external-friend-list-entries",
+      "name": "Update External Friend List Entries",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/connections/contacts/{connection_id}/external-friend-list-entries/settings",
+      "name": "Contact Sync Settings",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/connections/domain/{connection_id}",
+      "name": "Create Domain Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/connections/reddit/{connection_id}/subreddits",
+      "name": "List User Connection Subreddits",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/connections/{connection_type}/{connection_id}",
+      "name": "Modify User Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/connections/{connection_type}/{connection_id}",
+      "name": "Delete User Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/connections/{connection_type}/{connection_id}/access-token",
+      "name": "Get User Connection Access Token",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/connections/{connection_type}/{connection_id}/refresh",
+      "name": "Refresh User Connection",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/consent",
+      "name": "Get User Consents",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/consent",
+      "name": "Modify User Consents",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/consumable/confetti",
+      "name": "Get Confetti Consumable",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/consumable/confetti",
+      "name": "Apply Confetti Consumable",
+      "page": "resources/store"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/consumable/hd-streaming",
+      "name": "Get HD Streaming Consumable",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/consumable/hd-streaming",
+      "name": "Apply HD Streaming Consumable",
+      "page": "resources/store"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/delete",
+      "name": "Delete User Account",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/devices",
+      "name": "Register Device",
+      "page": "topics/push-notifications"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/devices",
+      "name": "Unregister Device",
+      "page": "topics/push-notifications"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/devices/sync",
+      "name": "Sync Devices",
+      "page": "topics/push-notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/devices/sync-token",
+      "name": "Get Device Sync Token",
+      "page": "topics/push-notifications"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/disable",
+      "name": "Disable User Account",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/dms/{user_id}",
+      "name": "Get DM Channel",
+      "page": "resources/channel"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/email",
+      "name": "Send Email Change Challenge",
+      "page": "topics/email-verification"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/email-settings",
+      "name": "Get Email Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/email-settings",
+      "name": "Modify Email Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/email/verify-code",
+      "name": "Verify Email Change Code",
+      "page": "topics/email-verification"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/entitlements",
+      "name": "List User Entitlements",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/entitlements/gift-codes",
+      "name": "List User Gift Codes",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/entitlements/gift-codes",
+      "name": "Create User Gift Code",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/entitlements/gift-codes/{gift_code_code}",
+      "name": "Revoke User Gift Code",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/entitlements/gifts",
+      "name": "List User Giftable Entitlements",
+      "page": "resources/entitlement"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/game-relationships",
+      "name": "List Game Relationships",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/game-relationships",
+      "name": "Send Game Friend Request",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/game-relationships/{user_id}",
+      "name": "Create Game Relationship",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/game-relationships/{user_id}",
+      "name": "Remove Game Relationship",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/game-relationships/{user_id}/{application_id}",
+      "name": "Create Game Relationship by Application",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/game-relationships/{user_id}/{application_id}",
+      "name": "Remove Game Relationship by Application",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/gravity-attachments",
+      "name": "Create Gravity Attachments",
+      "page": "topics/cloud-uploads"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds",
+      "name": "List User Guilds",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/integration-application-ids",
+      "name": "Get Guild Integration Application IDs",
+      "page": "resources/integration"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/premium/subscription-slots",
+      "name": "List Premium Guild Subscription Slots",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/guilds/premium/subscription-slots/{premium_guild_subscription_slot_id}/cancel",
+      "name": "Cancel Premium Guild Subscription Slot",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/guilds/premium/subscription-slots/{premium_guild_subscription_slot_id}/uncancel",
+      "name": "Uncancel Premium Guild Subscription Slot",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/premium/subscriptions",
+      "name": "List Applied Premium Guild Subscriptions",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/premium/subscriptions/cooldown",
+      "name": "Get Premium Guild Subscription Cooldown",
+      "page": "resources/subscription"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/guilds/settings",
+      "name": "Bulk Modify User Guild Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/guilds/{guild_id}",
+      "name": "Leave Guild",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/{guild_id}/member",
+      "name": "Get Current Guild Member",
+      "page": "resources/guild"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/guilds/{guild_id}/member/ack-dm-upsell-settings",
+      "name": "Acknowledge DM Settings Upsell Modal",
+      "page": "resources/guild"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/guilds/{guild_id}/settings",
+      "name": "Modify User Guild Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/harvest",
+      "name": "Get User Harvest",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/harvest",
+      "name": "Create User Harvest",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/headless-sessions",
+      "name": "Create Headless Session",
+      "page": "resources/presence"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/headless-sessions/delete",
+      "name": "Delete Headless Session",
+      "page": "resources/presence"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/identity/verification",
+      "name": "Get User Identity Verification",
+      "page": "resources/user",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/identity/verification",
+      "name": "Create User Identity Verification",
+      "page": "resources/user",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/invites",
+      "name": "List User Invites",
+      "page": "resources/invite"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/invites",
+      "name": "Create User Invite",
+      "page": "resources/invite"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/invites",
+      "name": "Revoke User Invites",
+      "page": "resources/invite"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/join-request-guilds",
+      "name": "List Join Request Guilds",
+      "page": "resources/guild"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/linked-connections",
+      "name": "List User Linked Connections",
+      "page": "resources/connected-accounts"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/linked-users",
+      "name": "Get Linked Users",
+      "page": "resources/family-center"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/linked-users",
+      "name": "Create Linked User Request",
+      "page": "resources/family-center"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/linked-users",
+      "name": "Modify Linked User",
+      "page": "resources/family-center"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/linked-users",
+      "name": "Remove Linked User",
+      "page": "resources/family-center"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/meaningfully-online",
+      "name": "Report Meaningfully Online",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/mentions",
+      "name": "List Recent Mentions",
+      "page": "resources/user"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/mentions/{message_id}",
+      "name": "Delete Recent Mention",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/message-requests/supplemental-data",
+      "name": "Get Supplemental Message Request Data",
+      "page": "resources/channel"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/messages/search/tabs",
+      "name": "Search User Messages by Tab",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/mfa/codes-verification",
+      "name": "Get Backup Codes",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/mfa/sms/disable",
+      "name": "Disable SMS MFA",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/mfa/sms/enable",
+      "name": "Enable SMS MFA",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/mfa/totp/disable",
+      "name": "Disable TOTP MFA",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/mfa/totp/enable",
+      "name": "Enable TOTP MFA",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/mfa/webauthn/credentials",
+      "name": "List WebAuthn Authenticators",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/mfa/webauthn/credentials",
+      "name": "Create WebAuthn Authenticator",
+      "page": "resources/user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/mfa/webauthn/credentials/{authenticator_id}",
+      "name": "Modify WebAuthn Authenticator",
+      "page": "resources/user"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/mfa/webauthn/credentials/{authenticator_id}",
+      "name": "Delete WebAuthn Authenticator",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/notes",
+      "name": "Get User Notes",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/notes/{user_id}",
+      "name": "Get User Note",
+      "page": "resources/user"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/notes/{user_id}",
+      "name": "Modify User Note",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/notification-center/items",
+      "name": "List Notification Center Items",
+      "page": "resources/notification-center"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/notification-center/items/bulk-ack",
+      "name": "Bulk Acknowledge Notification Center Items",
+      "page": "resources/notification-center"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/notification-center/items/{notification_center_item_id}",
+      "name": "Delete Notification Center Item",
+      "page": "resources/notification-center"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/notification-center/items/{notification_center_item_id}/ack",
+      "name": "Acknowledge Notification Center Item",
+      "page": "resources/notification-center"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/notification-settings",
+      "name": "Modify Notification Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/notification-settings/snapshots",
+      "name": "List Notification Settings Snapshots",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/notification-settings/snapshots",
+      "name": "Create Notification Settings Snapshot",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/notification-settings/snapshots/{notification_settings_snapshot_id}",
+      "name": "Delete Notification Settings Snapshot",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/notification-settings/snapshots/{notification_settings_snapshot_id}/restore-guilds",
+      "name": "Restore Notification Settings Snapshot",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/outbound-promotions/codes",
+      "name": "List Claimed Promotions",
+      "page": "resources/promotion"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/phone",
+      "name": "Add Phone Number",
+      "page": "topics/phone-verification"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/phone",
+      "name": "Remove Phone Number",
+      "page": "topics/phone-verification"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/phone/reverify",
+      "name": "Reverify Phone Number",
+      "page": "topics/phone-verification"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/pomelo",
+      "name": "Create Unique Username",
+      "page": "resources/user",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/pomelo-attempt",
+      "name": "Get Unique Username Eligibility",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/pomelo-suggestions",
+      "name": "Get Unique Username Suggestions",
+      "page": "resources/user",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/premium-usage",
+      "name": "Get User Premium Usage",
+      "page": "resources/user"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/profile",
+      "name": "Modify User Profile",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/referrals/eligibility",
+      "name": "Get Premium Referral Eligibility",
+      "page": "resources/premium-referral"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/referrals/eligible-users",
+      "name": "List Premium Referral Eligible Users",
+      "page": "resources/premium-referral"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/referrals/incentive-eligibility",
+      "name": "Get Premium Referral Incentive Eligibility",
+      "page": "resources/premium-referral"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/referrals/{user_id}",
+      "name": "Create Premium Referral",
+      "page": "resources/premium-referral"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/relationships",
+      "name": "List Relationships",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/relationships",
+      "name": "Send Friend Request",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/relationships",
+      "name": "Bulk Remove Relationships",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/relationships/bulk",
+      "name": "Bulk Add Relationships",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/relationships/{user_id}",
+      "name": "Create Relationship",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/relationships/{user_id}",
+      "name": "Modify Relationship",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/relationships/{user_id}",
+      "name": "Remove Relationship",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/relationships/{user_id}/ignore",
+      "name": "Ignore User",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/relationships/{user_id}/ignore",
+      "name": "Unignore User",
+      "page": "resources/relationships"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/remote-auth",
+      "name": "Create Remote Auth Session",
+      "page": "remote-authentication/mobile"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/remote-auth/cancel",
+      "name": "Cancel Remote Auth",
+      "page": "remote-authentication/mobile"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/remote-auth/finish",
+      "name": "Finish Remote Auth",
+      "page": "remote-authentication/mobile"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/remote-auth/login",
+      "name": "Exchange Remote Auth Ticket",
+      "page": "remote-authentication/desktop"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/saved-messages",
+      "name": "List Saved Messages",
+      "page": "resources/user"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/saved-messages/{channel_id}/{message_id}",
+      "name": "Save Message",
+      "page": "resources/user"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/saved-messages/{channel_id}/{message_id}",
+      "name": "Unsave Message",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/scheduled-events",
+      "name": "List User Guild Scheduled Events",
+      "page": "resources/guild-scheduled-event"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/settings",
+      "name": "Get User Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/settings",
+      "name": "Modify User Settings",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/settings-proto/{user_settings_proto_type}",
+      "name": "Get User Settings Proto",
+      "page": "resources/user-settings-proto"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me/settings-proto/{user_settings_proto_type}",
+      "name": "Modify User Settings Proto",
+      "page": "resources/user-settings-proto"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/survey",
+      "name": "Get User Survey",
+      "page": "resources/user"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/survey/{survey_id}/seen",
+      "name": "Acknowledge User Survey",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/valid-collectibles-gift-recipient",
+      "name": "Get Valid Collectibles Gift Recipient",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/valid-collectibles-gift-recipients-batch",
+      "name": "Get Valid Collectibles Gift Recipients Batch",
+      "page": "resources/collectibles"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/video-filters/assets",
+      "name": "List Video Filter Assets",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/video-filters/assets",
+      "name": "Create Video Filter Asset",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/video-filters/assets/{video_filter_asset_id}",
+      "name": "Delete Video Filter Asset",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/video-filters/assets/{video_filter_asset_id}/last-used",
+      "name": "Mark Video Filter Asset Last Used",
+      "page": "resources/user-settings"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/virtual-currency/balance",
+      "name": "Get Virtual Currency Balance",
+      "page": "resources/store"
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/widgets",
+      "name": "Modify Profile Widgets",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/widgets/suggested-games",
+      "name": "Get Profile Widgets Suggested Games",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/{read_state_type}/{entity_id}/ack",
+      "name": "Acknowledge User Feature",
+      "page": "topics/read-state"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}",
+      "name": "Get User",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/application-identities",
+      "name": "List User Application Identities",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/messages",
+      "name": "List DM Messages",
+      "page": "resources/message"
+    },
+    {
+      "method": "POST",
+      "path": "/users/{user_id}/messages",
+      "name": "Create DM Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/{user_id}/messages/{message_id}",
+      "name": "Edit DM Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/{user_id}/messages/{message_id}",
+      "name": "Delete DM Message",
+      "page": "resources/message"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/profile",
+      "name": "Get User Profile",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/relationships",
+      "name": "List Mutual Relationships",
+      "page": "resources/user"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/sessions/{session_id}/activities/{application_id}/metadata",
+      "name": "Get Activity Metadata",
+      "page": "resources/presence"
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}/sessions/{session_id}/activities/{application_id}/{activity_action_type}",
+      "name": "Get Activity Secret",
+      "page": "resources/presence"
+    },
+    {
+      "method": "POST",
+      "path": "/virtual-currency/skus/{sku_id}/redeem",
+      "name": "Redeem Virtual Currency",
+      "page": "resources/store"
+    },
+    {
+      "method": "PUT",
+      "path": "/voice/public-keys",
+      "name": "Upload Voice Public Key",
+      "page": "resources/voice"
+    },
+    {
+      "method": "GET",
+      "path": "/voice/regions",
+      "name": "List Voice Regions",
+      "page": "resources/voice"
+    },
+    {
+      "method": "POST",
+      "path": "/voice/{user_id}/match-public-key",
+      "name": "Verify Voice Public Key",
+      "page": "resources/voice"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{application_id}/{interaction_token}",
+      "name": "Create Followup Message",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{application_id}/{interaction_token}/messages/@original",
+      "name": "Get Original Interaction Response",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{application_id}/{interaction_token}/messages/@original",
+      "name": "Modify Original Interaction Response",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{application_id}/{interaction_token}/messages/@original",
+      "name": "Delete Original Interaction Response",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{application_id}/{interaction_token}/messages/{message_id}",
+      "name": "Get Followup Message",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{application_id}/{interaction_token}/messages/{message_id}",
+      "name": "Modify Followup Message",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{application_id}/{interaction_token}/messages/{message_id}",
+      "name": "Delete Followup Message",
+      "page": "interactions/receiving-and-responding"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}",
+      "name": "Get Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}",
+      "name": "Modify Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}",
+      "name": "Delete Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "name": "Get Webhook with Token",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "name": "Execute Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "name": "Modify Webhook with Token",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "name": "Delete Webhook with Token",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}",
+      "name": "Get Webhook Message",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}",
+      "name": "Edit Webhook Message",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}",
+      "name": "Delete Webhook Message",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/{webhook_service}",
+      "name": "Get Service Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/{webhook_service}",
+      "name": "Execute Service Webhook",
+      "page": "resources/webhook"
+    },
+    {
+      "method": "GET",
+      "path": "/widget-configs/developer",
+      "name": "Get Developer Application Widget Configs",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/widget-configs/featured",
+      "name": "List Featured Application Widget Configs",
+      "page": "resources/widgets"
+    },
+    {
+      "method": "GET",
+      "path": "/widget-configs/layout-definitions",
+      "name": "Get Layout Definitions",
+      "page": "resources/widgets"
+    }
+  ]
+}

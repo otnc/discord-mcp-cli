@@ -13,10 +13,16 @@ type PinnedSpec = {
   source: { repository: string; path: string; commit: string }
   operations: Operation[]
 }
-/** Routes of Discord's own client that the OpenAPI spec leaves out, as Userdoccers documents them. */
-type ClientApi = {
+/** Every route Userdoccers, the unofficial user API documentation, documents for Discord's own client. */
+type Userdoccers = {
   source: { repository: string; commit: string }
-  operations: { method: string; path: string; name: string }[]
+  operations: { method: string; path: string; name: string; page: string; deprecated?: true }[]
+}
+/** The Userdoccers routes outside the spec that no tool sends, each in a reviewed group. */
+type ClientApiScope = {
+  source: { repository: string; commit: string }
+  outOfScope: { title: string; reason: string; routes: string[] }[]
+  undecided: { title: string; description: string; routes: string[] }[]
 }
 
 const readOperations = async (file: string) =>
@@ -24,7 +30,8 @@ const readOperations = async (file: string) =>
     await readFile(new URL(`../../../../scripts/api-coverage/${file}`, import.meta.url), 'utf8'),
   )
 const pinnedSpec: PinnedSpec = await readOperations('discord-api-operations.json')
-const clientApi: ClientApi = await readOperations('client-api-operations.json')
+const userdoccers: Userdoccers = await readOperations('userdoccers-operations.json')
+const clientApiScope: ClientApiScope = await readOperations('client-api-scope.json')
 const liveRecords = LiveRecordsSchema.parse(
   JSON.parse(
     await readFile(new URL('../../../../docs/live-verified.json', import.meta.url), 'utf8'),
@@ -194,6 +201,17 @@ const fakeContext = (sentNonces: string[]): ToolContext => ({
 })
 
 const operationKey = ({ method, path }: { method: string; path: string }) => `${method} ${path}`
+// Userdoccers names path parameters after objects ({application_asset_key}), so tools and
+// the spec are matched against it with the names left out.
+const routeShape = (route: string) => route.replace(/\{[^}]+\}/g, '{}')
+
+const specShapes = new Set(
+  pinnedSpec.operations.map((operation) => routeShape(operationKey(operation))),
+)
+/** The Userdoccers routes that the spec leaves out. */
+const clientRoutes = userdoccers.operations.filter(
+  (operation) => !specShapes.has(routeShape(operationKey(operation))),
+)
 
 const sampleInput = (tool: DiscordTool) =>
   Object.fromEntries(
@@ -229,26 +247,54 @@ const sentRequests = async (tool: DiscordTool) => {
   return sent
 }
 
+const toolsByShape = (tools: readonly DiscordTool[]) =>
+  Map.groupBy(
+    tools.flatMap((tool) => tool.routes.map((route) => ({ shape: routeShape(route), tool }))),
+    ({ shape }) => shape,
+  )
+
 const renderCoverage = (
   { source, operations }: PinnedSpec,
-  client: ClientApi,
+  client: Userdoccers,
+  scope: ClientApiScope,
   tools: readonly DiscordTool[],
   live: LiveRecords,
 ) => {
-  const toolsByRoute = new Map<string, string[]>()
-  for (const tool of tools) {
-    for (const route of tool.routes) {
-      toolsByRoute.set(route, [...(toolsByRoute.get(route) ?? []), tool.name])
-    }
-  }
-  const isCovered = (operation: Operation) => toolsByRoute.has(operationKey(operation))
+  const sentByTools = toolsByShape(tools)
+  const verifiedByShape = new Map(
+    Object.entries(live.routes).map(([route, { verified }]) => [routeShape(route), verified]),
+  )
+  const shapeOf = (operation: { method: string; path: string }) =>
+    routeShape(operationKey(operation))
+  const isCovered = (operation: { method: string; path: string }) =>
+    sentByTools.has(shapeOf(operation))
   const toolCell = (operation: { method: string; path: string }) =>
-    (toolsByRoute.get(operationKey(operation)) ?? []).map((name) => `\`${name}\``).join(', ')
+    (sentByTools.get(shapeOf(operation)) ?? []).map(({ tool }) => `\`${tool.name}\``).join(', ')
   const liveCell = (operation: { method: string; path: string }) =>
-    live.routes[operationKey(operation)]?.verified ?? ''
+    verifiedByShape.get(shapeOf(operation)) ?? ''
   const isLive = (operation: { method: string; path: string }) => liveCell(operation) !== ''
+  const shapesInSpec = new Set(operations.map(shapeOf))
+  const clientOperations = client.operations.filter(
+    (operation) => !shapesInSpec.has(shapeOf(operation)),
+  )
+  const coveredClientOperations = clientOperations.filter(isCovered)
+  const clientByKey = new Map(
+    clientOperations.map((operation) => [operationKey(operation), operation]),
+  )
+  const routeTable = (routes: string[]) => [
+    '| Method | Path | Operation |',
+    '| --- | --- | --- |',
+    ...routes.map((route) => {
+      const operation = clientByKey.get(route)
+      if (!operation) throw new Error(`${route} is not a client API route`)
+      return `| ${operation.method} | \`${operation.path}\` | ${operation.name} |`
+    }),
+  ]
+  const countRoutes = (groups: { routes: string[] }[]) =>
+    groups.reduce((count, { routes }) => count + routes.length, 0)
   const areas = [...Map.groupBy(operations, ({ path }) => path.split('/')[1] ?? '').entries()]
   const specUrl = `https://github.com/${source.repository}/blob/${source.commit}/${source.path}`
+  const clientUrl = `https://github.com/${client.source.repository}/tree/${client.source.commit}`
   const lines = [
     '# Discord API coverage',
     '',
@@ -256,9 +302,11 @@ const renderCoverage = (
     '',
     `The curated MCP tools cover ${operations.filter(isCovered).length} of the ${operations.length} operations in Discord's OpenAPI spec, pinned at [\`${source.repository}@${source.commit.slice(0, 7)}\`](${specUrl}). The other operations are still reachable with \`discord_rest\` and \`discord-cli rest\`.`,
     '',
+    `For user profiles, they also send ${coveredClientOperations.length} of the ${clientOperations.length} routes of Discord's own client that the spec leaves out. See [Client API](#client-api) for those routes and for the ones left out on purpose.`,
+    '',
     'Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.',
     '',
-    `The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [\`live-verified.json\`](./live-verified.json) by \`pnpm run test:live\`. ${operations.filter(isLive).length} of the spec operations and ${client.operations.filter(isLive).length} of the client API routes below have been.`,
+    `The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [\`live-verified.json\`](./live-verified.json) by \`pnpm run test:live\`. ${operations.filter(isLive).length} of the spec operations and ${coveredClientOperations.filter(isLive).length} of the client API routes below have been.`,
     '',
     '| Area | Covered |',
     '| --- | --- |',
@@ -281,44 +329,79 @@ const renderCoverage = (
       )
     }
   }
-  const clientUrl = `https://github.com/${client.source.repository}/tree/${client.source.commit}`
   lines.push(
     '',
     '## Client API',
     '',
-    `These routes of Discord's own client are not in the OpenAPI spec. Their shapes come from [Userdoccers](${clientUrl}), the unofficial user API documentation. Discord does not support them for third parties and may change them without notice.`,
+    `[Userdoccers](${clientUrl}), the unofficial user API documentation, documents ${client.operations.length} routes of Discord's own client, of which ${clientOperations.length} are not in the OpenAPI spec. Discord does not support them for third parties and may change them without notice. Of those ${clientOperations.length}, the tools send ${coveredClientOperations.length}, ${countRoutes(scope.outOfScope)} are [out of scope](#out-of-scope) and ${countRoutes(scope.undecided)} are [not decided](#not-decided) yet. Paths and names are as Userdoccers writes them.`,
     '',
     '| Method | Path | Operation | Tools | Live |',
     '| --- | --- | --- | --- | --- |',
-    ...client.operations.map(
+    ...coveredClientOperations.map(
       (operation) =>
         `| ${operation.method} | \`${operation.path}\` | ${operation.name} | ${toolCell(operation)} | ${liveCell(operation)} |`,
     ),
+    '',
+    '### Out of scope',
+    '',
+    'No tool is planned for these routes, for the reason given in each group. `discord_rest` can still send them.',
   )
+  for (const { title, reason, routes } of scope.outOfScope) {
+    lines.push('', `#### ${title}`, '', reason, '', ...routeTable(routes))
+  }
+  lines.push(
+    '',
+    '### Not decided',
+    '',
+    'Whether these routes get tools has not been decided. Each group may become its own issue.',
+  )
+  for (const { title, description, routes } of scope.undecided) {
+    lines.push('', `#### ${title}`, '', description, '', ...routeTable(routes))
+  }
   return `${lines.join('\n')}\n`
 }
 
 describe('API coverage', () => {
-  it('lists only client API routes that a tool sends and the spec leaves out', () => {
+  it('names only operations in the pinned spec or the Userdoccers routes outside it', () => {
     const inSpec = new Set(pinnedSpec.operations.map(operationKey))
-    const sentByTools = new Set<string>(allTools.flatMap((tool) => tool.routes))
-    expect(
-      clientApi.operations
-        .map(operationKey)
-        .filter((route) => inSpec.has(route) || !sentByTools.has(route)),
-    ).toEqual([])
-  })
-
-  it('names only operations in the pinned spec or the client API list', () => {
-    const known = new Set([...pinnedSpec.operations, ...clientApi.operations].map(operationKey))
+    const clientShapes = new Set(clientRoutes.map((route) => routeShape(operationKey(route))))
     const unknown = allTools.flatMap((tool) =>
-      tool.routes.filter((route) => !known.has(route)).map((route) => `${tool.name} ${route}`),
+      tool.routes
+        .filter((route) => !inSpec.has(route) && !clientShapes.has(routeShape(route)))
+        .map((route) => `${tool.name} ${route}`),
     )
     expect(unknown).toEqual([])
   })
 
+  it('pins the scope to the same Userdoccers commit as the routes', () => {
+    expect(clientApiScope.source).toEqual(userdoccers.source)
+  })
+
+  it('lists each out-of-scope or undecided route once, and only client routes no tool sends', () => {
+    const listed = [...clientApiScope.outOfScope, ...clientApiScope.undecided].flatMap(
+      ({ routes }) => routes,
+    )
+    const clientKeys = new Set(clientRoutes.map(operationKey))
+    const sentByTools = toolsByShape(allTools)
+    expect(listed.filter((route, index) => listed.indexOf(route) !== index)).toEqual([])
+    expect(listed.filter((route) => !clientKeys.has(route))).toEqual([])
+    expect(listed.filter((route) => sentByTools.has(routeShape(route)))).toEqual([])
+  })
+
+  it('sends, rules out or leaves undecided every Userdoccers route outside the spec', () => {
+    const listed = new Set(
+      [...clientApiScope.outOfScope, ...clientApiScope.undecided].flatMap(({ routes }) => routes),
+    )
+    const sentByTools = toolsByShape(allTools)
+    expect(
+      clientRoutes
+        .map(operationKey)
+        .filter((route) => !listed.has(route) && !sentByTools.has(routeShape(route))),
+    ).toEqual([])
+  })
+
   it('dates the routes verified live and counts them', () => {
-    const markdown = renderCoverage(pinnedSpec, clientApi, allTools, {
+    const markdown = renderCoverage(pinnedSpec, userdoccers, clientApiScope, allTools, {
       routes: {
         'GET /users/@me': {
           tool: 'discord_get_current_user',
@@ -361,8 +444,8 @@ describe('API coverage', () => {
   )
 
   it('matches docs/coverage.md', async () => {
-    await expect(renderCoverage(pinnedSpec, clientApi, allTools, liveRecords)).toMatchFileSnapshot(
-      '../../../../docs/coverage.md',
-    )
+    await expect(
+      renderCoverage(pinnedSpec, userdoccers, clientApiScope, allTools, liveRecords),
+    ).toMatchFileSnapshot('../../../../docs/coverage.md')
   })
 })

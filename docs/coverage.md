@@ -4,6 +4,8 @@
 
 The curated MCP tools cover 247 of the 250 operations in Discord's OpenAPI spec, pinned at [`discord/discord-api-spec@6542300`](https://github.com/discord/discord-api-spec/blob/654230017d4f5ee3e6a59a769ffc40cf61001e3f/specs/openapi.json). The other operations are still reachable with `discord_rest` and `discord-cli rest`.
 
+For user profiles, they also send 114 of the 741 routes of Discord's own client that the spec leaves out. See [Client API](#client-api) for those routes and for the ones left out on purpose.
+
 Tests run each tool against a fake REST client and compare the requests it sends with the routes listed here.
 
 The Live column dates the last time a tool sent the route to the live API and Discord answered with 2xx, as recorded in [`live-verified.json`](./live-verified.json) by `pnpm run test:live`. 144 of the spec operations and 12 of the client API routes below have been.
@@ -365,12 +367,12 @@ The Live column dates the last time a tool sent the route to the live API and Di
 
 ## Client API
 
-These routes of Discord's own client are not in the OpenAPI spec. Their shapes come from [Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers/tree/bbd05352523ca466e8a1b36cea7897aa5e6c941e), the unofficial user API documentation. Discord does not support them for third parties and may change them without notice.
+[Userdoccers](https://github.com/discord-userdoccers/discord-userdoccers/tree/bbd05352523ca466e8a1b36cea7897aa5e6c941e), the unofficial user API documentation, documents 975 routes of Discord's own client, of which 741 are not in the OpenAPI spec. Discord does not support them for third parties and may change them without notice. Of those 741, the tools send 114, 265 are [out of scope](#out-of-scope) and 362 are [not decided](#not-decided) yet. Paths and names are as Userdoccers writes them.
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
 | GET | `/applications/{application_id}/assets` | Get Application Assets | `discord_list_application_assets` |  |
-| DELETE | `/applications/{application_id}/{asset_key}` | Delete Application Asset | `discord_delete_application_asset` |  |
+| DELETE | `/applications/{application_id}/{application_asset_key}` | Delete Application Asset | `discord_delete_application_asset` |  |
 | GET | `/auth/sessions` | Get Auth Sessions | `discord_list_sessions` | 2026-12-04 |
 | POST | `/auth/sessions/logout` | Logout Auth Sessions | `discord_log_out_sessions` |  |
 | GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
@@ -378,17 +380,17 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |  |
 | POST | `/channels/{channel_id}/pins/ack` | Acknowledge Pinned Messages | `discord_mark_pins_read` |  |
 | PUT | `/channels/{channel_id}/polls/{message_id}/answers/@me` | Create Poll Vote | `discord_vote_poll` |  |
-| DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |
+| DELETE | `/channels/{channel_id}/recipients/@me` | Reject Message Request | `discord_reject_message_request` |  |
 | POST | `/channels/{channel_id}/tags` | Create Channel Tag | `discord_create_forum_tag` |  |
-| DELETE | `/channels/{channel_id}/tags/{tag_id}` | Delete Channel Tag | `discord_delete_forum_tag` |  |
-| PUT | `/channels/{channel_id}/tags/{tag_id}` | Modify Channel Tag | `discord_edit_forum_tag` |  |
-| GET | `/entitlements/gift-codes/{code}` | Get Gift Code | `discord_get_gift_code` |  |
-| POST | `/entitlements/gift-codes/{code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
+| PUT | `/channels/{channel_id}/tags/{forum_tag_id}` | Modify Channel Tag | `discord_edit_forum_tag` |  |
+| DELETE | `/channels/{channel_id}/tags/{forum_tag_id}` | Delete Channel Tag | `discord_delete_forum_tag` |  |
+| GET | `/entitlements/gift-codes/{gift_code_code}` | Get Gift Code | `discord_get_gift_code` |  |
+| POST | `/entitlements/gift-codes/{gift_code_code}/redeem` | Redeem Gift Code | `discord_redeem_gift_code` |  |
 | GET | `/friend-suggestions` | List Friend Suggestions | `discord_list_friend_suggestions` |  |
 | DELETE | `/friend-suggestions/{user_id}` | Remove Friend Suggestion | `discord_dismiss_friend_suggestion` |  |
 | POST | `/guilds` | Create Guild | `discord_create_guild` |  |
-| POST | `/guilds/templates/{code}` | Use Guild Template | `discord_create_guild` |  |
+| POST | `/guilds/templates/{template_code}` | Use Guild Template | `discord_create_guild` |  |
 | DELETE | `/guilds/{guild_id}` | Delete Guild | `discord_delete_guild` |  |
 | GET | `/guilds/{guild_id}/analytics/audience/new-members-by-discord-tenure` | List Guild Audience New Members by Discord Tenure | `discord_get_guild_insights` |  |
 | GET | `/guilds/{guild_id}/analytics/audience/participators-by-guild-tenure` | List Guild Audience Participators by Guild Tenure | `discord_get_guild_insights` |  |
@@ -424,22 +426,22 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | PUT | `/guilds/{guild_id}/onboarding-responses` | Modify Guild Onboarding Responses | `discord_answer_onboarding` |  |
 | PUT | `/guilds/{guild_id}/pincode` | Get Guild Ownership Transfer Code | `discord_send_guild_transfer_code` |  |
 | PUT | `/guilds/{guild_id}/premium/subscriptions` | Create Premium Guild Subscriptions | `discord_boost_guild` |  |
-| DELETE | `/guilds/{guild_id}/premium/subscriptions/{subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
+| DELETE | `/guilds/{guild_id}/premium/subscriptions/{premium_guild_subscription_id}` | Delete Premium Guild Subscription | `discord_remove_guild_boost` |  |
 | PATCH | `/guilds/{guild_id}/profile/@me` | Modify Guild Member Profile | `discord_edit_guild_profile` |  |
-| DELETE | `/guilds/{guild_id}/requests/@me` | Delete Guild Join Request | `discord_withdraw_join_request` |  |
 | GET | `/guilds/{guild_id}/requests/@me` | Get Current User Guild Join Request | `discord_get_my_join_request` |  |
 | POST | `/guilds/{guild_id}/requests/@me` | Reset Guild Join Request | `discord_withdraw_join_request` |  |
 | PUT | `/guilds/{guild_id}/requests/@me` | Create Guild Join Request | `discord_submit_join_request` |  |
+| DELETE | `/guilds/{guild_id}/requests/@me` | Delete Guild Join Request | `discord_withdraw_join_request` |  |
 | GET | `/guilds/{guild_id}/requests/@me/cooldown` | Get Guild Join Request Cooldown | `discord_get_join_request_cooldown` |  |
 | GET | `/guilds/{guild_id}/roles/{role_id}/member-ids` | List Guild Role Members | `discord_list_role_member_ids` |  |
 | PATCH | `/guilds/{guild_id}/roles/{role_id}/members` | Add Guild Role Members | `discord_add_role_members` |  |
-| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Delete Guild Scheduled Event User | `discord_set_event_interest` |  |
 | PUT | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Create Guild Scheduled Event User | `discord_set_event_interest` |  |
+| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/@me` | Delete Guild Scheduled Event User | `discord_set_event_interest` |  |
 | PATCH | `/guilds/{guild_id}/vanity-url` | Modify Guild Vanity Invite | `discord_set_vanity_url` |  |
-| DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
 | POST | `/hypesquad/online` | Join HypeSquad Online | `discord_join_hypesquad` |  |
+| DELETE | `/hypesquad/online` | Leave HypeSquad Online | `discord_leave_hypesquad` |  |
 | POST | `/interactions` | Create Interaction | `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` |  |
-| POST | `/invites/{code}` | Accept Invite | `discord_accept_invite` |  |
+| POST | `/invites/{invite_code}` | Accept Invite | `discord_accept_invite` |  |
 | GET | `/quests/@me` | List Current User Quests | `discord_list_quests` | 2026-12-04 |
 | POST | `/quests/{quest_id}/claim-reward` | Claim Quest Reward | `discord_claim_quest_reward` |  |
 | POST | `/quests/{quest_id}/enroll` | Accept Quest | `discord_accept_quest` |  |
@@ -452,12 +454,12 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | GET | `/users/@me/billing/subscriptions` | List Subscriptions | `discord_list_subscriptions` | 2026-12-04 |
 | DELETE | `/users/@me/billing/subscriptions/{subscription_id}` | Delete Subscription | `discord_cancel_subscription` |  |
 | GET | `/users/@me/channels` | List Private Channels | `discord_list_dms` | 2026-12-04 |
-| DELETE | `/users/@me/connections/{connection_type}/{connection_id}` | Delete User Connection | `discord_remove_connection` |  |
 | PATCH | `/users/@me/connections/{connection_type}/{connection_id}` | Modify User Connection | `discord_edit_connection` |  |
+| DELETE | `/users/@me/connections/{connection_type}/{connection_id}` | Delete User Connection | `discord_remove_connection` |  |
 | GET | `/users/@me/dms/{user_id}` | Get DM Channel | `discord_get_dm_channel` |  |
 | GET | `/users/@me/entitlements/gift-codes` | List User Gift Codes | `discord_list_gift_codes` |  |
 | POST | `/users/@me/entitlements/gift-codes` | Create User Gift Code | `discord_create_gift_code` |  |
-| DELETE | `/users/@me/entitlements/gift-codes/{code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
+| DELETE | `/users/@me/entitlements/gift-codes/{gift_code_code}` | Revoke User Gift Code | `discord_revoke_gift_code` |  |
 | GET | `/users/@me/entitlements/gifts` | List User Giftable Entitlements | `discord_list_giftable_entitlements` | 2026-12-04 |
 | GET | `/users/@me/guilds/premium/subscription-slots` | List Premium Guild Subscription Slots | `discord_list_boost_slots` | 2026-12-04 |
 | PATCH | `/users/@me/guilds/{guild_id}/settings` | Modify User Guild Settings | `discord_edit_guild_notifications`, `discord_edit_channel_notifications` |  |
@@ -470,16 +472,812 @@ These routes of Discord's own client are not in the OpenAPI spec. Their shapes c
 | PATCH | `/users/@me/profile` | Modify User Profile | `discord_edit_profile` |  |
 | GET | `/users/@me/relationships` | List Relationships | `discord_list_relationships` | 2026-12-04 |
 | POST | `/users/@me/relationships` | Send Friend Request | `discord_send_friend_request` |  |
-| DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |  |
-| PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |  |
 | PUT | `/users/@me/relationships/{user_id}` | Create Relationship | `discord_add_friend`, `discord_block_user` |  |
-| DELETE | `/users/@me/relationships/{user_id}/ignore` | Unignore User | `discord_unignore_user` |  |
+| PATCH | `/users/@me/relationships/{user_id}` | Modify Relationship | `discord_set_friend_nickname` |  |
+| DELETE | `/users/@me/relationships/{user_id}` | Remove Relationship | `discord_remove_relationship` |  |
 | PUT | `/users/@me/relationships/{user_id}/ignore` | Ignore User | `discord_ignore_user` |  |
+| DELETE | `/users/@me/relationships/{user_id}/ignore` | Unignore User | `discord_unignore_user` |  |
 | GET | `/users/@me/saved-messages` | List Saved Messages | `discord_list_saved_messages` |  |
-| DELETE | `/users/@me/saved-messages/{channel_id}/{message_id}` | Unsave Message | `discord_unsave_message` |  |
 | PUT | `/users/@me/saved-messages/{channel_id}/{message_id}` | Save Message | `discord_save_message` |  |
+| DELETE | `/users/@me/saved-messages/{channel_id}/{message_id}` | Unsave Message | `discord_unsave_message` |  |
 | GET | `/users/@me/scheduled-events` | List User Guild Scheduled Events | `discord_list_my_events` |  |
-| GET | `/users/@me/settings-proto/{type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` | 2026-12-04 |
-| PATCH | `/users/@me/settings-proto/{type}` | Modify User Settings Proto | `discord_edit_settings` |  |
+| GET | `/users/@me/settings-proto/{user_settings_proto_type}` | Get User Settings Proto | `discord_get_settings`, `discord_edit_settings` | 2026-12-04 |
+| PATCH | `/users/@me/settings-proto/{user_settings_proto_type}` | Modify User Settings Proto | `discord_edit_settings` |  |
 | GET | `/users/{user_id}/profile` | Get User Profile | `discord_get_user_profile` | 2026-12-04 |
 | GET | `/users/{user_id}/relationships` | List Mutual Relationships | `discord_list_mutual_friends` |  |
+
+### Out of scope
+
+No tool is planned for these routes, for the reason given in each group. `discord_rest` can still send them.
+
+#### Signing in and the account itself
+
+Logging in, registering, recovering the account, changing its password, email or phone, setting up multi-factor authentication, remote sign-in, deleting or disabling the account, authorizing OAuth2 apps, and linking third-party accounts or consoles through their own sign-in. A profile starts from a token it already has, and these flows either need a person at a browser or can lock the owner out.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/age-verification/verify` | Verify Age |
+| POST | `/auth/authorize-ip` | Authorize IP Address |
+| POST | `/auth/conditional/finish` | Finish Passwordless Login |
+| POST | `/auth/conditional/start` | Start Conditional Login |
+| POST | `/auth/forgot` | Forgot Password |
+| POST | `/auth/handoff` | Create Handoff Token |
+| POST | `/auth/handoff/exchange` | Exchange Handoff Token |
+| GET | `/auth/location-metadata` | Get Location Metadata |
+| POST | `/auth/login` | Login Account |
+| POST | `/auth/logout` | Logout |
+| POST | `/auth/mfa/sms/send` | Send MFA SMS |
+| POST | `/auth/mfa/{authenticator_type}` | Verify MFA Login |
+| POST | `/auth/one-time-login` | One-Time Login |
+| POST | `/auth/password/validate` | Get Password Strength |
+| POST | `/auth/passwordless/start` | Start Passwordless Login |
+| POST | `/auth/register` | Register Account |
+| POST | `/auth/register/phone` | Register Account with Phone Number |
+| POST | `/auth/reset` | Reset Password |
+| POST | `/auth/revert` | Revert Account |
+| POST | `/auth/verify` | Verify Email Address |
+| POST | `/auth/verify/resend` | Resend Verification Email |
+| POST | `/auth/verify/view-backup-codes-challenge` | Send Backup Codes Challenge |
+| GET | `/connections/{connection_type}/authorize` | Authorize User Connection |
+| POST | `/connections/{connection_type}/callback` | Create User Connection Callback |
+| POST | `/consoles/connect-request` | Create Console Connection |
+| DELETE | `/consoles/connect-request/{nonce}` | Cancel Console Connection Request |
+| GET | `/consoles/xbox/presences` | List Presences for Xbox |
+| GET | `/consoles/{connection_type}/devices` | List Console Devices |
+| POST | `/consoles/{connection_type}/devices/{device_id}/commands` | Send Console Command |
+| DELETE | `/consoles/{connection_type}/devices/{device_id}/commands/{command_id}` | Cancel Console Command |
+| POST | `/mfa/finish` | Verify MFA |
+| GET | `/oauth2/authorize` | Preview OAuth2 Authorization |
+| POST | `/oauth2/authorize` | Create OAuth2 Authorization |
+| POST | `/oauth2/device/authorize` | Get OAuth2 Device Code |
+| POST | `/oauth2/device/finish` | Finish OAuth2 Device Flow |
+| POST | `/oauth2/device/verify` | Get OAuth2 Device Flow |
+| POST | `/oauth2/token` | Get OAuth2 Token |
+| POST | `/oauth2/token/revoke` | Revoke OAuth2 Token |
+| POST | `/partner-sdk/child-token` | Exchange Provisional Account Child Token |
+| POST | `/phone-verifications/resend` | Resend Verification Code |
+| POST | `/phone-verifications/verify` | Verify Phone Number |
+| POST | `/unique-username/username-attempt-unauthed` | Get Unique Username Eligibility |
+| GET | `/unique-username/username-suggestions-unauthed` | Get Unique Username Suggestions |
+| PATCH | `/users/@me/account` | Modify Current User Account |
+| PUT | `/users/@me/connections/contacts/{connection_id}` | Create Contact Sync Connection |
+| PUT | `/users/@me/connections/contacts/{connection_id}/external-friend-list-entries` | Update External Friend List Entries |
+| GET | `/users/@me/connections/contacts/{connection_id}/external-friend-list-entries/settings` | Contact Sync Settings |
+| GET | `/users/@me/connections/{connection_type}/{connection_id}/access-token` | Get User Connection Access Token |
+| POST | `/users/@me/delete` | Delete User Account |
+| POST | `/users/@me/disable` | Disable User Account |
+| PUT | `/users/@me/email` | Send Email Change Challenge |
+| POST | `/users/@me/email/verify-code` | Verify Email Change Code |
+| POST | `/users/@me/mfa/codes-verification` | Get Backup Codes |
+| POST | `/users/@me/mfa/sms/disable` | Disable SMS MFA |
+| POST | `/users/@me/mfa/sms/enable` | Enable SMS MFA |
+| POST | `/users/@me/mfa/totp/disable` | Disable TOTP MFA |
+| POST | `/users/@me/mfa/totp/enable` | Enable TOTP MFA |
+| GET | `/users/@me/mfa/webauthn/credentials` | List WebAuthn Authenticators |
+| POST | `/users/@me/mfa/webauthn/credentials` | Create WebAuthn Authenticator |
+| PATCH | `/users/@me/mfa/webauthn/credentials/{authenticator_id}` | Modify WebAuthn Authenticator |
+| DELETE | `/users/@me/mfa/webauthn/credentials/{authenticator_id}` | Delete WebAuthn Authenticator |
+| POST | `/users/@me/phone` | Add Phone Number |
+| DELETE | `/users/@me/phone` | Remove Phone Number |
+| POST | `/users/@me/phone/reverify` | Reverify Phone Number |
+| POST | `/users/@me/pomelo-attempt` | Get Unique Username Eligibility |
+| POST | `/users/@me/remote-auth` | Create Remote Auth Session |
+| POST | `/users/@me/remote-auth/cancel` | Cancel Remote Auth |
+| POST | `/users/@me/remote-auth/finish` | Finish Remote Auth |
+| POST | `/users/@me/remote-auth/login` | Exchange Remote Auth Ticket |
+
+#### Payments, purchases and offers
+
+Payment sources, subscriptions, invoices, purchases, consumables, virtual currency, referrals and promotional offers. They spend or move the owner's money, and the billing toolset only reads.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/billing/popup-bridge/{payment_source_type}` | Create Billing Popup Bridge |
+| POST | `/billing/popup-bridge/{payment_source_type}/callback` | Create Billing Popup Bridge Callback |
+| GET | `/billing/popup-bridge/{payment_source_type}/callback/{state}/{response_type}` | Create Billing Popup Bridge Redirect |
+| POST | `/billing/verify-purchase-request` | Verify Purchase Request |
+| GET | `/bogo-promotions` | List BOGO Promotions |
+| POST | `/outbound-promotions/{promotion_id}/claim` | Claim Promotion |
+| GET | `/promotions` | List Promotions |
+| GET | `/referrals/{referral_id}` | Get Premium Referral |
+| GET | `/store/consumable/pricing/{sku_id}` | Get Consumable SKU Pricing |
+| POST | `/store/email/resend-payment-verification` | Resend Payment Verification Email |
+| GET | `/store/skus/{sku_id}/purchase` | Get SKU Purchase Preview |
+| POST | `/store/skus/{sku_id}/purchase` | Create SKU Purchase |
+| GET | `/users/@me/billing/adyen/payment-methods` | List Available Adyen Payment Methods |
+| GET | `/users/@me/billing/checkout-recovery` | Get Checkout Recovery |
+| GET | `/users/@me/billing/churn-user-offer` | Get Churn User Offer |
+| POST | `/users/@me/billing/churn-user-offer` | Create Churn User Offer |
+| GET | `/users/@me/billing/country-code` | Get Billing Country Code |
+| GET | `/users/@me/billing/eligible-application-subscription-guilds` | List Eligible Application Subscription Guilds |
+| GET | `/users/@me/billing/invoice/breakdown` | Get Payment Invoice Breakdown |
+| GET | `/users/@me/billing/localized-pricing-promo` | Get Localized Pricing Promo |
+| GET | `/users/@me/billing/location-info` | Get Billing Location Info |
+| GET | `/users/@me/billing/nitro-affinity` | List Premium User Affinities |
+| GET | `/users/@me/billing/payment-source-creation-context` | Get Payment Source Creation Context |
+| POST | `/users/@me/billing/payment-sources` | Create Payment Source |
+| POST | `/users/@me/billing/payment-sources/validate-billing-address` | Validate Billing Address |
+| GET | `/users/@me/billing/payment-sources/{payment_source_id}` | Get Payment Source |
+| PATCH | `/users/@me/billing/payment-sources/{payment_source_id}` | Modify Payment Source |
+| DELETE | `/users/@me/billing/payment-sources/{payment_source_id}` | Delete Payment Source |
+| GET | `/users/@me/billing/payments/{payment_id}` | Get Payment |
+| POST | `/users/@me/billing/payments/{payment_id}/void` | Void Payment |
+| POST | `/users/@me/billing/paypal/billing-agreement-tokens` | Create PayPal Billing Agreement Token |
+| POST | `/users/@me/billing/stripe/setup-intents` | Get Stripe Setup Intent Secret |
+| POST | `/users/@me/billing/subscriptions` | Create Subscription |
+| POST | `/users/@me/billing/subscriptions/preview` | Create Subscription Preview |
+| GET | `/users/@me/billing/subscriptions/{subscription_id}` | Get Subscription |
+| PATCH | `/users/@me/billing/subscriptions/{subscription_id}` | Modify Subscription |
+| GET | `/users/@me/billing/subscriptions/{subscription_id}/invoices` | List Subscription Invoices |
+| POST | `/users/@me/billing/subscriptions/{subscription_id}/invoices/{subscription_invoice_id}/pay` | Pay Subscription Invoice |
+| GET | `/users/@me/billing/subscriptions/{subscription_id}/preview` | Get Subscription Preview |
+| PATCH | `/users/@me/billing/subscriptions/{subscription_id}/preview` | Modify Subscription Preview |
+| POST | `/users/@me/billing/subscriptions/{subscription_id}/promotion-reward` | Claim Subscription Promotion Reward |
+| POST | `/users/@me/billing/user-offer` | Get User Offer |
+| POST | `/users/@me/billing/user-offer/ack` | Acknowledge User Offer |
+| POST | `/users/@me/billing/user-offer/redeem` | Redeem User Offer |
+| GET | `/users/@me/consumable/confetti` | Get Confetti Consumable |
+| POST | `/users/@me/consumable/confetti` | Apply Confetti Consumable |
+| GET | `/users/@me/consumable/hd-streaming` | Get HD Streaming Consumable |
+| POST | `/users/@me/consumable/hd-streaming` | Apply HD Streaming Consumable |
+| POST | `/users/@me/guilds/premium/subscription-slots/{premium_guild_subscription_slot_id}/cancel` | Cancel Premium Guild Subscription Slot |
+| POST | `/users/@me/guilds/premium/subscription-slots/{premium_guild_subscription_slot_id}/uncancel` | Uncancel Premium Guild Subscription Slot |
+| GET | `/users/@me/guilds/premium/subscriptions` | List Applied Premium Guild Subscriptions |
+| GET | `/users/@me/guilds/premium/subscriptions/cooldown` | Get Premium Guild Subscription Cooldown |
+| GET | `/users/@me/outbound-promotions/codes` | List Claimed Promotions |
+| GET | `/users/@me/referrals/eligibility` | Get Premium Referral Eligibility |
+| POST | `/users/@me/referrals/eligible-users` | List Premium Referral Eligible Users |
+| GET | `/users/@me/referrals/incentive-eligibility` | Get Premium Referral Incentive Eligibility |
+| POST | `/users/@me/referrals/{user_id}` | Create Premium Referral |
+| GET | `/users/@me/virtual-currency/balance` | Get Virtual Currency Balance |
+| POST | `/virtual-currency/skus/{sku_id}/redeem` | Redeem Virtual Currency |
+
+#### Progressing quests automatically
+
+Quest heartbeats, video progress and console quests report play or watching that did not happen.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/quests/{quest_id}/console/start` | Start Console Quest |
+| POST | `/quests/{quest_id}/console/stop` | Stop Console Quest |
+| POST | `/quests/{quest_id}/heartbeat` | Send Quest Heartbeat |
+| POST | `/quests/{quest_id}/video-progress` | Send Quest Video Progress |
+
+#### The official client's own plumbing
+
+Push notification devices, client downloads and updates, experiments, tutorials, surveys, upsell and warning dismissals, message preloading and usage tracking. They serve the official client, not anything the owner does.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/apex/experiments` | Get Apex Experiment Assignments |
+| GET | `/apex/experiments/metadata` | Get Metadata for Apex Experiments |
+| POST | `/channels/preload-messages` | Preload Messages |
+| POST | `/channels/{channel_id}/blocked-user-warning-dismissal` | Acknowledge Blocked User Warning |
+| POST | `/dev-portal-csat-survey-response` | Submit Developer Portal CSAT Survey |
+| GET | `/downloads/distributions/app/installers/latest` | Get Latest Distributed Application Installer |
+| GET | `/experiments` | Get Experiment Assignments |
+| POST | `/gifs/select` | Track Selected GIF |
+| GET | `/tutorial` | Get Tutorial |
+| POST | `/tutorial/indicators/suppress` | Suppress Tutorial |
+| PUT | `/tutorial/indicators/{indicator}` | Confirm Tutorial Indicator |
+| GET | `/updates/distributions/app/manifests/latest` | Get Latest Distributed Application Manifest |
+| POST | `/users/@me/devices` | Register Device |
+| DELETE | `/users/@me/devices` | Unregister Device |
+| PUT | `/users/@me/devices/sync` | Sync Devices |
+| GET | `/users/@me/devices/sync-token` | Get Device Sync Token |
+| POST | `/users/@me/guilds/{guild_id}/member/ack-dm-upsell-settings` | Acknowledge DM Settings Upsell Modal |
+| POST | `/users/@me/meaningfully-online` | Report Meaningfully Online |
+| GET | `/users/@me/survey` | Get User Survey |
+| POST | `/users/@me/survey/{survey_id}/seen` | Acknowledge User Survey |
+
+#### Developer Portal, staff and program flows
+
+Storefront and SKU management, team payouts, company and identity verification, app verification and intent requests, accepting terms on the owner's behalf, Student Hubs, the Admin Community, quest previews and one-time permission migrations.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/applications/{application_id}/auto-verification` | Verify Application |
+| POST | `/applications/{application_id}/request-additional-intents` | Request Application Gateway Intents |
+| POST | `/applications/{application_id}/storefront/publish` | Modify Application Storefront Publish States |
+| GET | `/companies` | Search Companies |
+| GET | `/company/{company_id}` | Get Company |
+| POST | `/guilds/automations/email-domain-lookup` | Query Student Hubs |
+| POST | `/guilds/automations/email-domain-lookup/verify-code` | Join Student Hub |
+| GET | `/guilds/{guild_id}/admin-server-eligibility` | Get Admin Community Eligibility |
+| POST | `/guilds/{guild_id}/creator-monetization/accept-new-terms-demonetized` | Accept Creator Monetization New Terms Demonetized |
+| POST | `/guilds/{guild_id}/creator-monetization/accept-terms` | Accept Creator Monetization Terms |
+| POST | `/guilds/{guild_id}/creator-monetization/enable-requests` | Create Creator Monetization Enable Request |
+| GET | `/guilds/{guild_id}/creator-monetization/marketing/onboarding` | Get Creator Monetization Marketing Onboarding |
+| POST | `/guilds/{guild_id}/creator-monetization/ownership-transfer/onboarding` | Update Creator Monetization Team |
+| POST | `/guilds/{guild_id}/creator-monetization/remove-monetization` | Remove Creator Monetization |
+| GET | `/guilds/{guild_id}/creator-monetization/requirements` | Get Creator Monetization Eligibility |
+| GET | `/guilds/{guild_id}/creator-monetization/restrictions` | Get Creator Monetization Restrictions |
+| POST | `/guilds/{guild_id}/join-admin-server` | Join Admin Community |
+| POST | `/guilds/{guild_id}/migrate-bypass-slowmode-permission` | Migrate Bypass Slowmode Permission |
+| POST | `/guilds/{guild_id}/migrate-command-scope` | Migrate Guild Command Scope |
+| POST | `/guilds/{guild_id}/migrate-pin-permission` | Migrate Pin Permission |
+| POST | `/hub-waitlist/signup` | Join Student Hub Waitlist |
+| GET | `/partner-sdk/application/{application_id}/skus` | List Social Layer SKUs |
+| POST | `/partner-sdk/application/{application_id}/skus` | Create Social Layer SKU |
+| GET | `/partner-sdk/applications/{application_id}/storefront` | Get Application Storefront |
+| PUT | `/partner-sdk/applications/{application_id}/storefront` | Modify Application Storefront |
+| DELETE | `/partner-sdk/applications/{application_id}/storefront` | Delete Application Storefront |
+| GET | `/partner-sdk/applications/{application_id}/storefront/skus/{sku_id}` | Get Application SKU Storefront |
+| POST | `/partner-sdk/applications/{application_id}/storefront/skus/{sku_id}/eligibility` | Check Social Layer SKU Purchase Eligibility |
+| GET | `/quests/preview` | Get Quest Creative Preview |
+| DELETE | `/quests/reset-recent-quest-completions` | Reset Recent Quest Completions |
+| POST | `/quests/{quest_id}/preview/complete` | Complete Quest |
+| DELETE | `/quests/{quest_id}/preview/dismissibility` | Reset Quest Dismissibility |
+| DELETE | `/quests/{quest_id}/preview/status` | Reset Quest |
+| GET | `/store/applications/{application_id}/assets` | List Application Store Assets |
+| POST | `/store/applications/{application_id}/assets` | Create Application Store Asset |
+| DELETE | `/store/applications/{application_id}/assets/{asset_id}` | Delete Application Store Asset |
+| POST | `/store/listings` | Create Store Listing |
+| GET | `/store/listings/{store_listing_id}` | Get Store Listing |
+| PATCH | `/store/listings/{store_listing_id}` | Modify Store Listing |
+| DELETE | `/store/listings/{store_listing_id}` | Delete Store Listing |
+| GET | `/store/price-tiers` | List Store Price Tiers |
+| GET | `/store/price-tiers/{price_tier}` | Get Store Price Tier |
+| POST | `/store/skus` | Create SKU |
+| GET | `/store/skus/{sku_id}` | Get SKU |
+| PATCH | `/store/skus/{sku_id}` | Modify SKU |
+| GET | `/store/skus/{sku_id}/listings` | List SKU Store Listings |
+| GET | `/store/skus/{sku_id}/plans` | List Subscription Plans |
+| POST | `/teams/{team_id}/companies` | Create Company |
+| GET | `/teams/{team_id}/identity/verification` | Get Team Identity Verification |
+| POST | `/teams/{team_id}/identity/verification` | Create Team Identity Verification |
+| GET | `/teams/{team_id}/payouts` | List Team Payouts |
+| GET | `/teams/{team_id}/payouts/onboarding` | Get Team Payout Onboarding |
+| GET | `/teams/{team_id}/payouts/{payout_id}/report` | Get Team Payout Report |
+| POST | `/teams/{team_id}/stripe/connect/redirect-url` | Get Team Stripe Connect URL |
+| POST | `/unverified-applications` | Report Unverified Application |
+| PATCH | `/users/@me/agreements` | Modify User Agreements |
+
+#### Needs a voice or stream connection
+
+Calls, streams, voice effects, call sounds, voice keys and launching activities only work alongside a voice or stream connection, which the tools do not open.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/activities/{channel_id}/{application_id}` | Launch Embedded Activity |
+| POST | `/applications/{application_id}/activities/{instance_location_id}/instances/{instance_instance_id}/leave` | Leave Embedded Activity Instance |
+| GET | `/channels/{channel_id}/call` | Get Call Eligibility |
+| PATCH | `/channels/{channel_id}/call` | Modify Call |
+| POST | `/channels/{channel_id}/call/ring` | Ring Channel Recipients |
+| POST | `/channels/{channel_id}/call/stop-ringing` | Stop Ringing Channel Recipients |
+| POST | `/channels/{channel_id}/custom-call-sounds` | Send Custom Call Sound |
+| POST | `/channels/{channel_id}/voice-channel-effects` | Send Voice Channel Effect |
+| POST | `/streams/{stream_key}/notify` | Broadcast Stream Notification |
+| GET | `/streams/{stream_key}/preview` | Get Stream Preview |
+| POST | `/streams/{stream_key}/preview` | Upload Stream Preview |
+| POST | `/streams/{stream_key}/preview/video` | Upload Video Stream Preview |
+| PATCH | `/streams/{stream_key}/stream` | Modify Stream |
+| PUT | `/voice/public-keys` | Upload Voice Public Key |
+| POST | `/voice/{user_id}/match-public-key` | Verify Voice Public Key |
+
+#### Uploads to Discord's storage bucket
+
+These take a file already uploaded through a signed URL. The REST client sends files in the request itself.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/applications/{application_id}/assets` | Create Application Asset |
+| POST | `/applications/{application_id}/assets/upload` | Upload Application Asset |
+| DELETE | `/attachments/{cloud_attachment_upload_filename}` | Delete Attachment |
+| POST | `/channels/{channel_id}/attachments` | Create Message Attachments |
+| POST | `/guilds/{channel_id}/products/attachments` | Create Guild Product Attachments |
+| POST | `/unverified-applications/icons` | Upload Unverified Application Icon |
+| POST | `/users/@me/gravity-attachments` | Create Gravity Attachments |
+
+#### Left out when the area was added
+
+Bulk ban v2 answers 204 without the failed bans, so discord_bulk_ban_members stays on v1, which is in the spec. The per-occurrence RSVP of recurring events and the bulk guild settings route were left out because the single-event and single-guild routes cover the same need.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/guilds/{guild_id}/bulk-ban/v2` | Bulk Guild Ban V2 |
+| PUT | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users/@me` | Create Guild Scheduled Event Exception User |
+| DELETE | `/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users/@me` | Delete Guild Scheduled Event Exception User |
+| PATCH | `/users/@me/guilds/settings` | Bulk Modify User Guild Settings |
+
+#### Deprecated
+
+Userdoccers marks these routes deprecated.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/activities/{application_id}/instances/{channel_id}` | List Embedded Activity Instances |
+| POST | `/applications/{application_id}/bot` | Create Application Bot |
+| GET | `/applications/{application_id}/verification` | Get Application Verification Eligibility |
+| POST | `/auth/fingerprint` | Create Fingerprint |
+| GET | `/channels/{channel_id}/threads/active` | List Active Threads |
+| GET | `/collectibles-categories` | List Collectibles Categories |
+| GET | `/download/{release_channel}` | Get Latest Application Installer |
+| GET | `/gifs/suggest` | List Suggested GIF Search Terms |
+| GET | `/gifs/trending-search` | List Trending GIF Search Terms |
+| POST | `/guilds/{guild_id}/ack` | Acknowledge Guild |
+| GET | `/guilds/{guild_id}/analytics/channel-following/following-guild-size` | List Guild Channel Following Guild Size |
+| GET | `/guilds/{guild_id}/analytics/welcome-screen/users` | List Guild Welcome Screen Users |
+| POST | `/guilds/{guild_id}/creator-monetization/enable-requests/{creator_monetization_request_id}/accept-terms` | Accept Creator Monetization Enable Request Terms |
+| PATCH | `/guilds/{guild_id}/members/@me/nick` | Modify Current Guild Member Nick |
+| PATCH | `/guilds/{guild_id}/requests/id/{guild_join_request_id}` | Action Guild Join Request by ID |
+| GET | `/guilds/{guild_id}/top-read-channels` | List Guild Top Read Channels |
+| GET | `/modules/{release_channel}/versions.json` | Get Native Module Versions |
+| GET | `/modules/{release_channel}/{module_name}/{module_version}` | Get Native Module |
+| GET | `/outbound-promotions` | List Outbound Promotions |
+| GET | `/partner-sdk/guilds/{guild_id}/application-storefront/skus/{sku_id}` | Get Guild Application SKU Storefront |
+| POST | `/partner-sdk/guilds/{guild_id}/application-storefront/skus/{sku_id}/eligibility` | Check Social Layer SKU Purchase Eligibility By Guild |
+| GET | `/presences` | List Presences |
+| POST | `/presences` | Update Presence |
+| GET | `/updates/{release_channel}` | Get Application Updates |
+| GET | `/users/@me/billing/user-trial-offer` | Get User Trial Offer |
+| POST | `/users/@me/billing/user-trial-offer/{user_trial_offer_id}/ack` | Acknowledge User Trial Offer |
+| POST | `/users/@me/captcha/verify` | Verify User Captcha |
+| GET | `/users/@me/identity/verification` | Get User Identity Verification |
+| POST | `/users/@me/identity/verification` | Create User Identity Verification |
+| POST | `/users/@me/pomelo` | Create Unique Username |
+| GET | `/users/@me/pomelo-suggestions` | Get Unique Username Suggestions |
+
+### Not decided
+
+Whether these routes get tools has not been decided. Each group may become its own issue.
+
+#### Developer tools for user accounts
+
+Applications, teams, testers, assets, managed links, activities, game claims, widget configs and the Social SDK, as the Developer Portal uses them.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/activities/shelf` | List Embedded Activities |
+| GET | `/activities/{application_id}/test-mode` | Query Application Test Mode |
+| POST | `/application-identities` | List Bulk Application Identities |
+| GET | `/applications` | List Applications |
+| POST | `/applications` | Create Application |
+| GET | `/applications-with-assets` | List Applications with Assets |
+| GET | `/applications/non-games/detectable` | List Detectable Non Game Applications |
+| GET | `/applications/public` | List Partial Applications |
+| GET | `/applications/storefront/interactions/premium-button/{store_listing_id}` | Get Application Storefront for Premium Button |
+| GET | `/applications/{application_id}/application-command-index` | Get Application Command Index |
+| PATCH | `/applications/{application_id}/bot` | Modify Application Bot |
+| POST | `/applications/{application_id}/bot/reset` | Reset Application Bot Token |
+| GET | `/applications/{application_id}/can-delete` | Get Application Undeletable Reason |
+| POST | `/applications/{application_id}/delete` | Delete Application |
+| GET | `/applications/{application_id}/disclosures` | List Application Disclosures |
+| POST | `/applications/{application_id}/disclosures` | Acknowledge Application Disclosures |
+| GET | `/applications/{application_id}/discoverability-state` | Get Application Discoverability State |
+| GET | `/applications/{application_id}/embedded-activity-config` | Get Embedded Activity Config |
+| PATCH | `/applications/{application_id}/embedded-activity-config` | Modify Embedded Activity Config |
+| POST | `/applications/{application_id}/external-assets` | Proxy Application Assets |
+| GET | `/applications/{application_id}/external-identity-provider-configurations` | List Application External Identity Provider Configurations |
+| PUT | `/applications/{application_id}/external-identity-provider-configurations/{identity_provider_type}` | Create Application External Identity Provider Configuration |
+| DELETE | `/applications/{application_id}/external-identity-provider-configurations/{identity_provider_type}` | Remove Application External Identity Provider Configuration |
+| GET | `/applications/{application_id}/game-claims` | List Application Game Claims |
+| GET | `/applications/{application_id}/game-claims/{game_claim_id}` | Get Application Game Claim |
+| PATCH | `/applications/{application_id}/game-claims/{game_claim_id}` | Modify Application Game Claim |
+| DELETE | `/applications/{application_id}/game-claims/{game_claim_id}` | Delete Application Game Claim |
+| PUT | `/applications/{application_id}/game-claims/{game_id}` | Create Application Game Claim |
+| GET | `/applications/{application_id}/gift-code-batches` | List Application Gift Code Batches |
+| POST | `/applications/{application_id}/gift-code-batches` | Create Application Gift Code Batch |
+| GET | `/applications/{application_id}/gift-code-batches/{gift_code_batch_id}` | Get Application Gift Code Batch |
+| GET | `/applications/{application_id}/managed-links/` | List Application Managed Links |
+| POST | `/applications/{application_id}/managed-links/` | Create Application Managed Link |
+| GET | `/applications/{application_id}/managed-links/{activity_link_id}` | Get Application Managed Link |
+| PATCH | `/applications/{application_id}/managed-links/{activity_link_id}` | Update Application Managed Link |
+| DELETE | `/applications/{application_id}/managed-links/{activity_link_id}` | Delete Application Managed Link |
+| GET | `/applications/{application_id}/proxy-config` | Get Application Proxy Config |
+| POST | `/applications/{application_id}/proxy-config` | Modify Application Proxy Config |
+| GET | `/applications/{application_id}/public` | Get Partial Application |
+| POST | `/applications/{application_id}/quick-links/` | Create Application Quick Link |
+| GET | `/applications/{application_id}/quick-links/{activity_link_id}` | Get Application Quick Link |
+| POST | `/applications/{application_id}/reset` | Reset Application Secret |
+| GET | `/applications/{application_id}/rpc` | Get RPC Application |
+| POST | `/applications/{application_id}/set-embedded` | Set Application Embeddability |
+| GET | `/applications/{application_id}/skus` | List Application SKUs |
+| POST | `/applications/{application_id}/social-sdk/enable` | Enable Social SDK |
+| GET | `/applications/{application_id}/store-layout` | Get Application Store Layout |
+| POST | `/applications/{application_id}/transfer` | Transfer Application |
+| GET | `/applications/{application_id}/users/{user_id}/identities/{external_user_id}/profile` | Get User Application Profile |
+| PATCH | `/applications/{application_id}/users/{user_id}/identities/{external_user_id}/profile` | Modify User Application Profile |
+| GET | `/applications/{application_id}/widget-configs` | List Application Widget Configs |
+| POST | `/applications/{application_id}/widget-configs` | Create Application Widget Config |
+| PATCH | `/applications/{application_id}/widget-configs/{widget_config_id}` | Modify Application Widget Config |
+| DELETE | `/applications/{application_id}/widget-configs/{widget_config_id}` | Delete Application Widget Config |
+| POST | `/applications/{application_id}/widget-configs/{widget_config_id}/publish` | Publish Application Widget Config |
+| POST | `/applications/{application_id}/widget-configs/{widget_config_id}/unpublish` | Unpublish Application Widget Config |
+| PATCH | `/applications/{application_id}/{application_asset_key}` | Update Application Asset |
+| GET | `/games` | List Games |
+| GET | `/games/detectable` | List Detectable Games |
+| GET | `/games/detectable/exclusions` | List Detectable Game Exclusions |
+| GET | `/games/{game_id}` | Get Game |
+| GET | `/games/{game_id}/announcements` | List Game Announcements |
+| GET | `/guilds/{guild_id}/applications` | List Guild Applications |
+| POST | `/oauth2/allowlist/accept` | Accept Application Tester Invitation |
+| GET | `/oauth2/applications/{application_id}/allowlist` | List Application Testers |
+| POST | `/oauth2/applications/{application_id}/allowlist` | Add Application Tester |
+| DELETE | `/oauth2/applications/{application_id}/allowlist/{user_id}` | Remove Application Tester |
+| GET | `/oauth2/applications/{application_id}/assets` | List OAuth2 Application Assets |
+| POST | `/oauth2/applications/{application_id}/assets` | Create OAuth2 Application Asset |
+| DELETE | `/oauth2/applications/{application_id}/assets/{oauth2_application_asset_id}` | Delete OAuth2 Application Asset |
+| GET | `/oauth2/applications/{application_id}/tokens` | Get Application OAuth2 Authorizations |
+| GET | `/partner-sdk/guilds/{guild_id}/application-storefront` | Get Guild Application Storefront |
+| GET | `/partner-sdk/guilds/{guild_id}/application-storefront/announcement` | Get Guild Application Storefront Announcement |
+| GET | `/partner-sdk/storefront-config` | Get Social Layer Storefront Config |
+| GET | `/partner-sdk/storefront-eligibility` | Get Social Layer Storefront Eligibilities |
+| GET | `/social-sdk/releases` | List Social SDK Releases |
+| GET | `/social-sdk/releases/{sdk_release_version}` | Get Social SDK Release |
+| GET | `/teams` | List Teams |
+| POST | `/teams` | Create Team |
+| POST | `/teams/invite/accept` | Accept Team Invite |
+| GET | `/teams/{team_id}` | Get Team |
+| PATCH | `/teams/{team_id}` | Modify Team |
+| GET | `/teams/{team_id}/applications` | List Team Applications |
+| POST | `/teams/{team_id}/delete` | Delete Team |
+| GET | `/teams/{team_id}/members` | List Team Members |
+| POST | `/teams/{team_id}/members` | Add Team Member |
+| PATCH | `/teams/{team_id}/members/{user_id}` | Modify Team Member |
+| DELETE | `/teams/{team_id}/members/{user_id}` | Remove Team Member |
+| PATCH | `/users/@me/application-identities/{application_id}/{external_user_id}/config` | Modify User Application Profile Config |
+| GET | `/users/@me/applications/role-connections` | List User Application Role Connections |
+| PUT | `/users/@me/widgets` | Modify Profile Widgets |
+| GET | `/users/@me/widgets/suggested-games` | Get Profile Widgets Suggested Games |
+| GET | `/users/{user_id}/application-identities` | List User Application Identities |
+| GET | `/widget-configs/developer` | Get Developer Application Widget Configs |
+| GET | `/widget-configs/featured` | List Featured Application Widget Configs |
+| GET | `/widget-configs/layout-definitions` | Get Layout Definitions |
+
+#### Discovery and the app directory
+
+Browsing and searching discoverable guilds and apps, and a guild's discovery settings and profile.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/application-directory-static/applications/{application_id}` | Get Application Directory Application |
+| GET | `/application-directory-static/applications/{application_id}/similar` | List Application Directory Similar Applications |
+| GET | `/application-directory-static/categories` | List Application Directory Categories |
+| GET | `/application-directory-static/collections` | List Application Directory Collections |
+| GET | `/application-directory-static/search` | Search Applications Directory |
+| GET | `/application-directory/applications/{application_id}/embed` | Get Application Directory Application Embed |
+| GET | `/discoverable-guilds` | List Discoverable Guilds |
+| GET | `/discoverable-guilds/search` | Search Discoverable Guilds |
+| GET | `/discovery/categories` | List Discovery Categories |
+| GET | `/discovery/search` | Search Published Guilds |
+| GET | `/discovery/valid-term` | Validate Discovery Search Term |
+| GET | `/discovery/{guild_id}` | Get Discovery Slug |
+| PUT | `/guilds/{guild_id}/discovery-categories/{discovery_category_id}` | Add Guild Discovery Subcategory |
+| DELETE | `/guilds/{guild_id}/discovery-categories/{discovery_category_id}` | Remove Guild Discovery Subcategory |
+| GET | `/guilds/{guild_id}/discovery-metadata` | Get Guild Discovery Metadata |
+| PATCH | `/guilds/{guild_id}/discovery-metadata` | Modify Guild Discovery Metadata |
+| GET | `/guilds/{guild_id}/discovery-requirements` | Get Guild Discovery Requirements |
+| GET | `/guilds/{guild_id}/profile` | Get Guild Profile |
+| PATCH | `/guilds/{guild_id}/profile` | Modify Guild Profile |
+
+#### Directory channels
+
+Listing and managing the entries of a directory channel.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/channels/{channel_id}/directory-entries` | List Directory Entries |
+| GET | `/channels/{channel_id}/directory-entries/counts` | Get Directory Counts |
+| GET | `/channels/{channel_id}/directory-entries/list` | List Partial Directory Entries |
+| GET | `/channels/{channel_id}/directory-entries/search` | Search Directory Entries |
+| GET | `/channels/{channel_id}/directory-entry/{entity_id}` | Get Directory Entry |
+| POST | `/channels/{channel_id}/directory-entry/{entity_id}` | Create Directory Entry |
+| PATCH | `/channels/{channel_id}/directory-entry/{entity_id}` | Modify Directory Entry |
+| DELETE | `/channels/{channel_id}/directory-entry/{entity_id}` | Delete Directory Entry |
+| GET | `/guilds/{guild_id}/directory-entries/broadcast` | Get Directory Broadcast Info |
+
+#### Role subscriptions, guild products and powerups
+
+Selling roles and products in a guild and spending boosts on powerups.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/guilds/{guild_id}/entitlements` | List Guild Entitlements |
+| PATCH | `/guilds/{guild_id}/entitlements/{entitlement_id}` | Modify Guild Powerup |
+| GET | `/guilds/{guild_id}/powerups` | List Guild Powerups |
+| POST | `/guilds/{guild_id}/products` | Create Guild Product Listing |
+| GET | `/guilds/{guild_id}/products/listings` | List Guild Product Listings |
+| GET | `/guilds/{guild_id}/products/listings/{product_listing_id}` | Get Guild Product Listing |
+| PATCH | `/guilds/{guild_id}/products/listings/{product_listing_id}` | Modify Guild Product Listing |
+| DELETE | `/guilds/{guild_id}/products/listings/{product_listing_id}` | Delete Guild Product Listing |
+| POST | `/guilds/{guild_id}/products/listings/{product_listing_id}/attachments/{attachment_id}/download` | Get Guild Product Listing Attachment URL |
+| GET | `/guilds/{guild_id}/role-subscriptions/group-listings` | List Guild Role Subscription Group Listings |
+| POST | `/guilds/{guild_id}/role-subscriptions/group-listings` | Create Guild Role Subscription Group Listing |
+| GET | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}` | Get Guild Role Subscription Group Listing |
+| PATCH | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}` | Modify Guild Role Subscription Group Listing |
+| DELETE | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}` | Delete Guild Role Subscription Group Listing |
+| POST | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings` | Create Guild Role Subscription Listing |
+| PATCH | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings/{subscription_listing_id}` | Modify Guild Role Subscription Listing |
+| DELETE | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings/{subscription_listing_id}` | Delete Guild Role Subscription Listing |
+| POST | `/guilds/{guild_id}/role-subscriptions/group-listings/{subscription_group_listing_id}/subscription-listings/{subscription_listing_id}/archive` | Archive Guild Role Subscription Listing |
+| GET | `/guilds/{guild_id}/role-subscriptions/settings` | Get Guild Role Subscriptions Settings |
+| PATCH | `/guilds/{guild_id}/role-subscriptions/settings` | Modify Guild Role Subscriptions Settings |
+| PATCH | `/guilds/{guild_id}/role-subscriptions/subscription-listings/{subscription_listing_id}/trial` | Modify Guild Role Subscription Listing Trial |
+| GET | `/guilds/{guild_id}/role-subscriptions/subscription-listings/{subscription_listing_id}/trial/{subscription_trial_id}/eligibility` | Get Guild Role Subscription Listing Trial Eligibility |
+| GET | `/guilds/{guild_id}/role-subscriptions/templates` | List Guild Role Subscription Listing Templates |
+| GET | `/guilds/{guild_id}/role-subscriptions/trials` | List Guild Role Subscription Trials |
+| POST | `/guilds/{guild_id}/skus/{sku_id}` | Add Guild Powerup |
+| DELETE | `/guilds/{guild_id}/skus/{sku_id}` | Remove Guild Powerup |
+| GET | `/storefront/products/sku/{sku_id}` | Get Storefront Product By SKU ID |
+| GET | `/storefront/products/skus` | List Storefront Products By SKU ID |
+| GET | `/storefront/products/{product_id}` | Get Storefront Product |
+| GET | `/subscription-plans/{subscription_plan_id}/subscription-group-listing` | Get Subscription Group Listing By Subscription Plan |
+
+#### Collectibles and the shop
+
+Browsing the shop, collectibles and published store listings.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/checkpoint` | Get Checkpoint |
+| POST | `/checkpoint/loot` | Claim Checkpoint Avatar Decoration |
+| GET | `/collectibles-categories/v2` | List Collectibles Categories V2 |
+| GET | `/collectibles-products/{sku_id}` | Get Collectibles Product |
+| GET | `/collectibles-shop` | Get Collectibles Shop |
+| GET | `/collectibles-shop-tab-layouts/{collectibles_shop_tab}` | Get Collectibles Shop Tab Layout |
+| GET | `/shop/search` | Search Collectibles |
+| GET | `/store/eulas/{eula_id}` | Get EULA |
+| GET | `/store/published-listings/applications` | List Bulk Application Primary Store Listing |
+| GET | `/store/published-listings/applications/{application_id}` | Get Application Primary Store Listing |
+| GET | `/store/published-listings/skus` | List Application Published Store Listings |
+| GET | `/store/published-listings/skus/subscription-plans` | List Bulk Published Subscription Plans |
+| GET | `/store/published-listings/skus/{sku_id}` | Get SKU Published Store Listing |
+| GET | `/store/published-listings/skus/{sku_id}/subscription-plans` | List Published Subscription Plans |
+| GET | `/storefront/collections/{collection_id}` | Get Storefront Collection |
+| GET | `/storefront/skus/prices` | List Storefront SKU Prices |
+| PUT | `/users/@me/claim-premium-collectibles-product` | Claim Premium Collectibles Product |
+| PUT | `/users/@me/claim-reward-category-product` | Claim Reward Category Product |
+| GET | `/users/@me/collectibles-marketing` | Get Collectibles Marketing |
+| GET | `/users/@me/collectibles-purchases` | List User Purchased Collectibles |
+| GET | `/users/@me/valid-collectibles-gift-recipient` | Get Valid Collectibles Gift Recipient |
+| GET | `/users/@me/valid-collectibles-gift-recipients-batch` | Get Valid Collectibles Gift Recipients Batch |
+
+#### AI features
+
+Summaries, translations, titles and grammar fixes made by Discord.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/ai/fix-grammar` | Fix Grammar |
+| POST | `/ai/summarize-thread/{channel_id}` | Summarize Thread |
+| POST | `/ai/title` | Paraphrase Thread Title |
+| POST | `/ai/translate` | Translate Message |
+
+#### Reports
+
+Reporting content to Discord and contesting a report or a safety warning.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/attachments/report-false-positive` | Report Explicit Content False Positive |
+| POST | `/attachments/sender-report-false-positive` | Report Sent Explicit Content False Positive |
+| POST | `/channels/{channel_id}/safety-warning/report-false-positive` | Report Safety Warning False Positive |
+| GET | `/report` | Get Report Reasons |
+| POST | `/report` | Create Report |
+| GET | `/report/options` | Get Report Options |
+| GET | `/reporting/menu/{type}` | Get Report Menu |
+| POST | `/reporting/review` | Request Report Review |
+| GET | `/reporting/unauthenticated/capabilities` | Get Unauthenticated Report Capabilities |
+| GET | `/reporting/unauthenticated/experiment` | Query Unauthenticated Report Eligibility |
+| GET | `/reporting/unauthenticated/menu/{type}` | Get Unauthenticated Report Menu |
+| POST | `/reporting/unauthenticated/{type}` | Submit Unauthenticated Report Menu |
+| POST | `/reporting/unauthenticated/{type}/code` | Get Unauthenticated Report Verification Code |
+| POST | `/reporting/unauthenticated/{type}/verify` | Verify Unauthenticated Report |
+| POST | `/reporting/{type}` | Submit Report Menu |
+| POST | `/reports` | Create Staged Report |
+| POST | `/reports/channels/{channel_id}/messages/{message_id}` | Stage Report |
+
+#### Safety hub
+
+The account standing and its classifications.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/safety-hub/@me` | Get User Safety Hub |
+| PUT | `/safety-hub/request-review/{classification_id}` | Request Classification Review |
+| POST | `/safety-hub/suspended/@me` | Get Suspended User Safety Hub |
+| POST | `/safety-hub/suspended/check-verification` | Check Age Verification for Suspended User |
+| PUT | `/safety-hub/suspended/request-review/{classification_id}` | Request Classification Review for Suspended User |
+| POST | `/safety-hub/suspended/request-verification` | Request Age Verification for Suspended User |
+
+#### Family center
+
+Linking a teen and a parent account.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/family-center/@me` | Get Family Center Overview |
+| GET | `/family-center/@me/link-code` | Get Link Code |
+| GET | `/users/@me/linked-users` | Get Linked Users |
+| POST | `/users/@me/linked-users` | Create Linked User Request |
+| PATCH | `/users/@me/linked-users` | Modify Linked User |
+| DELETE | `/users/@me/linked-users` | Remove Linked User |
+
+#### Quests
+
+Reading quests and claiming their rewards.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/quests/@me/claimed` | List Claimed Quests |
+| POST | `/quests/creatives/{ad_creative_id}/claim-reward` | Claim Quest Creative Reward |
+| GET | `/quests/decision` | Get Quest Placement |
+| GET | `/quests/earned-decision` | Get Earned Quest Placement |
+| GET | `/quests/get-decisions` | Get Quest Decisions |
+| GET | `/quests/{quest_id}` | Get Quest Config |
+| POST | `/quests/{quest_id}/dismissible-content/{quest_content_type}/dismiss` | Dismiss Quest Content |
+| GET | `/quests/{quest_id}/preview` | Get Quest Preview |
+| GET | `/quests/{quest_id}/reward-code` | Get Quest Reward Code |
+
+#### Presence and activities
+
+Setting an activity without the Gateway, and activity statistics and secrets.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/activities` | List Global Activity Statistics |
+| POST | `/activities` | Update Activity Session |
+| GET | `/activities/statistics/applications/{application_id}` | List Application Activity Statistics |
+| GET | `/users/@me/activities/statistics/applications` | List User Application Activity Statistics |
+| POST | `/users/@me/activities/subscribe` | Update Activity Subscriptions |
+| POST | `/users/@me/headless-sessions` | Create Headless Session |
+| POST | `/users/@me/headless-sessions/delete` | Delete Headless Session |
+| GET | `/users/{user_id}/sessions/{session_id}/activities/{application_id}/metadata` | Get Activity Metadata |
+| GET | `/users/{user_id}/sessions/{session_id}/activities/{application_id}/{activity_action_type}` | Get Activity Secret |
+
+#### Account, settings and relationships
+
+Legacy settings, email and notification settings, consents, the notification center, friend invites, game friends, bulk relationship changes, connections, data packages, affinities and other routes about the account itself.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/game-invite/@me` | Create Game Invite |
+| DELETE | `/game-invite/@me` | Delete Game Invites |
+| DELETE | `/game-invite/@me/{game_invite_invite_id}` | Delete Game Invite |
+| GET | `/invites/{invite_code}/friend-members` | List Invite Friend Members |
+| GET | `/oauth2/tokens` | Get OAuth2 Authorizations |
+| GET | `/oauth2/tokens/{token_id}` | Get OAuth2 Authorization |
+| DELETE | `/oauth2/tokens/{token_id}` | Delete OAuth2 Authorization |
+| GET | `/users/@me/affinities/channels` | List Channel Affinities |
+| GET | `/users/@me/affinities/guilds` | List Guild Affinities |
+| GET | `/users/@me/affinities/users` | List User Affinities |
+| GET | `/users/@me/affinities/v2/users` | List User Affinities v2 |
+| PATCH | `/users/@me/audio-settings/{audio_context_type}/{user_id}` | Modify Audio Settings |
+| POST | `/users/@me/channels/bulk-leave` | Bulk Leave Group DMs |
+| POST | `/users/@me/channels/group-dm-shell` | Create Group DM Shell |
+| PUT | `/users/@me/clan` | Set Guild Identity |
+| POST | `/users/@me/connections/domain/{connection_id}` | Create Domain Connection |
+| GET | `/users/@me/connections/reddit/{connection_id}/subreddits` | List User Connection Subreddits |
+| POST | `/users/@me/connections/{connection_type}/{connection_id}/refresh` | Refresh User Connection |
+| GET | `/users/@me/consent` | Get User Consents |
+| POST | `/users/@me/consent` | Modify User Consents |
+| GET | `/users/@me/email-settings` | Get Email Settings |
+| PATCH | `/users/@me/email-settings` | Modify Email Settings |
+| GET | `/users/@me/entitlements` | List User Entitlements |
+| GET | `/users/@me/game-relationships` | List Game Relationships |
+| POST | `/users/@me/game-relationships` | Send Game Friend Request |
+| PUT | `/users/@me/game-relationships/{user_id}` | Create Game Relationship |
+| DELETE | `/users/@me/game-relationships/{user_id}` | Remove Game Relationship |
+| PUT | `/users/@me/game-relationships/{user_id}/{application_id}` | Create Game Relationship by Application |
+| DELETE | `/users/@me/game-relationships/{user_id}/{application_id}` | Remove Game Relationship by Application |
+| GET | `/users/@me/guilds/integration-application-ids` | Get Guild Integration Application IDs |
+| GET | `/users/@me/harvest` | Get User Harvest |
+| POST | `/users/@me/harvest` | Create User Harvest |
+| GET | `/users/@me/invites` | List User Invites |
+| POST | `/users/@me/invites` | Create User Invite |
+| DELETE | `/users/@me/invites` | Revoke User Invites |
+| GET | `/users/@me/join-request-guilds` | List Join Request Guilds |
+| GET | `/users/@me/linked-connections` | List User Linked Connections |
+| GET | `/users/@me/message-requests/supplemental-data` | Get Supplemental Message Request Data |
+| GET | `/users/@me/notification-center/items` | List Notification Center Items |
+| POST | `/users/@me/notification-center/items/bulk-ack` | Bulk Acknowledge Notification Center Items |
+| DELETE | `/users/@me/notification-center/items/{notification_center_item_id}` | Delete Notification Center Item |
+| POST | `/users/@me/notification-center/items/{notification_center_item_id}/ack` | Acknowledge Notification Center Item |
+| PATCH | `/users/@me/notification-settings` | Modify Notification Settings |
+| GET | `/users/@me/notification-settings/snapshots` | List Notification Settings Snapshots |
+| POST | `/users/@me/notification-settings/snapshots` | Create Notification Settings Snapshot |
+| DELETE | `/users/@me/notification-settings/snapshots/{notification_settings_snapshot_id}` | Delete Notification Settings Snapshot |
+| POST | `/users/@me/notification-settings/snapshots/{notification_settings_snapshot_id}/restore-guilds` | Restore Notification Settings Snapshot |
+| GET | `/users/@me/premium-usage` | Get User Premium Usage |
+| DELETE | `/users/@me/relationships` | Bulk Remove Relationships |
+| POST | `/users/@me/relationships/bulk` | Bulk Add Relationships |
+| GET | `/users/@me/settings` | Get User Settings |
+| PATCH | `/users/@me/settings` | Modify User Settings |
+| GET | `/users/@me/video-filters/assets` | List Video Filter Assets |
+| POST | `/users/@me/video-filters/assets` | Create Video Filter Asset |
+| DELETE | `/users/@me/video-filters/assets/{video_filter_asset_id}` | Delete Video Filter Asset |
+| POST | `/users/@me/video-filters/assets/{video_filter_asset_id}/last-used` | Mark Video Filter Asset Last Used |
+| POST | `/users/@me/{read_state_type}/{entity_id}/ack` | Acknowledge User Feature |
+
+#### Guild management
+
+Join requests, ban search, integrations, new member actions, role connections, game servers, AutoMod incidents and other guild routes not yet looked at for a tool.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/emojis/{emoji_id}/guild` | Get Emoji Guild |
+| GET | `/emojis/{emoji_id}/source` | Get Emoji Source |
+| POST | `/guilds/{guild_id}/ack/{read_state_type}/{entity_id}` | Acknowledge Guild Feature |
+| POST | `/guilds/{guild_id}/auto-moderation/alert-action` | Execute AutoMod Alert Action |
+| POST | `/guilds/{guild_id}/auto-moderation/clear-mention-raid` | Clear Mention Raid Incident |
+| POST | `/guilds/{guild_id}/auto-moderation/false-alarm` | Resolve AutoMod Incident |
+| POST | `/guilds/{guild_id}/auto-moderation/report-raid` | Report AutoMod Incident |
+| POST | `/guilds/{guild_id}/auto-moderation/rules/validate` | Validate Guild AutoMod Rule |
+| GET | `/guilds/{guild_id}/bans/search` | Search Guild Bans |
+| GET | `/guilds/{guild_id}/basic` | Get Guild Basic |
+| GET | `/guilds/{guild_id}/game-server-regions` | List Guild Game Server Regions |
+| GET | `/guilds/{guild_id}/game-servers` | List Guild Game Servers |
+| POST | `/guilds/{guild_id}/game-servers/{game_server_id}/wake` | Wake Guild Game Server |
+| POST | `/guilds/{guild_id}/integrations` | Create Guild Integration |
+| PATCH | `/guilds/{guild_id}/integrations/{integration_id}` | Modify Guild Integration |
+| POST | `/guilds/{guild_id}/integrations/{integration_id}/sync` | Sync Guild Integration |
+| POST | `/guilds/{guild_id}/members/supplemental` | List Guild Members Supplemental |
+| GET | `/guilds/{guild_id}/members/unusual-dm-activity` | List Guild Members With Unusual DM Activity |
+| POST | `/guilds/{guild_id}/messages/search/tabs` | Search Guild Messages by Tab |
+| POST | `/guilds/{guild_id}/new-member-action/{channel_id}` | Complete Guild New Member Action |
+| GET | `/guilds/{guild_id}/new-member-actions` | Get Guild New Member Actions |
+| PATCH | `/guilds/{guild_id}/new-member-actions/{channel_id}` | Modify Guild New Member Action |
+| PUT | `/guilds/{guild_id}/new-member-welcome` | Modify Guild New Member Welcome |
+| GET | `/guilds/{guild_id}/onboarding/allowed-applications` | List Guild Onboarding Allowed Applications |
+| GET | `/guilds/{guild_id}/premium/subscriptions` | List Premium Guild Subscriptions |
+| PATCH | `/guilds/{guild_id}/requests` | Bulk Action Guild Join Requests |
+| GET | `/guilds/{guild_id}/requests/users/{user_id}` | List User Guild Join Requests |
+| POST | `/guilds/{guild_id}/requests/{guild_join_request_id}/ack` | Acknowledge Guild Join Request |
+| PUT | `/guilds/{guild_id}/resource-channels/{channel_id}` | Modify Guild Resource Channel |
+| GET | `/guilds/{guild_id}/roles/connections-configurations` | List Guild Role Connections Configurations |
+| PUT | `/guilds/{guild_id}/roles/{role_id}/connections/assign` | Assign Guild Role Connection |
+| GET | `/guilds/{guild_id}/roles/{role_id}/connections/configuration` | Get Guild Role Connection Configuration |
+| PUT | `/guilds/{guild_id}/roles/{role_id}/connections/configuration` | Modify Guild Role Connection Configuration |
+| GET | `/guilds/{guild_id}/roles/{role_id}/connections/eligibility` | Get Guild Role Connection Eligibility |
+| POST | `/guilds/{guild_id}/roles/{role_id}/connections/unassign` | Unassign Guild Role Connection |
+| GET | `/guilds/{guild_id}/top-emojis` | List Guild Top Emojis |
+| GET | `/guilds/{guild_id}/top-games` | List Guild Top Games |
+| POST | `/integrations/{integration_id}/join` | Join Integration Guild |
+| GET | `/join-requests/{guild_join_request_id}` | Get Guild Join Request |
+| POST | `/join-requests/{guild_join_request_id}/interview` | Create Guild Join Request Interview |
+| GET | `/soundboard-sounds/{sound_id}/guild/{guild_id}` | Get Soundboard Sound Guild |
+| GET | `/stickers/{sticker_id}/guild` | Get Sticker Guild |
+
+#### Messages and channels
+
+Message actions such as greetings and reactions by type, search tabs, thread settings, summaries, safety warnings, message requests, DMs by user, attachments, embeds, GIFs and service webhooks.
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| POST | `/attachments/refresh-urls` | Refresh Attachment URLs |
+| PUT | `/channels/recipients/@me/batch-reject` | Batch Reject Message Requests |
+| POST | `/channels/{channel_id}/add-safety-warning` | Add Safety Warning |
+| PATCH | `/channels/{channel_id}/explicit-media` | Scan Explicit Media |
+| POST | `/channels/{channel_id}/greet` | Create Greet Message |
+| GET | `/channels/{channel_id}/integrations` | List Channel Integrations |
+| DELETE | `/channels/{channel_id}/integrations/{integration_id}` | Delete Channel Integration |
+| GET | `/channels/{channel_id}/linked-accounts` | Get Channel Linked Accounts |
+| DELETE | `/channels/{channel_id}/linked-lobby` | Remove Lobby Link |
+| GET | `/channels/{channel_id}/media-post-preview` | Get Channel Media Preview |
+| POST | `/channels/{channel_id}/messages/search/tabs` | Search Channel Messages by Tab |
+| POST | `/channels/{channel_id}/messages/{message_id}/hide-guild-feed` | Hide Message from Guild Feed |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/hide-guild-feed` | Unhide Message from Guild Feed |
+| GET | `/channels/{channel_id}/messages/{message_id}/interaction-data` | Get Message Interaction Data |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{reaction_type}/@me` | Delete Own Reaction |
+| DELETE | `/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{reaction_type}/{user_id}` | Delete Reaction |
+| POST | `/channels/{channel_id}/post-data` | Get Channel Post Data |
+| DELETE | `/channels/{channel_id}/safety-warnings` | Delete Safety Warnings |
+| POST | `/channels/{channel_id}/safety-warnings/ack` | Acknowledge Safety Warnings |
+| GET | `/channels/{channel_id}/summaries` | List Conversation Summaries |
+| DELETE | `/channels/{channel_id}/summaries/{summary_id}` | Delete Conversation Summary |
+| PATCH | `/channels/{channel_id}/thread-members/@me/settings` | Modify Thread Settings |
+| DELETE | `/channels/{read_state_id}/messages/ack` | Delete Read State |
+| GET | `/gifs/search` | Search GIFs |
+| GET | `/gifs/trending` | List Trending GIF Categories |
+| GET | `/gifs/trending-gifs` | List Trending GIFs |
+| PATCH | `/messages/explicit-media` | Bulk Scan Explicit Media |
+| GET | `/partner-sdk/users/@me/channels` | List User Message Summaries |
+| POST | `/unfurler/embed-urls` | Unfurl Embeds |
+| POST | `/unfurler/unfurl` | Unfurl Embed |
+| GET | `/users/{user_id}/messages` | List DM Messages |
+| POST | `/users/{user_id}/messages` | Create DM Message |
+| PATCH | `/users/{user_id}/messages/{message_id}` | Edit DM Message |
+| DELETE | `/users/{user_id}/messages/{message_id}` | Delete DM Message |
+| GET | `/webhooks/{webhook_id}/{webhook_token}/{webhook_service}` | Get Service Webhook |
+| POST | `/webhooks/{webhook_id}/{webhook_token}/{webhook_service}` | Execute Service Webhook |
