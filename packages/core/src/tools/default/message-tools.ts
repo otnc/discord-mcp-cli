@@ -218,9 +218,17 @@ export const messageTools = [
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
       emoji: reactionEmoji,
+      type: z
+        .enum(['normal', 'burst'])
+        .optional()
+        .describe(
+          'normal reactions (the default) or burst, which are super reactions and need a user account with Nitro',
+        ),
     },
-    run: (rest, { channel_id, message_id, emoji }) =>
-      rest.request('PUT', `${reactionPath(channel_id, message_id, emoji)}/@me`),
+    run: (rest, { channel_id, message_id, emoji, type }) =>
+      rest.request('PUT', `${reactionPath(channel_id, message_id, emoji)}/@me`, {
+        query: { type: type && (type === 'burst' ? 1 : 0) },
+      }),
   }),
   defineTool({
     name: 'discord_remove_reaction',

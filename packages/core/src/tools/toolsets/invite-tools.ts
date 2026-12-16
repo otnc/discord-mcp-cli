@@ -8,6 +8,12 @@ const inviteCode = z
   .regex(/^[\w-]{1,64}$/)
   .describe('Invite code, such as abc123 from discord.gg/abc123')
 
+/** The invite flags a caller may set; the other invite flags are Discord's to set. */
+const INVITE_FLAGS = {
+  IS_GUEST_INVITE: 1 << 0,
+  IS_APPLICATION_BYPASS: 1 << 3,
+} as const
+
 export const inviteTools = [
   defineTool({
     name: 'discord_get_invite',
@@ -23,10 +29,14 @@ export const inviteTools = [
       guild_scheduled_event_id: snowflake('Event')
         .optional()
         .describe('Include this scheduled event of the guild in the result'),
+      with_permissions: z
+        .boolean()
+        .optional()
+        .describe('Include the permission-related fields of the invite'),
     },
-    run: (rest, { code, guild_scheduled_event_id }) =>
+    run: (rest, { code, guild_scheduled_event_id, with_permissions }) =>
       rest.request('GET', `/invites/${code}`, {
-        query: { with_counts: true, guild_scheduled_event_id },
+        query: { with_counts: true, guild_scheduled_event_id, with_permissions },
       }),
   }),
   defineTool({
@@ -97,9 +107,15 @@ export const inviteTools = [
         .max(1000)
         .optional()
         .describe('The only users who can use the invite'),
+      flags: z
+        .array(z.enum(['IS_GUEST_INVITE', 'IS_APPLICATION_BYPASS']))
+        .optional()
+        .describe(
+          'Invite flags: IS_GUEST_INVITE grants one-time access to a voice channel without joining the guild, IS_APPLICATION_BYPASS lets those who join skip guild join requests',
+        ),
       reason: auditLogReason,
     },
-    run: (rest, { channel_id, target_type, reason, ...body }) => {
+    run: (rest, { channel_id, target_type, flags, reason, ...body }) => {
       const target = (() => {
         switch (target_type) {
           case 'stream':
@@ -120,7 +136,11 @@ export const inviteTools = [
         }
       })()
       return rest.request('POST', `/channels/${channel_id}/invites`, {
-        body: { ...body, target_type: target },
+        body: {
+          ...body,
+          target_type: target,
+          flags: flags?.reduce((bits, flag) => bits | INVITE_FLAGS[flag], 0),
+        },
         reason,
       })
     },

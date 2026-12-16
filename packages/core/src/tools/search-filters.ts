@@ -70,6 +70,15 @@ export const searchFilters = {
     'Only messages with attachments of these extensions, such as pdf',
   ),
   attachment_filenames: textList(1024).describe('Only messages with attachments of these names'),
+  command_id: snowflake('Application command')
+    .optional()
+    .describe('Only messages from this application command; give command_name too'),
+  command_name: z
+    .string()
+    .min(1)
+    .max(32)
+    .optional()
+    .describe('Name of the application command in command_id; give command_id too'),
   slop: searchSlop,
   before: snowflake('Message').optional().describe('Only messages before this message ID'),
   after: snowflake('Message').optional().describe('Only messages after this message ID'),
@@ -93,17 +102,22 @@ export const searchQuery = ({
   attachment_extensions,
   attachment_filenames,
   ...filters
-}: z.infer<z.ZodObject<typeof searchFilters>>) => ({
-  ...filters,
-  author_id: author_ids,
-  mentions_role_id: mentions_role_ids,
-  replied_to_user_id: replied_to_user_ids,
-  replied_to_message_id: replied_to_message_ids,
-  link_hostname: link_hostnames,
-  embed_provider: embed_providers,
-  embed_type: embed_types,
-  attachment_extension: attachment_extensions,
-  attachment_filename: attachment_filenames,
-  max_id: before,
-  min_id: after,
-})
+}: z.infer<z.ZodObject<typeof searchFilters>>) => {
+  if ((filters.command_id === undefined) !== (filters.command_name === undefined)) {
+    throw new Error('command_id and command_name must be given together.')
+  }
+  return {
+    ...filters,
+    author_id: author_ids,
+    mentions_role_id: mentions_role_ids,
+    replied_to_user_id: replied_to_user_ids,
+    replied_to_message_id: replied_to_message_ids,
+    link_hostname: link_hostnames,
+    embed_provider: embed_providers,
+    embed_type: embed_types,
+    attachment_extension: attachment_extensions,
+    attachment_filename: attachment_filenames,
+    max_id: before,
+    min_id: after,
+  }
+}
