@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { attachmentUploads, type MessageFile } from '../message/message-files'
 import { snowflake } from './fields'
 
 type MessageFlag = 'SUPPRESS_EMBEDS' | 'SUPPRESS_NOTIFICATIONS' | 'IS_COMPONENTS_V2'
@@ -88,13 +89,70 @@ export const messageNonce = {
 }
 
 export const keepAttachments = z
-  .array(snowflake('Attachment'))
+  .array(
+    z.union([
+      snowflake('Attachment'),
+      z.strictObject({
+        id: snowflake('Attachment'),
+        description: z
+          .string()
+          .max(1024)
+          .optional()
+          .describe('New alt text of the kept attachment'),
+        is_spoiler: z
+          .boolean()
+          .optional()
+          .describe('Mark the kept attachment as a spoiler, or unmark it with false'),
+      }),
+    ]),
+  )
   .max(10)
   .optional()
-  .describe('IDs of the attachments to keep; the others are removed. Left out, all stay')
+  .describe(
+    'Attachments to keep, each as its ID or as an object to also change its description or is_spoiler; the others are removed. Left out, all stay',
+  )
 
-/** The `attachments` of an edit body that keeps only `ids`, or nothing when `ids` is left out. */
-export const keptAttachments = (ids: readonly string[] | undefined) => ids?.map((id) => ({ id }))
+export type KeepAttachment = NonNullable<z.infer<typeof keepAttachments>>[number]
+
+/** The `attachments` of an edit body that keeps only `keep`, or nothing when `keep` is left out. */
+export const keptAttachments = (keep: readonly KeepAttachment[] | undefined) =>
+  keep?.map((attachment) => (typeof attachment === 'string' ? { id: attachment } : attachment))
+
+/**
+ * The `attachments` and uploads of an edit that keeps `keep` and adds `files`,
+ * or of one that only keeps when no files are given.
+ *
+ * Discord takes the attachments of an edit as every attachment the message
+ * has afterwards, so adding files without listing the ones to keep would
+ * remove the rest.
+ *
+ * @example
+ * editAttachments(['123456789012345678'], [{ filename: 'chart.png', text: '...' }])
+ * // => { attachments: [{ id: '123456789012345678' }, { id: 0, filename: 'chart.png', ... }], uploads: [...] }
+ */
+export const editAttachments = (
+  keep: readonly KeepAttachment[] | undefined,
+  files: readonly MessageFile[] | undefined,
+) => {
+  if (files === undefined || files.length === 0) {
+    return { attachments: keptAttachments(keep), uploads: undefined }
+  }
+  if (keep === undefined) {
+    throw new Error(
+      'files needs keep_attachments: list the attachments to keep, or an empty list for none, or adding files would remove the rest.',
+    )
+  }
+  if (keep.length + files.length > 10) {
+    throw new Error(
+      `A message can carry at most 10 attachments, not ${keep.length} kept and ${files.length} new.`,
+    )
+  }
+  const upload = attachmentUploads(files)
+  return {
+    attachments: [...(keptAttachments(keep) ?? []), ...upload.attachments],
+    uploads: upload.uploads,
+  }
+}
 
 /** Webhooks drop the components of a request unless the query asks to use them. */
 export const withComponents = (components: readonly unknown[] | undefined) =>

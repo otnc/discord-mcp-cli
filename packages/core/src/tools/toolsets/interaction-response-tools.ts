@@ -1,12 +1,13 @@
 import { z } from 'zod'
+import { messageFiles } from '../../message/message-files'
 import { defineTool } from '../define-tool'
 import { allowedMentions, messageContent, snowflake } from '../fields'
 import { messageComponents } from '../message-components'
 import { messageEmbeds } from '../message-embeds'
 import {
+  editAttachments,
   flagBits,
   keepAttachments,
-  keptAttachments,
   messageFlags,
   withComponents,
 } from '../message-options'
@@ -115,7 +116,7 @@ export const interactionResponseTools = [
     command: ['interaction-response', 'edit'],
     title: 'Edit an interaction response',
     description:
-      'Change the first response to an interaction, such as to fill in a deferred one. Fields left out stay as they are.',
+      'Change the first response to an interaction, such as to fill in a deferred one. Fields left out stay as they are. files adds new attachments; list the ones to keep in keep_attachments, which can also change their description or spoiler mark.',
     profileTypes: BOT_ONLY,
     access: 'write',
     routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}/messages/@original'],
@@ -126,15 +127,19 @@ export const interactionResponseTools = [
       poll: messagePoll,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
       keep_attachments: keepAttachments,
+      files: messageFiles,
     },
     run: (
       rest,
-      { application_id, interaction_token, thread_id, flags, keep_attachments, ...body },
-    ) =>
-      rest.request('PATCH', originalPath(application_id, interaction_token), {
+      { application_id, interaction_token, thread_id, flags, keep_attachments, files, ...body },
+    ) => {
+      const { attachments, uploads } = editAttachments(keep_attachments, files)
+      return rest.request('PATCH', originalPath(application_id, interaction_token), {
         query: { thread_id, with_components: withComponents(body.components) },
-        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
-      }),
+        body: { ...body, flags: flagBits(flags), attachments },
+        files: uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_interaction_response',

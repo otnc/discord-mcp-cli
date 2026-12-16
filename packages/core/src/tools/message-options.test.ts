@@ -28,7 +28,12 @@ const sentOptions = async (name: string, input: Record<string, unknown>) => {
     withoutGatewayStore('unused'),
   )
   return request.mock.calls.map(
-    ([, , options]) => options as { body?: Record<string, unknown>; query?: unknown },
+    ([, , options]) =>
+      options as {
+        body?: Record<string, unknown>
+        query?: unknown
+        files?: { name: string }[]
+      },
   )
 }
 
@@ -99,6 +104,77 @@ describe('message options', () => {
       flags: ['SUPPRESS_EMBEDS'],
     })
     expect(options?.body).toEqual({ attachments: [{ id: STICKER }], flags: 4 })
+  })
+
+  it('changes the description and spoiler mark of a kept attachment', async () => {
+    const [options] = await sentOptions('discord_edit_message', {
+      channel_id: CHANNEL,
+      message_id: MESSAGE,
+      keep_attachments: [
+        { id: STICKER, description: 'The chart', is_spoiler: true },
+        '423456789012345678',
+      ],
+    })
+    expect(options?.body).toEqual({
+      attachments: [
+        { id: STICKER, description: 'The chart', is_spoiler: true },
+        { id: '423456789012345678' },
+      ],
+    })
+  })
+
+  it('adds new files to an edited message, listing the kept and the new attachments', async () => {
+    const [options] = await sentOptions('discord_edit_message', {
+      channel_id: CHANNEL,
+      message_id: MESSAGE,
+      keep_attachments: [{ id: STICKER, is_spoiler: false }],
+      files: [{ filename: 'chart.png', text: 'PNG', is_spoiler: true }],
+    })
+    expect(options?.body).toEqual({
+      attachments: [
+        { id: STICKER, is_spoiler: false },
+        { id: 0, filename: 'chart.png', is_spoiler: true },
+      ],
+    })
+    expect(options?.files?.map(({ name }) => name)).toEqual(['chart.png'])
+  })
+
+  it.each([
+    ['discord_edit_webhook_message', { message_id: MESSAGE }],
+    ['discord_edit_interaction_response', { application_id: CHANNEL, interaction_token: 'token' }],
+  ])('adds new files with %s', async (name, input) => {
+    const [options] = await sentOptions(name, {
+      ...input,
+      keep_attachments: [],
+      files: [{ filename: 'review.md', text: '# Review' }],
+    })
+    expect(options?.body).toMatchObject({
+      attachments: [{ id: 0, filename: 'review.md' }],
+    })
+    expect(options?.files?.map(({ name }) => name)).toEqual(['review.md'])
+  })
+
+  // Discord takes the attachments of an edit as all of them afterwards, so
+  // files without keep_attachments would remove the ones already there.
+  it('refuses to add files without listing the attachments to keep', async () => {
+    await expect(
+      sentOptions('discord_edit_message', {
+        channel_id: CHANNEL,
+        message_id: MESSAGE,
+        files: [{ filename: 'chart.png', text: 'PNG' }],
+      }),
+    ).rejects.toThrow('files needs keep_attachments')
+  })
+
+  it('refuses more than 10 attachments on an edited message', async () => {
+    await expect(
+      sentOptions('discord_edit_message', {
+        channel_id: CHANNEL,
+        message_id: MESSAGE,
+        keep_attachments: Array.from({ length: 10 }, () => STICKER),
+        files: [{ filename: 'chart.png', text: 'PNG' }],
+      }),
+    ).rejects.toThrow('at most 10 attachments')
   })
 
   it('leaves the attachments of an edited message alone when none are listed', async () => {

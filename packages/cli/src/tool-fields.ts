@@ -13,6 +13,8 @@ export type ToolField = {
    * is parsed, a file is read, and files are read from comma-separated paths.
    */
   kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json' | 'file' | 'files'
+  /** Whether a list option also takes JSON, for items that can be objects as well as text. */
+  jsonList: boolean
   options: readonly string[]
   required: boolean
   /** Whether `null` is accepted, given as the text `null`. */
@@ -55,6 +57,15 @@ const branchesOf = (property: JsonSchemaProperty) =>
 const stringOptions = (property: JsonSchemaProperty) =>
   property.enum?.every((value) => typeof value === 'string') ? property.enum : undefined
 
+// An item that is text or an object, such as an attachment kept by ID or with
+// new metadata, is listed as text and given as JSON when objects are needed.
+const itemBranches = (property: JsonSchemaProperty) =>
+  property.type === 'array' ? (property.items?.anyOf ?? []) : []
+const isJsonList = (property: JsonSchemaProperty) => {
+  const types = itemBranches(property).map((branch) => branch.type)
+  return types.includes('string') && types.includes('object')
+}
+
 const kindOf = (property: JsonSchemaProperty): ToolField['kind'] => {
   if (stringOptions(property)) return 'enum'
   switch (property.type) {
@@ -67,6 +78,7 @@ const kindOf = (property: JsonSchemaProperty): ToolField['kind'] => {
       return property.format === 'data-uri' ? 'file' : 'string'
     case 'array': {
       if (property.format === 'files') return 'files'
+      if (isJsonList(property)) return 'list'
       const itemKind = property.items === undefined ? 'json' : kindOf(property.items)
       return itemKind === 'string' || itemKind === 'enum' || itemKind === 'number' ? 'list' : 'json'
     }
@@ -95,6 +107,7 @@ export const describeToolFields = (input: z.ZodRawShape) => {
       name,
       flag: name.replaceAll('_', '-'),
       kind: kindOf(property),
+      jsonList: isJsonList(property),
       options: (stringOptions(property.items ?? property) as string[] | undefined) ?? [],
       required: schema.required.includes(name),
       nullable: branches.some(isNull),
@@ -103,9 +116,10 @@ export const describeToolFields = (input: z.ZodRawShape) => {
   })
 }
 
-const kindHint = ({ kind, options }: ToolField) => {
+const kindHint = ({ kind, jsonList, options }: ToolField) => {
   if (kind === 'list') {
-    return options.length > 0 ? ` (comma-separated: ${options.join(', ')})` : ' (comma-separated)'
+    if (options.length > 0) return ` (comma-separated: ${options.join(', ')})`
+    return jsonList ? ' (comma-separated, or JSON)' : ' (comma-separated)'
   }
   switch (kind) {
     case 'json':
@@ -160,6 +174,7 @@ const readValue = (field: ToolField, value: unknown) => {
     case 'number':
       return Number(value)
     case 'list':
+      if (field.jsonList && value.trimStart().startsWith('[')) return readJson(field, value)
       return value
         .split(',')
         .map((item) => item.trim())

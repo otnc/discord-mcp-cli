@@ -18,6 +18,7 @@ describe('messageFiles', () => {
     ['neither text nor data', { filename: 'a.txt' }],
     ['data that is not a base64 data URI', { filename: 'a.png', data: 'iVBORw0KGgo=' }],
     ['an empty file name', { filename: '', text: 'a' }],
+    ['a spoiler mark that is not a boolean', { filename: 'a.txt', text: 'a', is_spoiler: 'yes' }],
   ])('rejects a file with %s', (_, file) => {
     expect(parseFiles([file]).success).toBe(false)
   })
@@ -32,12 +33,12 @@ describe('messageFiles', () => {
 describe('attachmentUploads', () => {
   it('numbers the attachments in upload order and keeps their bytes', async () => {
     const { attachments, uploads } = attachmentUploads([
-      { filename: 'review.md', text: '# Résumé', description: 'The review' },
+      { filename: 'review.md', text: '# Résumé', description: 'The review', is_spoiler: true },
       { filename: 'chart.png', data: 'data:image/png;base64,iVBORw0KGgo=' },
     ])
     expect(attachments).toEqual([
-      { id: 0, filename: 'review.md', description: 'The review' },
-      { id: 1, filename: 'chart.png', description: undefined },
+      { id: 0, filename: 'review.md', description: 'The review', is_spoiler: true },
+      { id: 1, filename: 'chart.png', description: undefined, is_spoiler: undefined },
     ])
     expect(uploads.map(({ name }) => name)).toEqual(['review.md', 'chart.png'])
     expect(await uploads[0]?.data.text()).toBe('# Résumé')

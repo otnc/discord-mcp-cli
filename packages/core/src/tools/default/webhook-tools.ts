@@ -5,9 +5,9 @@ import { defineTool } from '../define-tool'
 import { imageDataUri, messageContent, snowflake, splitContent } from '../fields'
 import { messageComponents } from '../message-components'
 import {
+  editAttachments,
   flagBits,
   keepAttachments,
-  keptAttachments,
   messageFlags,
   tts,
   withComponents,
@@ -169,7 +169,8 @@ export const webhookTools = [
     toolset: 'default',
     command: ['webhook', 'edit-message'],
     title: 'Edit a webhook message',
-    description: 'Edit a message that the webhook sent. Fields left out stay as they are.',
+    description:
+      'Edit a message that the webhook sent. Fields left out stay as they are. files adds new attachments; list the ones to keep in keep_attachments, which can also change their description or spoiler mark.',
     profileTypes: WEBHOOK_ONLY,
     access: 'write',
     routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}'],
@@ -181,12 +182,16 @@ export const webhookTools = [
       poll: messagePoll,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
       keep_attachments: keepAttachments,
+      files: messageFiles,
     },
-    run: (rest, { message_id, thread_id, flags, keep_attachments, ...body }) =>
-      rest.request('PATCH', `/messages/${message_id}`, {
+    run: (rest, { message_id, thread_id, flags, keep_attachments, files, ...body }) => {
+      const { attachments, uploads } = editAttachments(keep_attachments, files)
+      return rest.request('PATCH', `/messages/${message_id}`, {
         query: { thread_id, with_components: withComponents(body.components) },
-        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
-      }),
+        body: { ...body, flags: flagBits(flags), attachments },
+        files: uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_webhook_message',

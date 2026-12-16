@@ -187,6 +187,36 @@ describe('readToolInput', () => {
     })
   })
 
+  describe('a list option whose items can be objects', () => {
+    const edit = toolNamed('discord_edit_message')
+    const read = (keepAttachments: string) =>
+      readToolInput(edit.input, describeToolFields(edit.input), {
+        'channel-id': ID,
+        'message-id': '223456789012345678',
+        'keep-attachments': keepAttachments,
+      })
+
+    it('is a list that also takes JSON', () => {
+      expect(field('discord_edit_message', 'keep_attachments')).toMatchObject({
+        kind: 'list',
+        jsonList: true,
+      })
+      expect(
+        toolFieldArgs(describeToolFields(edit.input))['keep-attachments'].description,
+      ).toContain('(comma-separated, or JSON)')
+    })
+
+    it('reads comma-separated IDs as before', () => {
+      expect(read(`${ID}, 223456789012345678`).keep_attachments).toEqual([ID, '223456789012345678'])
+    })
+
+    it('reads JSON for items that change a kept attachment', () => {
+      expect(read(`[{"id":"${ID}","is_spoiler":true}]`).keep_attachments).toEqual([
+        { id: ID, is_spoiler: true },
+      ])
+    })
+  })
+
   it('reads the text null as null where null is allowed', () => {
     const tool = toolNamed('discord_edit_channel')
     expect(

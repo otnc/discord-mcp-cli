@@ -15,9 +15,9 @@ import {
 } from '../fields'
 import { messageComponents } from '../message-components'
 import {
+  editAttachments,
   flagBits,
   keepAttachments,
-  keptAttachments,
   messageFlags,
   messageNonce,
   sharedClientTheme,
@@ -170,7 +170,8 @@ export const messageTools = [
     toolset: 'default',
     command: ['message', 'edit'],
     title: 'Edit a message',
-    description: 'Edit a message the account sent. Fields left out stay as they are.',
+    description:
+      'Edit a message the account sent. Fields left out stay as they are. files adds new attachments; list the ones to keep in keep_attachments, which can also change their description or spoiler mark.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: ['PATCH /channels/{channel_id}/messages/{message_id}'],
@@ -181,11 +182,15 @@ export const messageTools = [
       components: messageComponents,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
       keep_attachments: keepAttachments,
+      files: messageFiles,
     },
-    run: (rest, { channel_id, message_id, flags, keep_attachments, ...body }) =>
-      rest.request('PATCH', `/channels/${channel_id}/messages/${message_id}`, {
-        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
-      }),
+    run: (rest, { channel_id, message_id, flags, keep_attachments, files, ...body }) => {
+      const { attachments, uploads } = editAttachments(keep_attachments, files)
+      return rest.request('PATCH', `/channels/${channel_id}/messages/${message_id}`, {
+        body: { ...body, flags: flagBits(flags), attachments },
+        files: uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_message',
