@@ -21,6 +21,8 @@ export const searchSlop = z
   .optional()
   .describe('Most other words allowed between the words searched for')
 
+export const searchHas = z.array(z.enum(SEARCH_HAS)).min(1)
+
 const textList = (max: number) => z.array(z.string().min(1).max(max)).min(1).max(100).optional()
 
 /** A list of IDs a search narrows to; `what` names them in the description. */
@@ -32,11 +34,7 @@ export const searchFilters = {
   content: z.string().min(1).max(1024).optional().describe('Words to find'),
   author_ids: idList('User', 100).describe('Only messages by these users'),
   mentions: idList('User', 100).describe('Only messages that mention these users'),
-  has: z
-    .array(z.enum(SEARCH_HAS))
-    .min(1)
-    .optional()
-    .describe('Only messages that have all of these'),
+  has: searchHas.optional().describe('Only messages that have all of these'),
   pinned: z
     .boolean()
     .optional()

@@ -94,6 +94,7 @@ export const moderationTools = [
       nick: z.string().min(1).max(32).nullable().optional().describe('Nickname; null clears it'),
       roles: z
         .array(snowflake('Role'))
+        .max(350)
         .optional()
         .describe('Every role the member should have, replacing the current ones'),
       bypasses_verification: bypassesVerification,

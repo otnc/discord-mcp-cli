@@ -10,7 +10,12 @@ const soundSettings = {
     .nullable()
     .optional()
     .describe('Custom emoji shown with the sound; null removes it'),
-  emoji_name: z.string().nullable().optional().describe('Unicode emoji shown with the sound'),
+  emoji_name: z
+    .string()
+    .max(32)
+    .nullable()
+    .optional()
+    .describe('Unicode emoji shown with the sound'),
 }
 
 export const soundboardTools = [

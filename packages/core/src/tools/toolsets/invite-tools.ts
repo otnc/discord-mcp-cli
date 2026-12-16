@@ -193,6 +193,7 @@ export const inviteTools = [
       user_ids: z
         .array(snowflake('User'))
         .min(1)
+        .max(1000)
         .describe('Users who may use the invite from now on'),
     },
     run: (rest, { code, user_ids }) => {
@@ -220,6 +221,7 @@ export const inviteTools = [
       user_ids: z
         .array(snowflake('User'))
         .min(1)
+        .max(1000)
         .describe('Users who may no longer use the invite'),
     },
     run: (rest, { code, user_ids }) => {

@@ -62,6 +62,7 @@ const onboardingPrompts = z
         .describe('Ask it when a member joins, not only in Channels & Roles'),
     }),
   )
+  .max(15)
   .optional()
   .describe('Every prompt the onboarding should have; a prompt left out is deleted')
 
@@ -264,7 +265,7 @@ export const guildAdminTools = [
       user_id: snowflake('User'),
       access_token: z.string().min(1).describe("The user's OAuth2 access token"),
       nick: z.string().max(32).optional(),
-      roles: z.array(snowflake('Role')).optional().describe('Role IDs to give the member'),
+      roles: z.array(snowflake('Role')).max(250).optional().describe('Role IDs to give the member'),
       mute: z.boolean().optional().describe('Server mute the member in voice channels'),
       deaf: z.boolean().optional().describe('Server deafen the member in voice channels'),
       bypasses_verification: bypassesVerification,
@@ -313,6 +314,7 @@ export const guildAdminTools = [
       prompts: onboardingPrompts,
       default_channel_ids: z
         .array(snowflake('Channel'))
+        .max(500)
         .optional()
         .describe('Channels every member sees'),
       enabled: z.boolean().optional().describe('Show onboarding to new members'),

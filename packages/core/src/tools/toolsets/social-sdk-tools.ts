@@ -37,7 +37,7 @@ const memberFlags = z
   .optional()
   .describe('Member flags: 1 lets the member link a text channel to the lobby; null clears it')
 const lobbySettings = {
-  name: z.string().nullable().optional(),
+  name: z.string().max(100).nullable().optional(),
   metadata: lobbyMetadata,
   idle_timeout_seconds: z
     .int()
@@ -49,6 +49,7 @@ const lobbySettings = {
   flags: lobbyFlags,
   override_event_webhooks_url: z
     .url()
+    .max(512)
     .nullable()
     .optional()
     .describe("URL that receives this lobby's webhook events instead of the application's"),
@@ -144,7 +145,7 @@ export const socialSdkTools = [
         .min(1)
         .max(250)
         .describe('Any string up to 250 characters the game shares between the players'),
-      name: z.string().nullable().optional(),
+      name: z.string().max(100).nullable().optional(),
       lobby_metadata: lobbyMetadata,
       member_metadata: memberMetadata,
       idle_timeout_seconds: lobbySettings.idle_timeout_seconds,

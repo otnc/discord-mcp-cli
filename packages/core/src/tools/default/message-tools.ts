@@ -25,7 +25,7 @@ import {
   tts,
 } from '../message-options'
 import { messagePoll } from '../message-poll'
-import { idList, searchFilters, searchQuery } from '../search-filters'
+import { idList, searchFilters, searchHas, searchQuery } from '../search-filters'
 
 export const messageTools = [
   defineTool({
@@ -43,6 +43,10 @@ export const messageTools = [
       channel_ids: idList('Channel', 500).describe('Only messages in these channels or threads'),
       include_nsfw: z.boolean().optional().describe('Include age-restricted channels'),
       ...searchFilters,
+      has: searchHas
+        .max(18)
+        .optional()
+        .describe('Only messages that have all of these, at most 18'),
     },
     run: (rest, { guild_id, channel_ids, include_nsfw, ...filters }) =>
       searchMessages(
