@@ -47,6 +47,13 @@ export const accountTools = [
         .max(200)
         .optional()
         .describe('Most guilds to return, 1 to 200 (default 200)'),
+      shard: z
+        .int()
+        .min(0)
+        .optional()
+        .describe(
+          'Only guilds in this shard, 0 to max_concurrency - 1; required for large bot sharding',
+        ),
     },
     run: (rest, query) =>
       rest.request('GET', '/users/@me/guilds', { query: { ...query, with_counts: true } }),

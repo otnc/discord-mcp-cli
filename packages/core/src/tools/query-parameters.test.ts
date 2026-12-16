@@ -36,7 +36,7 @@ const sentQuery = async (name: string, input: Record<string, unknown>) => {
 describe('query parameters', () => {
   it.each([
     ['discord_list_bans', { guild_id: GUILD, before: USER }, { before: USER }],
-    ['discord_list_guilds', { before: GUILD }, { before: GUILD }],
+    ['discord_list_guilds', { before: GUILD, shard: 0 }, { before: GUILD, shard: 0 }],
     [
       'discord_get_reactions',
       { channel_id: CHANNEL, message_id: MESSAGE, emoji: '👍', type: 'burst' },
@@ -61,6 +61,12 @@ describe('query parameters', () => {
     ['discord_execute_github_webhook', { event: 'push', payload: {}, wait: true }, { wait: true }],
   ])('%s sends the query it was missing', async (name, input, expected) => {
     expect(await sentQuery(name, input)).toMatchObject(expected)
+  })
+
+  it('rejects a negative or fractional guild shard', () => {
+    const input = z.object(toolNamed('discord_list_guilds').input)
+    expect(input.safeParse({ shard: -1 }).success).toBe(false)
+    expect(input.safeParse({ shard: 0.5 }).success).toBe(false)
   })
 
   it('lists every gift code when no SKU is given', async () => {
