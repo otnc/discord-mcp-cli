@@ -5,11 +5,13 @@ import { defineTool } from '../define-tool'
 import { imageDataUri, messageContent, snowflake, splitContent } from '../fields'
 import { messageComponents } from '../message-components'
 import {
+  attachmentIdsOf,
+  editedAttachments,
   flagBits,
   keepAttachments,
-  keptAttachments,
   messageFlags,
   tts,
+  updateAttachments,
   withComponents,
 } from '../message-options'
 import { messagePoll } from '../message-poll'
@@ -169,10 +171,14 @@ export const webhookTools = [
     toolset: 'default',
     command: ['webhook', 'edit-message'],
     title: 'Edit a webhook message',
-    description: 'Edit a message that the webhook sent. Fields left out stay as they are.',
+    description:
+      'Edit a message that the webhook sent: its content, embeds, components, poll and flags, which attachments stay and their alt text or spoiler, and new files to add. Fields left out stay as they are.',
     profileTypes: WEBHOOK_ONLY,
     access: 'write',
-    routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}'],
+    routes: [
+      'PATCH /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}',
+      'GET /webhooks/{webhook_id}/{webhook_token}/messages/{message_id}',
+    ],
     input: {
       message_id: snowflake('Message'),
       thread_id: threadId,
@@ -181,12 +187,24 @@ export const webhookTools = [
       poll: messagePoll,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
       keep_attachments: keepAttachments,
+      update_attachments: updateAttachments,
+      files: messageFiles.describe('Files to add to the message'),
     },
-    run: (rest, { message_id, thread_id, flags, keep_attachments, ...body }) =>
-      rest.request('PATCH', `/messages/${message_id}`, {
+    run: async (
+      rest,
+      { message_id, thread_id, flags, keep_attachments, update_attachments, files, ...body },
+    ) => {
+      const path = `/messages/${message_id}`
+      const { attachments, uploads } = await editedAttachments(
+        { keep: keep_attachments, changes: update_attachments, files },
+        async () => attachmentIdsOf(await rest.request('GET', path, { query: { thread_id } })),
+      )
+      return rest.request('PATCH', path, {
         query: { thread_id, with_components: withComponents(body.components) },
-        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
-      }),
+        body: { ...body, flags: flagBits(flags), attachments },
+        files: uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_webhook_message',

@@ -84,7 +84,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/channels/{channel_id}/messages/pins` | list_pins | `discord_get_pins` | 2026-12-15 |
 | PUT | `/channels/{channel_id}/messages/pins/{message_id}` | create_pin | `discord_pin_message` | 2026-12-15 |
 | DELETE | `/channels/{channel_id}/messages/pins/{message_id}` | delete_pin | `discord_unpin_message` | 2026-12-15 |
-| GET | `/channels/{channel_id}/messages/{message_id}` | get_message | `discord_get_message` | 2026-12-15 |
+| GET | `/channels/{channel_id}/messages/{message_id}` | get_message | `discord_get_message`, `discord_edit_message` | 2026-12-15 |
 | PATCH | `/channels/{channel_id}/messages/{message_id}` | update_message | `discord_edit_message` | 2026-12-15 |
 | DELETE | `/channels/{channel_id}/messages/{message_id}` | delete_message | `discord_delete_message` | 2026-12-15 |
 | POST | `/channels/{channel_id}/messages/{message_id}/crosspost` | crosspost_message | `discord_crosspost_message` |  |
@@ -357,10 +357,10 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | PATCH | `/webhooks/{webhook_id}/{webhook_token}` | update_webhook_by_token | `discord_edit_this_webhook` | 2026-12-15 |
 | DELETE | `/webhooks/{webhook_id}/{webhook_token}` | delete_webhook_by_token | `discord_delete_this_webhook` | 2026-12-15 |
 | POST | `/webhooks/{webhook_id}/{webhook_token}/github` | execute_github_compatible_webhook | `discord_execute_github_webhook` | 2026-12-15 |
-| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | get_original_webhook_message | `discord_get_interaction_response` |  |
+| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | get_original_webhook_message | `discord_get_interaction_response`, `discord_edit_interaction_response` |  |
 | PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | update_original_webhook_message | `discord_edit_interaction_response` |  |
 | DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | delete_original_webhook_message | `discord_delete_interaction_response` |  |
-| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | get_webhook_message | `discord_get_webhook_message` | 2026-12-15 |
+| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | get_webhook_message | `discord_get_webhook_message`, `discord_edit_webhook_message` | 2026-12-15 |
 | PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | update_webhook_message | `discord_edit_webhook_message` | 2026-12-15 |
 | DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | delete_webhook_message | `discord_delete_webhook_message` | 2026-12-15 |
 | POST | `/webhooks/{webhook_id}/{webhook_token}/slack` | execute_slack_compatible_webhook | `discord_execute_slack_webhook` | 2026-12-15 |

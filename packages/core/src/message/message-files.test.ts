@@ -33,11 +33,11 @@ describe('attachmentUploads', () => {
   it('numbers the attachments in upload order and keeps their bytes', async () => {
     const { attachments, uploads } = attachmentUploads([
       { filename: 'review.md', text: '# Résumé', description: 'The review' },
-      { filename: 'chart.png', data: 'data:image/png;base64,iVBORw0KGgo=' },
+      { filename: 'chart.png', data: 'data:image/png;base64,iVBORw0KGgo=', is_spoiler: true },
     ])
     expect(attachments).toEqual([
-      { id: 0, filename: 'review.md', description: 'The review' },
-      { id: 1, filename: 'chart.png', description: undefined },
+      { id: 0, filename: 'review.md', description: 'The review', is_spoiler: undefined },
+      { id: 1, filename: 'chart.png', description: undefined, is_spoiler: true },
     ])
     expect(uploads.map(({ name }) => name)).toEqual(['review.md', 'chart.png'])
     expect(await uploads[0]?.data.text()).toBe('# Résumé')

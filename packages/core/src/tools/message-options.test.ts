@@ -110,6 +110,82 @@ describe('message options', () => {
     expect(options?.body?.attachments).toBeUndefined()
   })
 
+  const KEPT = '423456789012345678'
+  const OTHER = '523456789012345678'
+
+  /** Runs an edit tool against a message that carries KEPT and OTHER, and returns each request. */
+  const editRequests = async (name: string, input: Record<string, unknown>) => {
+    const tool = toolNamed(name)
+    const request = vi.fn(
+      async (..._args: unknown[]): Promise<unknown> => ({
+        attachments: [{ id: KEPT }, { id: OTHER }],
+      }),
+    )
+    await tool.run(
+      { request } as unknown as RestClient,
+      z.object(tool.input).parse(input) as never,
+      withoutGatewayStore('unused'),
+    )
+    return request.mock.calls.map(([method, , options]) => ({
+      method,
+      ...(options as { body?: Record<string, unknown>; files?: { name: string }[] }),
+    }))
+  }
+
+  it('lists the kept attachments with their changes before the new files of an edit', async () => {
+    const requests = await editRequests('discord_edit_message', {
+      channel_id: CHANNEL,
+      message_id: MESSAGE,
+      keep_attachments: [KEPT],
+      update_attachments: [{ id: KEPT, description: 'Alt', is_spoiler: true }],
+      files: [{ filename: 'new.md', text: 'new', is_spoiler: true }],
+    })
+    expect(requests.map(({ method }) => method)).toEqual(['PATCH'])
+    expect(requests[0]?.body?.attachments).toEqual([
+      { id: KEPT, description: 'Alt', is_spoiler: true },
+      { id: 0, filename: 'new.md', description: undefined, is_spoiler: true },
+    ])
+    expect(requests[0]?.files?.map(({ name }) => name)).toEqual(['new.md'])
+  })
+
+  // Discord removes every attachment the edit does not list, so adding files alone would drop the old ones.
+  it.each([
+    ['discord_edit_message', { channel_id: CHANNEL, message_id: MESSAGE }],
+    ['discord_edit_webhook_message', { message_id: MESSAGE }],
+    ['discord_edit_interaction_response', { application_id: CHANNEL, interaction_token: 'token' }],
+  ])('keeps every attachment already on the message when %s adds files', async (name, input) => {
+    const requests = await editRequests(name, {
+      ...input,
+      files: [{ filename: 'new.md', text: 'new' }],
+    })
+    expect(requests.map(({ method }) => method)).toEqual(['GET', 'PATCH'])
+    expect(requests[1]?.body?.attachments).toEqual([
+      { id: KEPT },
+      { id: OTHER },
+      { id: 0, filename: 'new.md', description: undefined, is_spoiler: undefined },
+    ])
+  })
+
+  it('keeps every attachment when an edit only changes one of them', async () => {
+    const requests = await editRequests('discord_edit_message', {
+      channel_id: CHANNEL,
+      message_id: MESSAGE,
+      update_attachments: [{ id: OTHER, is_spoiler: false }],
+    })
+    expect(requests[1]?.body?.attachments).toEqual([{ id: KEPT }, { id: OTHER, is_spoiler: false }])
+  })
+
+  it('refuses to change an attachment that the edit removes', async () => {
+    await expect(
+      editRequests('discord_edit_message', {
+        channel_id: CHANNEL,
+        message_id: MESSAGE,
+        keep_attachments: [KEPT],
+        update_attachments: [{ id: OTHER, description: 'Alt' }],
+      }),
+    ).rejects.toThrow(OTHER)
+  })
+
   // Without with_components, Discord drops the components a webhook sends.
   it.each([
     ['discord_execute_webhook', {}],

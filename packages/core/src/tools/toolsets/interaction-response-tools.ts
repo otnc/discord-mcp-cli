@@ -1,13 +1,16 @@
 import { z } from 'zod'
+import { messageFiles } from '../../message/message-files'
 import { defineTool } from '../define-tool'
 import { allowedMentions, messageContent, snowflake } from '../fields'
 import { messageComponents } from '../message-components'
 import { messageEmbeds } from '../message-embeds'
 import {
+  attachmentIdsOf,
+  editedAttachments,
   flagBits,
   keepAttachments,
-  keptAttachments,
   messageFlags,
+  updateAttachments,
   withComponents,
 } from '../message-options'
 import { messagePoll } from '../message-poll'
@@ -115,10 +118,13 @@ export const interactionResponseTools = [
     command: ['interaction-response', 'edit'],
     title: 'Edit an interaction response',
     description:
-      'Change the first response to an interaction, such as to fill in a deferred one. Fields left out stay as they are.',
+      'Change the first response to an interaction, such as to fill in a deferred one: its content, embeds, components, poll and flags, which attachments stay and their alt text or spoiler, and new files to add. Fields left out stay as they are.',
     profileTypes: BOT_ONLY,
     access: 'write',
-    routes: ['PATCH /webhooks/{webhook_id}/{webhook_token}/messages/@original'],
+    routes: [
+      'PATCH /webhooks/{webhook_id}/{webhook_token}/messages/@original',
+      'GET /webhooks/{webhook_id}/{webhook_token}/messages/@original',
+    ],
     input: {
       ...original,
       ...messageContent,
@@ -126,15 +132,33 @@ export const interactionResponseTools = [
       poll: messagePoll,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
       keep_attachments: keepAttachments,
+      update_attachments: updateAttachments,
+      files: messageFiles.describe('Files to add to the response'),
     },
-    run: (
+    run: async (
       rest,
-      { application_id, interaction_token, thread_id, flags, keep_attachments, ...body },
-    ) =>
-      rest.request('PATCH', originalPath(application_id, interaction_token), {
+      {
+        application_id,
+        interaction_token,
+        thread_id,
+        flags,
+        keep_attachments,
+        update_attachments,
+        files,
+        ...body
+      },
+    ) => {
+      const path = originalPath(application_id, interaction_token)
+      const { attachments, uploads } = await editedAttachments(
+        { keep: keep_attachments, changes: update_attachments, files },
+        async () => attachmentIdsOf(await rest.request('GET', path, { query: { thread_id } })),
+      )
+      return rest.request('PATCH', path, {
         query: { thread_id, with_components: withComponents(body.components) },
-        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
-      }),
+        body: { ...body, flags: flagBits(flags), attachments },
+        files: uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_interaction_response',

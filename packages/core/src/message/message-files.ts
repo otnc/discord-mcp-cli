@@ -10,6 +10,7 @@ const fileFields = {
       'Name with its extension, such as chart.png; an embed shows it as attachment://chart.png',
     ),
   description: z.string().max(1024).optional().describe('Alt text of the file'),
+  is_spoiler: z.boolean().optional().describe('Blur the file until clicked'),
 }
 
 /**
@@ -48,7 +49,12 @@ export type MessageFile = NonNullable<z.infer<typeof messageFiles>>[number]
  * await rest.request('POST', `/channels/${channelId}/messages`, { body: { attachments }, files: uploads })
  */
 export const attachmentUploads = (files: readonly MessageFile[]) => ({
-  attachments: files.map(({ filename, description }, id) => ({ id, filename, description })),
+  attachments: files.map(({ filename, description, is_spoiler }, id) => ({
+    id,
+    filename,
+    description,
+    is_spoiler,
+  })),
   uploads: files.map(
     (file): FileAttachment => ({
       name: file.filename,

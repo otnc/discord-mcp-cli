@@ -15,14 +15,16 @@ import {
 } from '../fields'
 import { messageComponents } from '../message-components'
 import {
+  attachmentIdsOf,
+  editedAttachments,
   flagBits,
   keepAttachments,
-  keptAttachments,
   messageFlags,
   messageNonce,
   sharedClientTheme,
   stickerIds,
   tts,
+  updateAttachments,
 } from '../message-options'
 import { messagePoll } from '../message-poll'
 import { idList, searchFilters, searchQuery } from '../search-filters'
@@ -170,10 +172,14 @@ export const messageTools = [
     toolset: 'default',
     command: ['message', 'edit'],
     title: 'Edit a message',
-    description: 'Edit a message the account sent. Fields left out stay as they are.',
+    description:
+      'Edit a message the account sent: its content, embeds, components and flags, which attachments stay and their alt text or spoiler, and new files to add. Fields left out stay as they are.',
     profileTypes: BOT_OR_USER,
     access: 'write',
-    routes: ['PATCH /channels/{channel_id}/messages/{message_id}'],
+    routes: [
+      'PATCH /channels/{channel_id}/messages/{message_id}',
+      'GET /channels/{channel_id}/messages/{message_id}',
+    ],
     input: {
       channel_id: snowflake('Channel'),
       message_id: snowflake('Message'),
@@ -181,11 +187,23 @@ export const messageTools = [
       components: messageComponents,
       flags: messageFlags(['SUPPRESS_EMBEDS', 'IS_COMPONENTS_V2']),
       keep_attachments: keepAttachments,
+      update_attachments: updateAttachments,
+      files: messageFiles.describe('Files to add to the message'),
     },
-    run: (rest, { channel_id, message_id, flags, keep_attachments, ...body }) =>
-      rest.request('PATCH', `/channels/${channel_id}/messages/${message_id}`, {
-        body: { ...body, flags: flagBits(flags), attachments: keptAttachments(keep_attachments) },
-      }),
+    run: async (
+      rest,
+      { channel_id, message_id, flags, keep_attachments, update_attachments, files, ...body },
+    ) => {
+      const path = `/channels/${channel_id}/messages/${message_id}`
+      const { attachments, uploads } = await editedAttachments(
+        { keep: keep_attachments, changes: update_attachments, files },
+        async () => attachmentIdsOf(await rest.request('GET', path)),
+      )
+      return rest.request('PATCH', path, {
+        body: { ...body, flags: flagBits(flags), attachments },
+        files: uploads,
+      })
+    },
   }),
   defineTool({
     name: 'discord_delete_message',
