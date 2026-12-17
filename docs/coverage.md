@@ -377,7 +377,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | POST | `/auth/sessions/logout` | Logout Auth Sessions | `discord_log_out_sessions` |  |
 | GET | `/channels/{channel_id}/application-command-index` | Get Channel Application Command Index | `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command` |  |
 | GET | `/channels/{channel_id}/messages/search` | Search Channel Messages | `discord_search_dm_messages` |  |
-| POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read` |  |
+| POST | `/channels/{channel_id}/messages/{message_id}/ack` | Acknowledge Message | `discord_mark_read`, `discord_mark_unread` |  |
 | POST | `/channels/{channel_id}/pins/ack` | Acknowledge Pinned Messages | `discord_mark_pins_read` |  |
 | PUT | `/channels/{channel_id}/polls/{message_id}/answers/@me` | Create Poll Vote | `discord_vote_poll` |  |
 | PUT | `/channels/{channel_id}/recipients/@me` | Update Message Request | `discord_accept_message_request` |  |

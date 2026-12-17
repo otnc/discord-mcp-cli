@@ -35,6 +35,14 @@ const GuildChannelsSchema = z.array(
   z.looseObject({ id: z.string(), last_message_id: z.string().nullable().optional() }),
 )
 
+const lastViewed = z
+  .int()
+  .min(0)
+  .optional()
+  .describe(
+    'The day the channel was last viewed, counted in days from the Discord epoch; the client sends it when it differs from the stored value',
+  )
+
 export const userReadStateTools = [
   defineTool({
     name: 'discord_mark_read',
@@ -46,10 +54,46 @@ export const userReadStateTools = [
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['POST /channels/{channel_id}/messages/{message_id}/ack'],
-    input: { channel_id: snowflake('Channel'), message_id: snowflake('Message') },
-    run: (rest, { channel_id, message_id }) =>
+    input: {
+      channel_id: snowflake('Channel'),
+      message_id: snowflake('Message'),
+      last_viewed: lastViewed,
+    },
+    run: (rest, { channel_id, message_id, last_viewed }) =>
       rest.request('POST', `/channels/${channel_id}/messages/${message_id}/ack`, {
-        body: { token: null },
+        body: { token: null, ...(last_viewed === undefined ? {} : { last_viewed }) },
+      }),
+  }),
+  defineTool({
+    name: 'discord_mark_unread',
+    toolset: 'user-read-states',
+    command: ['message', 'mark-unread'],
+    title: 'Mark a channel unread',
+    description:
+      'Move the read position of a channel or DM back to a message, so the messages after it show as unread on every device, as marking a message unread in the client does.',
+    profileTypes: USER_ONLY,
+    access: 'write',
+    routes: ['POST /channels/{channel_id}/messages/{message_id}/ack'],
+    input: {
+      channel_id: snowflake('Channel'),
+      message_id: snowflake('Message').describe(
+        'The last message that stays read; later messages show as unread',
+      ),
+      mention_count: z
+        .int()
+        .min(0)
+        .optional()
+        .describe('Mentions after that message, to restore the mention badge'),
+      last_viewed: lastViewed,
+    },
+    run: (rest, { channel_id, message_id, mention_count, last_viewed }) =>
+      rest.request('POST', `/channels/${channel_id}/messages/${message_id}/ack`, {
+        body: {
+          token: null,
+          manual: true,
+          ...(mention_count === undefined ? {} : { mention_count }),
+          ...(last_viewed === undefined ? {} : { last_viewed }),
+        },
       }),
   }),
   defineTool({

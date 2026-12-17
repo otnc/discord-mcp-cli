@@ -393,6 +393,31 @@ describe('allTools', () => {
       `/channels/${CHANNEL}/messages/${USER}/ack`,
       { body: { token: null } },
     ])
+    const { call: withLastViewed } = await runTool('discord_mark_read', {
+      channel_id: CHANNEL,
+      message_id: USER,
+      last_viewed: 4017,
+    })
+    expect(withLastViewed?.[2]).toEqual({ body: { token: null, last_viewed: 4017 } })
+  })
+
+  it('marks a channel unread with a manual ack and its mention count', async () => {
+    const { call } = await runTool('discord_mark_unread', {
+      channel_id: CHANNEL,
+      message_id: USER,
+      mention_count: 2,
+      last_viewed: 4017,
+    })
+    expect(call).toEqual([
+      'POST',
+      `/channels/${CHANNEL}/messages/${USER}/ack`,
+      { body: { token: null, manual: true, mention_count: 2, last_viewed: 4017 } },
+    ])
+    const { call: bare } = await runTool('discord_mark_unread', {
+      channel_id: CHANNEL,
+      message_id: USER,
+    })
+    expect(bare?.[2]).toEqual({ body: { token: null, manual: true } })
   })
 
   it('asks a person before any billing, gift or quest tool changes something', () => {

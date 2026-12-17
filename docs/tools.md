@@ -32,7 +32,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`user-relationships`](#user-relationships) | 11 |
 | [`user-dms`](#user-dms) | 8 |
 | [`user-profile`](#user-profile) | 9 |
-| [`user-read-states`](#user-read-states) | 6 |
+| [`user-read-states`](#user-read-states) | 7 |
 | [`user-billing`](#user-billing) | 7 |
 | [`user-gifts`](#user-gifts) | 6 |
 | [`user-quests`](#user-quests) | 7 |
@@ -367,6 +367,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | Tool | Command | Profiles | Kind | What it does |
 | --- | --- | --- | --- | --- |
 | `discord_mark_read` | `discord-cli message mark-read` | user | write | Mark a channel read |
+| `discord_mark_unread` | `discord-cli message mark-unread` | user | write | Mark a channel unread |
 | `discord_mark_many_read` | `discord-cli message mark-many-read` | user | write | Mark many channels read |
 | `discord_mark_guild_read` | `discord-cli guild mark-read` | user | write | Mark a guild read |
 | `discord_mark_pins_read` | `discord-cli pin mark-read` | user | write | Mark pins read |
