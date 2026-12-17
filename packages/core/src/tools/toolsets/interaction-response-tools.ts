@@ -2,17 +2,15 @@ import { z } from 'zod'
 import { messageFiles } from '../../message/message-files'
 import { defineTool } from '../define-tool'
 import { allowedMentions, messageContent, snowflake } from '../fields'
-import { messageComponents } from '../message-components'
-import { messageEmbeds } from '../message-embeds'
 import {
   attachmentIdsOf,
   editedAttachments,
-  flagBits,
   keepAttachments,
-  messageFlags,
   updateAttachments,
-  withComponents,
-} from '../message-options'
+} from '../message-attachments'
+import { messageComponents } from '../message-components'
+import { messageEmbeds } from '../message-embeds'
+import { flagBits, messageFlags, withComponents } from '../message-options'
 import { messagePoll } from '../message-poll'
 
 const BOT_ONLY = ['bot'] as const

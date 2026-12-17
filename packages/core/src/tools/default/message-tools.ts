@@ -13,18 +13,20 @@ import {
   snowflake,
   splitContent,
 } from '../fields'
-import { messageComponents } from '../message-components'
 import {
   attachmentIdsOf,
   editedAttachments,
-  flagBits,
   keepAttachments,
+  updateAttachments,
+} from '../message-attachments'
+import { messageComponents } from '../message-components'
+import {
+  flagBits,
   messageFlags,
   messageNonce,
   sharedClientTheme,
   stickerIds,
   tts,
-  updateAttachments,
 } from '../message-options'
 import { messagePoll } from '../message-poll'
 import { idList, searchFilters, searchQuery } from '../search-filters'
