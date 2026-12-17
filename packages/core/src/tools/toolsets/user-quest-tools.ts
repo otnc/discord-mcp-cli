@@ -94,14 +94,21 @@ export const userQuestTools = [
     confirmation: ({ quest_id, areas }) =>
       `Stop showing quest ${quest_id} ${areas === undefined ? 'everywhere it can be dismissed' : `in ${areas.join(', ')}`}?`,
     // One request per area, in turn. Each answer is the whole status, so the last one is current.
-    run: (rest, { quest_id, areas = Object.keys(DISMISSIBLE_AREAS) as DismissibleArea[] }) =>
-      areas.reduce<Promise<unknown>>(async (previous, area) => {
-        await previous
-        return rest.request(
-          'POST',
-          `/quests/${quest_id}/dismissible-content/${DISMISSIBLE_AREAS[area]}/dismiss`,
+    run: async (
+      rest,
+      { quest_id, areas = Object.keys(DISMISSIBLE_AREAS) as DismissibleArea[] },
+    ) => {
+      const statuses: unknown[] = []
+      for (const area of areas) {
+        statuses.push(
+          await rest.request(
+            'POST',
+            `/quests/${quest_id}/dismissible-content/${DISMISSIBLE_AREAS[area]}/dismiss`,
+          ),
         )
-      }, Promise.resolve()),
+      }
+      return statuses.at(-1)
+    },
   }),
   defineTool({
     name: 'discord_accept_quest',

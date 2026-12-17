@@ -3,17 +3,14 @@ import { attachmentUploads, messageFiles } from '../../message/message-files'
 import { sendInParts } from '../../message/send-in-parts'
 import { defineTool } from '../define-tool'
 import { imageDataUri, messageContent, snowflake, splitContent } from '../fields'
-import { messageComponents } from '../message-components'
 import {
   attachmentIdsOf,
   editedAttachments,
-  flagBits,
   keepAttachments,
-  messageFlags,
-  tts,
   updateAttachments,
-  withComponents,
-} from '../message-options'
+} from '../message-attachments'
+import { messageComponents } from '../message-components'
+import { flagBits, messageFlags, tts, withComponents } from '../message-options'
 import { messagePoll } from '../message-poll'
 
 const WEBHOOK_ONLY = ['webhook'] as const
