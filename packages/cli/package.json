@@ -1,6 +1,6 @@
 {
   "name": "@djsk/discord-cli",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Discord operations from the command line, with bot, webhook and OAuth2 auth",
   "keywords": [
     "discord",
