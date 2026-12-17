@@ -107,6 +107,9 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_edit_bot_user: [{ username: 'helper' }],
   discord_edit_connection: [{ visibility: 1 }],
   discord_edit_member_voice: [{ mute: true }],
+  discord_edit_message: [{}, { files: [{ filename: 'x', text: 'x' }] }],
+  discord_edit_webhook_message: [{}, { files: [{ filename: 'x', text: 'x' }] }],
+  discord_edit_interaction_response: [{}, { files: [{ filename: 'x', text: 'x' }] }],
   discord_edit_profile: [{ global_name: 'x' }, { bio: 'x' }],
   discord_edit_guild_profile: [{ accent_color: 1 }],
   discord_set_event_interest: [{ interested: true }, { interested: false }],
@@ -158,6 +161,8 @@ const fakeResponse = (path: string, query: unknown) => {
       })),
     }
   }
+  // A single message, read before an edit that adds files.
+  if (/\/messages\/(\d+|@original)$/.test(path)) return { attachments: [] }
   if (path.endsWith('/messages/search')) return { total_results: 0, messages: [] }
   if (path.endsWith('/member-verification')) {
     return { version: null, form_fields: [{ field_type: 'TERMS', label: 'Rules', required: true }] }
