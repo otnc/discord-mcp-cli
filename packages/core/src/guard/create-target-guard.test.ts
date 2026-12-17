@@ -169,4 +169,19 @@ describe('createTargetGuard', () => {
     const { rest } = createRest()
     await guardWith({ guilds: [GUILD] }).check(rest, 'discord_search_messages', { guild_id: GUILD })
   })
+
+  it('refuses to publish an allowed announcement channel into a channel elsewhere', async () => {
+    const { rest } = createRest()
+    const guard = guardWith({ channels: [CHANNEL] })
+    await guard.check(rest, 'discord_follow_channel', {
+      channel_id: CHANNEL,
+      webhook_channel_id: THREAD,
+    })
+    await expect(
+      guard.check(rest, 'discord_follow_channel', {
+        channel_id: CHANNEL,
+        webhook_channel_id: OTHER_CHANNEL,
+      }),
+    ).rejects.toThrow(`Channel ${OTHER_CHANNEL} is outside`)
+  })
 })
