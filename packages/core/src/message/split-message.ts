@@ -1,13 +1,15 @@
 /** The most characters a regular message can hold. */
 export const MESSAGE_CONTENT_LIMIT = 2000
 
-const FENCE = /```(\w*)/g
+// A language is a short word that ends the fence's line. Taking any word as one would
+// reopen the block with it at the start of every part, which can outgrow the part itself.
+const FENCE = /```(?:(\w{1,32})(?=\n))?/g
 const FENCE_CLOSE = '\n```'
 
 /** The opening fence, such as "```ts", of a code block left open at the end of `text`. */
 const openFenceAfter = (text: string, openFence: string) => {
   let open = openFence
-  for (const [, language] of text.matchAll(FENCE)) open = open ? '' : `\`\`\`${language}`
+  for (const [, language = ''] of text.matchAll(FENCE)) open = open ? '' : `\`\`\`${language}`
   return open
 }
 
@@ -29,7 +31,8 @@ const breakPoint = (text: string, requestedBudget: number) => {
  * Splits text into parts that each fit in one message, breaking at a line
  * break, else at a space, else mid-word without cutting a surrogate pair. A
  * code block that spans a break is closed at the end of the part and reopened,
- * with its language, at the start of the next one.
+ * with its language, at the start of the next one. Whitespace left after the
+ * last break is dropped rather than sent as a part of its own.
  *
  * @example
  * for (const content of splitMessage(longText)) {
@@ -55,6 +58,8 @@ export const splitMessage = (text: string, maxLength = MESSAGE_CONTENT_LIMIT) =>
     }
     parts.push(prefix + rest.slice(0, cut.end) + (fenceAfter ? FENCE_CLOSE : ''))
     rest = rest.slice(cut.next)
+    // Discord refuses a message of only whitespace, which a trailing line break would leave.
+    if (rest.trim() === '') return parts
     openFence = fenceAfter
   }
 }
