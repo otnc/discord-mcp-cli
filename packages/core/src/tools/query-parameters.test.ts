@@ -37,6 +37,7 @@ describe('query parameters', () => {
   it.each([
     ['discord_list_bans', { guild_id: GUILD, before: USER }, { before: USER }],
     ['discord_list_guilds', { before: GUILD }, { before: GUILD }],
+    ['discord_list_guilds', { shard: 3 }, { shard: 3 }],
     [
       'discord_get_reactions',
       { channel_id: CHANNEL, message_id: MESSAGE, emoji: '👍', type: 'burst' },
