@@ -233,8 +233,19 @@ export const guildAdminTools = [
     profileTypes: BOT_OR_USER,
     access: 'read',
     routes: ['GET /guilds/{guild_id}/integrations'],
-    input: guild,
-    run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/integrations`),
+    input: {
+      ...guild,
+      has_commands: z
+        .boolean()
+        .optional()
+        .describe('Only application integrations with registered commands'),
+      include_role_connections_metadata: z
+        .boolean()
+        .optional()
+        .describe('Include the role connection metadata of each integration'),
+    },
+    run: (rest, { guild_id, ...query }) =>
+      rest.request('GET', `/guilds/${guild_id}/integrations`, { query }),
   }),
   defineTool({
     name: 'discord_delete_integration',

@@ -8,6 +8,21 @@ const giftCode = z
   .regex(/^[A-Za-z0-9]{8,32}$/)
   .describe('Gift code, the part after discord.gift/')
 
+const GIFT_STYLES = {
+  snowglobe: 1,
+  box: 2,
+  cup: 3,
+  standard_box: 4,
+  cake: 5,
+  chest: 6,
+  coffee: 7,
+  seasonal_standard_box: 8,
+  seasonal_cake: 9,
+  seasonal_chest: 10,
+  seasonal_coffee: 11,
+  nitroween_standard: 12,
+} as const
+
 export const userGiftTools = [
   defineTool({
     name: 'discord_list_giftable_entitlements',
@@ -52,10 +67,16 @@ export const userGiftTools = [
     profileTypes: USER_ONLY,
     access: 'read',
     routes: ['GET /entitlements/gift-codes/{code}'],
-    input: { gift_code: giftCode },
-    run: (rest, { gift_code }) =>
+    input: {
+      gift_code: giftCode,
+      with_application: z
+        .boolean()
+        .optional()
+        .describe('Include the application object in the SKU of the gift code'),
+    },
+    run: (rest, { gift_code, with_application }) =>
       rest.request('GET', `/entitlements/gift-codes/${gift_code}`, {
-        query: { with_subscription_plan: true },
+        query: { with_subscription_plan: true, with_application },
       }),
   }),
   defineTool({
@@ -71,9 +92,29 @@ export const userGiftTools = [
     input: {
       sku_id: snowflake('SKU'),
       subscription_plan_id: snowflake('Subscription plan').optional(),
+      gift_style: z
+        .enum([
+          'snowglobe',
+          'box',
+          'cup',
+          'standard_box',
+          'cake',
+          'chest',
+          'coffee',
+          'seasonal_standard_box',
+          'seasonal_cake',
+          'seasonal_chest',
+          'seasonal_coffee',
+          'nitroween_standard',
+        ])
+        .optional()
+        .describe('Style of the gift code, such as box or cake'),
     },
     confirmation: ({ sku_id }) => `Create a gift code from your SKU ${sku_id}?`,
-    run: (rest, body) => rest.request('POST', '/users/@me/entitlements/gift-codes', { body }),
+    run: (rest, { gift_style, ...body }) =>
+      rest.request('POST', '/users/@me/entitlements/gift-codes', {
+        body: { ...body, gift_style: gift_style && GIFT_STYLES[gift_style] },
+      }),
   }),
   defineTool({
     name: 'discord_revoke_gift_code',

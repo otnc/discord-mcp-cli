@@ -5,6 +5,12 @@ import { auditLogReason, BOT_OR_USER, imageDataUri, snowflake, USER_ONLY } from 
 const rgb = z.int().min(0).max(0xffffff)
 
 const roleSettings = {
+  description: z
+    .string()
+    .max(90)
+    .nullable()
+    .optional()
+    .describe('Description of the role, up to 90 characters; null removes it'),
   permissions: z
     .string()
     .regex(/^\d+$/)
