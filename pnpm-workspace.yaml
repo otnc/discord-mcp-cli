@@ -6,7 +6,7 @@ catalog:
   '@types/node': ^22.20.8
   '@vitest/coverage-v8': ^5.1.2
   citty: ^0.2.2
-  discord-protos: ^1.2.444
+  discord-protos: ^1.2.451
   hono: ^4.13.0
   jsonc-parser: ^3.3.1
   migenv: ^0.4.0
@@ -15,8 +15,12 @@ catalog:
   '@modelcontextprotocol/hono': ^2.0.2
   '@modelcontextprotocol/server': ^2.5.0
   semver: ^7.8.6
-  top-user-agents: ^2.1.150
+  top-user-agents: ^2.1.151
   tsdown: ^0.23.10
   typescript: ^7.0.2
   vitest: ^5.1.2
   zod: ^4.6.7
+
+minimumReleaseAgeExclude:
+  - discord-protos
+  - top-user-agents

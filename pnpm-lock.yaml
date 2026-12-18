@@ -208,8 +208,8 @@ catalogs:
       specifier: ^0.2.2
       version: 0.2.2
     discord-protos:
-      specifier: ^1.2.444
-      version: 1.2.449
+      specifier: ^1.2.451
+      version: 1.2.451
     hono:
       specifier: ^4.13.0
       version: 4.13.23
@@ -223,7 +223,7 @@ catalogs:
       specifier: ^7.8.6
       version: 7.8.6
     top-user-agents:
-      specifier: ^2.1.150
+      specifier: ^2.1.151
       version: 2.1.151
     tsdown:
       specifier: ^0.23.10
@@ -274,7 +274,7 @@ importers:
         version: 0.2.2
       discord-protos:
         specifier: 'catalog:'
-        version: 1.2.449
+        version: 1.2.451
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
@@ -296,7 +296,7 @@ importers:
     dependencies:
       discord-protos:
         specifier: 'catalog:'
-        version: 1.2.449
+        version: 1.2.451
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
@@ -320,7 +320,7 @@ importers:
         version: 2.5.0
       discord-protos:
         specifier: 'catalog:'
-        version: 1.2.449
+        version: 1.2.451
       hono:
         specifier: 'catalog:'
         version: 4.13.23
@@ -922,8 +922,8 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  discord-protos@1.2.449:
-    resolution: {integrity: sha512-w8nkymgEYIOFcP73u/W1w6FrCo55m6H17IbV9Pu3TjLUU0yJTewA6T69vf3VhGYd4DE5pfMv157Lpt2dl/7ftg==}
+  discord-protos@1.2.451:
+    resolution: {integrity: sha512-YLG9FsrVD6+fZWqzPAvOpx5G5fKkMJRSAPmeoCoiPnPs7rrIDbk+2k/TQlXUjAn3nl5SlYLE5QvbdmMEi5SD3g==}
 
   empathic@2.1.0:
     resolution: {integrity: sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==}
@@ -1708,7 +1708,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  discord-protos@1.2.449:
+  discord-protos@1.2.451:
     dependencies:
       '@protobuf-ts/runtime': 2.11.1
 
