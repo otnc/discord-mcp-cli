@@ -172,16 +172,19 @@ export const applicationTools = [
         .describe('Up to 5 tags of up to 20 characters that describe the application'),
       interactions_endpoint_url: z
         .url()
+        .max(2048)
         .nullable()
         .optional()
         .describe('URL that receives interactions over HTTP instead of the Gateway'),
       role_connections_verification_url: z
         .url()
+        .max(2048)
         .nullable()
         .optional()
         .describe('URL where users connect their account for linked roles'),
       custom_install_url: z
         .url()
+        .max(2048)
         .nullable()
         .optional()
         .describe("Link the Add App button opens instead of Discord's own install link"),
@@ -200,6 +203,7 @@ export const applicationTools = [
       flags: z.int().min(0).optional().describe('Application flags that may be changed'),
       event_webhooks_url: z
         .url()
+        .max(2048)
         .nullable()
         .optional()
         .describe('URL that receives webhook events, such as an authorization'),

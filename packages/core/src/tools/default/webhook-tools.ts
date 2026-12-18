@@ -80,7 +80,7 @@ export const webhookTools = [
       ...messageContent,
       content: splitContent,
       username: z.string().min(1).max(80).optional().describe('Override the webhook name'),
-      avatar_url: z.url().optional().describe('Override the webhook avatar'),
+      avatar_url: z.url().max(2048).optional().describe('Override the webhook avatar'),
       thread_id: snowflake('Thread')
         .optional()
         .describe('Send to this thread of the webhook channel'),
@@ -274,6 +274,7 @@ export const webhookTools = [
         .describe("Name shown for this message instead of the webhook's"),
       icon_url: z
         .url()
+        .max(2048)
         .optional()
         .describe("URL of an avatar shown for this message instead of the webhook's"),
       attachments: slackAttachments,

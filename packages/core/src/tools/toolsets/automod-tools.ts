@@ -68,6 +68,7 @@ const actions = z
     }),
   )
   .min(1)
+  .max(5)
   .describe('What the rule does, such as [{"type":1}] to block the message')
 
 const rulePath = (guildId: string, ruleId: string) =>
