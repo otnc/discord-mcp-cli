@@ -63,6 +63,34 @@ describe('guild member actions of a user', () => {
     })
   })
 
+  it('reads the membership form through an invite, with the guild object', async () => {
+    const calls = await runTool('discord_get_member_verification', {
+      guild_id: GUILD,
+      invite_code: 'abc123',
+      with_guild: true,
+    })
+    expect(calls).toEqual([
+      [
+        'GET',
+        `/guilds/${GUILD}/member-verification`,
+        { query: { invite_code: 'abc123', with_guild: true } },
+      ],
+    ])
+  })
+
+  it('passes the invite code when reading the form to submit it', async () => {
+    const calls = await runTool(
+      'discord_submit_join_request',
+      { guild_id: GUILD, invite_code: 'abc123', responses: [true, 1, null] },
+      () => FORM,
+    )
+    expect(calls[0]).toEqual([
+      'GET',
+      `/guilds/${GUILD}/member-verification`,
+      { query: { invite_code: 'abc123' } },
+    ])
+  })
+
   it('refuses responses that do not match the form, naming its fields', async () => {
     await expect(
       runTool('discord_submit_join_request', { guild_id: GUILD, responses: [true] }, () => FORM),

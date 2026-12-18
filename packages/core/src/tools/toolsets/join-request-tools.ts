@@ -11,6 +11,14 @@ const MemberVerificationSchema = z.looseObject({
 
 const myJoinRequestPath = (guildId: string) => `/guilds/${guildId}/requests/@me`
 
+const inviteCode = z
+  .string()
+  .regex(/^[\w-]{1,64}$/)
+  .optional()
+  .describe(
+    'Invite code, such as abc123 from discord.gg/abc123; give it when reading the form through an invite, as a guild that is not discoverable may refuse without one',
+  )
+
 export const joinRequestTools = [
   defineTool({
     name: 'discord_get_member_verification',
@@ -22,8 +30,15 @@ export const joinRequestTools = [
     profileTypes: BOT_OR_USER,
     access: 'read',
     routes: ['GET /guilds/{guild_id}/member-verification'],
-    input: { guild_id: snowflake('Guild') },
-    run: (rest, { guild_id }) => rest.request('GET', `/guilds/${guild_id}/member-verification`),
+    input: {
+      guild_id: snowflake('Guild'),
+      invite_code: inviteCode,
+      with_guild: z.boolean().optional().describe('Include the guild object in the result'),
+    },
+    run: (rest, { guild_id, invite_code, with_guild }) =>
+      rest.request('GET', `/guilds/${guild_id}/member-verification`, {
+        query: { invite_code, with_guild },
+      }),
   }),
   defineTool({
     name: 'discord_edit_member_verification',
@@ -156,6 +171,7 @@ export const joinRequestTools = [
     routes: ['GET /guilds/{guild_id}/member-verification', 'PUT /guilds/{guild_id}/requests/@me'],
     input: {
       guild_id: snowflake('Guild'),
+      invite_code: inviteCode,
       responses: z
         .array(z.union([z.boolean(), z.int().min(0), z.string().max(1000)]).nullable())
         .max(5)
@@ -163,9 +179,11 @@ export const joinRequestTools = [
           'One response per form field, in order: true to agree to the rules, the index of a multiple choice answer counting from 0, text for a question, or null to skip an optional field',
         ),
     },
-    run: async (rest, { guild_id, responses }) => {
+    run: async (rest, { guild_id, invite_code, responses }) => {
       const form = MemberVerificationSchema.parse(
-        await rest.request('GET', `/guilds/${guild_id}/member-verification`),
+        await rest.request('GET', `/guilds/${guild_id}/member-verification`, {
+          query: { invite_code },
+        }),
       )
       if (responses.length !== form.form_fields.length) {
         throw new Error(
