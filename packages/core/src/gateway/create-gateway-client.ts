@@ -20,9 +20,11 @@ export type GatewayClientOptions = {
   url: string
   /** Gateway version, sent as `?v=`. */
   version: number
-  /** Called for each Identify for its payload, so the properties of a user session stay current. */
-  identify: () => IdentifyPayload
-  connect?: (url: string) => GatewaySocket
+  /** Called for each Identify for its payload, so the properties of a user session stay current. Not called to resume. */
+  identify: () => IdentifyPayload | Promise<IdentifyPayload>
+  /** Called for each connection for the headers of its opening handshake, such as a user session's browser headers. */
+  handshakeHeaders?: () => Record<string, string> | Promise<Record<string, string>>
+  connect?: (url: string, headers: Record<string, string>) => GatewaySocket
   /** Source of the heartbeat jitter and reconnect delays; `Math.random` unless a test fixes it. */
   random?: () => number
 }
@@ -109,12 +111,15 @@ export const createGatewayClient = ({
   url,
   version,
   identify,
-  connect = (target) => new WebSocket(target),
+  handshakeHeaders = () => ({}),
+  // Node's WebSocket (undici) takes headers beside the protocols; browsers' does not.
+  connect = (target, headers) => new WebSocket(target, { headers }),
   random = Math.random,
 }: GatewayClientOptions) => {
   const events = new EventEmitter<GatewayEvents>()
   let socket: GatewaySocket | undefined
-  let session: { id: string; resumeUrl: string } | undefined
+  let session: { id: string; resumeUrl: string; token: string } | undefined
+  let identifiedToken: string | undefined
   let seq: number | null = null
   let heartbeatTimer: ReturnType<typeof setTimeout> | undefined
   let reopenTimer: ReturnType<typeof setTimeout> | undefined
@@ -123,6 +128,13 @@ export const createGatewayClient = ({
   let stopped = false
 
   const send = (op: number, d: unknown) => socket?.send(JSON.stringify({ op, d }))
+
+  const sendIdentify = async (target: GatewaySocket) => {
+    const payload = await identify()
+    if (target !== socket) return
+    identifiedToken = payload.token
+    send(OPCODE.IDENTIFY, payload)
+  }
 
   const stopHeartbeat = () => clearTimeout(heartbeatTimer)
 
@@ -160,13 +172,17 @@ export const createGatewayClient = ({
     reopenAfter(reason, delayMs)
   }
 
-  const handle = (raw: unknown) => {
+  const handle = (raw: unknown, from: GatewaySocket) => {
     const payload = GatewayPayloadSchema.parse(JSON.parse(String(raw)))
     switch (payload.op) {
       case OPCODE.HELLO:
         startHeartbeat(HelloSchema.parse(payload.d).heartbeat_interval)
-        if (session) send(OPCODE.RESUME, { token: identify().token, session_id: session.id, seq })
-        else send(OPCODE.IDENTIFY, identify())
+        if (session) send(OPCODE.RESUME, { token: session.token, session_id: session.id, seq })
+        else {
+          sendIdentify(from).catch((error: Error) => {
+            if (from === socket) reconnect(`Could not build the Identify: ${error.message}`)
+          })
+        }
         return
       case OPCODE.HEARTBEAT_ACK:
         acknowledged = true
@@ -189,7 +205,12 @@ export const createGatewayClient = ({
         if (payload.s != null) seq = payload.s
         if (payload.t === 'READY') {
           const ready = ReadySchema.parse(payload.d)
-          session = { id: ready.session_id, resumeUrl: ready.resume_gateway_url }
+          if (identifiedToken === undefined) throw new Error('READY arrived before an Identify')
+          session = {
+            id: ready.session_id,
+            resumeUrl: ready.resume_gateway_url,
+            token: identifiedToken,
+          }
         }
         if (payload.t === 'READY' || payload.t === 'RESUMED') failedAttempts = 0
         if (payload.t != null) events.emit('dispatch', { t: payload.t, s: seq ?? 0, d: payload.d })
@@ -218,15 +239,16 @@ export const createGatewayClient = ({
     }
   }
 
-  const open = () => {
+  const connectSocket = async () => {
+    const headers = await handshakeHeaders()
     if (stopped) return
-    const opened = connect(withQuery(session?.resumeUrl ?? url, version))
+    const opened = connect(withQuery(session?.resumeUrl ?? url, version), headers)
     socket = opened
     // Events of a socket the client already gave up on are ignored.
     opened.addEventListener('message', ({ data }) => {
       if (opened !== socket) return
       try {
-        handle(data)
+        handle(data, opened)
       } catch (error) {
         reconnect(`Discord sent a payload the client could not read: ${(error as Error).message}`)
       }
@@ -234,6 +256,13 @@ export const createGatewayClient = ({
     opened.addEventListener('close', ({ code }) => {
       if (opened === socket) onClose(code)
     })
+  }
+
+  const open = () => {
+    if (stopped) return
+    connectSocket().catch((error: Error) =>
+      reopenAfter(`Could not prepare the connection: ${error.message}`, backoffMs()),
+    )
   }
 
   /** Ends the session for good: Discord forgets it and the client does not reconnect. */

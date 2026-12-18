@@ -26,7 +26,7 @@ const createUnlimitedRestClient = async (
           'User-Agent': botUserAgent,
         }),
       })
-      return { rest, warnings: [], superProperties: undefined }
+      return { rest, warnings: [], userClientHeaders: undefined }
     }
     case 'user': {
       const { userClientHeaders, warnings } = await resolveUserClientHeaders(
@@ -35,9 +35,12 @@ const createUnlimitedRestClient = async (
       const rest = createRestClient({
         ...options,
         baseUrl: restBaseUrl(profile.apiVersion),
-        headers: () => ({ ...userClientHeaders().headers, Authorization: profile.token.reveal() }),
+        headers: async () => ({
+          ...(await userClientHeaders()).headers,
+          Authorization: profile.token.reveal(),
+        }),
       })
-      return { rest, warnings, superProperties: () => userClientHeaders().superProperties }
+      return { rest, warnings, userClientHeaders }
     }
     case 'oauth': {
       const rest = createRestClient({
@@ -48,7 +51,7 @@ const createUnlimitedRestClient = async (
           'User-Agent': botUserAgent,
         }),
       })
-      return { rest, warnings: [], superProperties: undefined }
+      return { rest, warnings: [], userClientHeaders: undefined }
     }
     case 'webhook': {
       const rest = createRestClient({
@@ -56,7 +59,7 @@ const createUnlimitedRestClient = async (
         baseUrl: `https://discord.com/api/webhooks/${profile.id}/${profile.token.reveal()}`,
         headers: () => ({ 'User-Agent': botUserAgent }),
       })
-      return { rest, warnings: [], superProperties: undefined }
+      return { rest, warnings: [], userClientHeaders: undefined }
     }
   }
 }
@@ -76,8 +79,9 @@ const createUnlimitedRestClient = async (
  * mention types (see `limitMentions`).
  *
  * `warnings` lists lookups that failed for a user profile; the client still
- * works, with fallback values. `superProperties` gives the web client identity
- * a user profile's headers carry at the moment, for the Gateway Identify to send the same.
+ * works, with fallback values. `userClientHeaders` gives the web client
+ * identity a user profile's headers carry at the moment, for the Gateway
+ * handshake and Identify to send the same.
  *
  * @example
  * const { rest, warnings } = await createProfileRestClient(profile, { clientVersion: '1.0.0' })

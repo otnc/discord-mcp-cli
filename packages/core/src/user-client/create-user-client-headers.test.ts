@@ -9,7 +9,7 @@ const launchIds = {
   launchSignature: '477bea01-90cb-422d-9a38-aaa66ed3e25e',
   clientHeartbeatSessionId: '2fc3cabd-3ca0-4716-b399-496780c302d1',
 }
-const base = { chromeMajorVersion: 159, launchIds, timeZone: 'Asia/Tokyo' }
+const base = { chromeMajorVersion: 159, launchIds, timeZone: 'Asia/Tokyo', cookie: undefined }
 
 describe('createUserClientHeaders', () => {
   it('describes a directly opened web client in Chrome on Windows', () => {
@@ -43,6 +43,40 @@ describe('createUserClientHeaders', () => {
     expect(superProperties).toEqual(decodeSuperProperties(headers))
     expect(headers['X-Discord-Locale']).toBe('en-US')
     expect(headers['X-Discord-Timezone']).toBe('Asia/Tokyo')
+    expect(headers).toMatchObject({
+      'Sec-CH-UA': '"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"',
+      'Sec-CH-UA-Mobile': '?0',
+      'Sec-CH-UA-Platform': '"Windows"',
+    })
+    expect(headers).not.toHaveProperty('Cookie')
+  })
+
+  it('sends the login page cookies with REST requests', () => {
+    const { headers } = createUserClientHeaders({
+      ...base,
+      clientBuildNumber: 1,
+      cookie: 'a=1; b=2',
+    })
+    expect(headers.Cookie).toBe('a=1; b=2')
+  })
+
+  it('opens the Gateway socket with the same browser identity, as a cross-site request from discord.com without cookies', () => {
+    const { headers, gatewayHeaders } = createUserClientHeaders({
+      ...base,
+      clientBuildNumber: 1,
+      cookie: 'a=1',
+    })
+    expect(gatewayHeaders).toEqual({
+      'User-Agent': headers['User-Agent'],
+      'Sec-CH-UA': headers['Sec-CH-UA'],
+      'Sec-CH-UA-Mobile': '?0',
+      'Sec-CH-UA-Platform': '"Windows"',
+      Origin: 'https://discord.com',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Sec-Fetch-Dest': 'empty',
+      'Sec-Fetch-Mode': 'websocket',
+      'Sec-Fetch-Site': 'cross-site',
+    })
   })
 
   it('sends the keys in the order of the web client example on Userdoccers', () => {

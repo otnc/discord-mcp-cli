@@ -98,5 +98,5 @@ export type {
 } from './user-client/create-user-client-headers'
 export { createUserClientHeaders } from './user-client/create-user-client-headers'
 export { fetchChromeMajorVersion } from './user-client/fetch-chrome-major-version'
-export { fetchClientBuildNumber } from './user-client/fetch-client-build-number'
+export { fetchLoginPage } from './user-client/fetch-login-page'
 export { resolveUserClientHeaders } from './user-client/resolve-user-client-headers'

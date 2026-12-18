@@ -19,14 +19,15 @@ const IntentsSchema = z
 /**
  * Selects the profile and builds a Gateway client for it, not yet opened. A
  * bot identifies with `--intents` or the default ones; a user identifies like
- * the web client, with the super properties its REST headers carry.
+ * the web client, sending the browser headers and super properties its REST
+ * headers carry.
  */
 export const openGateway = async (
   args: ParsedArgs<typeof connectionArgs & typeof gatewayArgs>,
   config: Awaited<ReturnType<typeof loadCliConfig>>['config'],
 ) => {
-  const { profile, profileName, superProperties } = await connect(args, config)
-  const { identify, version } = (() => {
+  const { profile, profileName, userClientHeaders } = await connect(args, config)
+  const { identify, handshakeHeaders, version } = (() => {
     switch (profile.type) {
       case 'bot': {
         const payload = identifyPayload({
@@ -36,17 +37,22 @@ export const openGateway = async (
             args.intents === undefined ? DEFAULT_BOT_INTENTS : IntentsSchema.parse(args.intents),
           os: process.platform,
         })
-        return { identify: () => payload, version: profile.gatewayVersion }
+        return {
+          identify: () => payload,
+          handshakeHeaders: undefined,
+          version: profile.gatewayVersion,
+        }
       }
       case 'user':
-        if (superProperties === undefined) throw new Error('A user profile has super properties')
+        if (userClientHeaders === undefined) throw new Error('A user profile has client headers')
         return {
-          identify: () =>
+          identify: async () =>
             identifyPayload({
               type: 'user',
               token: profile.token,
-              superProperties: superProperties(),
+              superProperties: (await userClientHeaders()).superProperties,
             }),
+          handshakeHeaders: async () => (await userClientHeaders()).gatewayHeaders,
           version: profile.gatewayVersion,
         }
       case 'webhook':
@@ -56,6 +62,6 @@ export const openGateway = async (
         )
     }
   })()
-  const gateway = createGatewayClient({ url: GATEWAY_URL, version, identify })
+  const gateway = createGatewayClient({ url: GATEWAY_URL, version, identify, handshakeHeaders })
   return { gateway, profileName, profileType: profile.type }
 }

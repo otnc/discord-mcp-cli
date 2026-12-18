@@ -91,7 +91,7 @@ describe('createProfileRestClient', () => {
     try {
       const fetch = createFetch(true)
       const profile = resolveProfile(ProfileSchema.parse({ type: 'user', token: 't' }), {})
-      const { rest, superProperties } = await createProfileRestClient(profile, {
+      const { rest, userClientHeaders } = await createProfileRestClient(profile, {
         clientVersion: '1.2.3',
         fetch,
       })
@@ -105,7 +105,7 @@ describe('createProfileRestClient', () => {
       expect(second.client_heartbeat_session_id).not.toBe(first.client_heartbeat_session_id)
       expect(second.client_launch_id).toBe(first.client_launch_id)
       expect(second.launch_signature).toBe(first.launch_signature)
-      expect(superProperties?.()).toEqual(second)
+      expect((await userClientHeaders?.())?.superProperties).toEqual(second)
     } finally {
       vi.useRealTimers()
     }
