@@ -1,6 +1,6 @@
 {
   "name": "discord-mcp-cli",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "Discord operations from the command line and MCP, with bot, webhook and OAuth2 auth",
   "homepage": "https://github.com/otnc/discord-mcp-cli#readme",
