@@ -69,7 +69,7 @@ export type RestClientOptions = RateLimiterOptions &
      * Called for each request for the headers to send with it, such as
      * `Authorization`, so headers that change over time stay current.
      */
-    headers: () => Record<string, string>
+    headers: () => Record<string, string> | Promise<Record<string, string>>
     fetch?: typeof globalThis.fetch
   }
 
@@ -158,7 +158,7 @@ export const createRestClient = ({
     const url = new URL(`${baseUrl}${path}`)
     appendQuery(url, requestOptions.query)
     const { body, contentType } = encodeBody(requestOptions)
-    const requestHeaders = new Headers({ ...headers(), ...requestOptions.headers })
+    const requestHeaders = new Headers({ ...(await headers()), ...requestOptions.headers })
     if (contentType) requestHeaders.set('Content-Type', contentType)
     if (requestOptions.reason !== undefined) {
       requestHeaders.set('X-Audit-Log-Reason', encodeURIComponent(requestOptions.reason))

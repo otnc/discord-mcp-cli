@@ -47,7 +47,7 @@ export const loadCliConfig = async (args: ConnectionArgs) => {
  * When Discord asks for MFA, the client asks for a code on the terminal and retries the request;
  * without a terminal, the request fails.
  * Lookup warnings go to stderr.
- * The resolved profile and a user profile's super properties come back too, so the Gateway can identify the same way.
+ * The resolved profile and a user profile's client headers come back too, so the Gateway can connect and identify the same way.
  */
 export const connect = async (
   args: ConnectionArgs,
@@ -63,7 +63,7 @@ export const connect = async (
     env: process.env,
   })
   const resolved = resolveProfile(profile, process.env)
-  const { rest, warnings, superProperties } = await createProfileRestClient(resolved, {
+  const { rest, warnings, userClientHeaders } = await createProfileRestClient(resolved, {
     clientVersion: packageJson.version,
     allowedMentions: config?.allowedMentions,
   })
@@ -73,6 +73,6 @@ export const connect = async (
     profileName: name,
     profileType: profile.type,
     profile: resolved,
-    superProperties,
+    userClientHeaders,
   }
 }
