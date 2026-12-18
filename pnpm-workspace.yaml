@@ -7,7 +7,7 @@ catalog:
   '@vitest/coverage-v8': ^5.1.2
   citty: ^0.2.2
   discord-protos: ^1.2.444
-  hono: ^4.13.0
+  hono: ^5.0.3
   jsonc-parser: ^3.3.1
   migenv: ^0.4.0
   '@hono/node-server': ^2.1.13
