@@ -53,4 +53,29 @@ describe('formatForHumans', () => {
       'id: 5\nowner: 6  ann',
     )
   })
+
+  it('leaves control characters out of content, names, ids and nested objects', () => {
+    const clear = '\u001b[2J'
+    expect(
+      formatForHumans([
+        { id: '1', author: { username: `ann${clear}` }, content: `a${clear}b\u0007\u007f\u009bc` },
+        { id: `2${clear}`, name: `gen${clear}eral` },
+        { user: { id: '3', username: `bob${clear}` } },
+        { flags: `x\u009by` },
+      ]),
+    ).toBe(['1  ann[2J: a[2Jbc', '2[2J  gen[2Jeral', '3  bob[2J', '{"flags":"xy"}'].join('\n'))
+    expect(formatForHumans({ topic: `a${clear}b`, owner: { id: '6', name: `x${clear}` } })).toBe(
+      'topic: a[2Jb\nowner: 6  x[2J',
+    )
+  })
+
+  it('keeps a name on its own line', () => {
+    expect(formatForHumans([{ id: '1', name: 'general\r\n2  fake' }])).toBe('1  general 2 fake')
+  })
+
+  it('leaves control characters out of a plain string but keeps its lines and tabs', () => {
+    expect(formatForHumans('one\ttab\r\ntwo\n\u001b]0;title\u0007three\rfour')).toBe(
+      'one\ttab\ntwo\n]0;titlethree\nfour',
+    )
+  })
 })

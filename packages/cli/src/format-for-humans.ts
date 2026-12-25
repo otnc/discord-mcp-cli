@@ -5,8 +5,14 @@ type Item = Record<string, unknown>
 const isItem = (value: unknown): value is Item =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+// Discord text comes from other people, so an escape sequence in it must not
+// reach the terminal, where it could clear the screen or change the title.
+const withoutControls = (text: string) => text.replace(/(?!\s)\p{Cc}/gu, '')
+
+const flatten = (text: string) => withoutControls(text).replace(/\s+/g, ' ').trim()
+
 const oneLine = (text: string) => {
-  const flat = text.replace(/\s+/g, ' ').trim()
+  const flat = flatten(text)
   return flat.length > MAX_TEXT ? `${flat.slice(0, MAX_TEXT - 1)}…` : flat
 }
 
@@ -31,11 +37,11 @@ const summarize = (item: Item) => {
   const author = textAt(item, 'author', 'username')
   const content = textAt(item, 'content')
   const words = [
-    id,
-    name,
+    id === undefined ? undefined : flatten(id),
+    name === undefined ? undefined : flatten(name),
     content === undefined
       ? undefined
-      : `${author === undefined ? '' : `${author}: `}${oneLine(content)}`,
+      : `${author === undefined ? '' : `${flatten(author)}: `}${oneLine(content)}`,
   ].filter((word) => word !== undefined)
   return words.length > 0 ? words.join('  ') : oneLine(JSON.stringify(item))
 }
@@ -54,7 +60,8 @@ const listLines = (items: readonly unknown[]) =>
 /**
  * Renders a tool result for a person: one line per item of a list, or one
  * `key: value` line per property of an object, with a list property such as
- * search results expanded below. `--json` prints the full result instead.
+ * search results expanded below. Control characters are left out. `--json`
+ * prints the full result instead.
  *
  * @example
  * formatForHumans([{ id: '1', name: 'general' }]) // => '1  general'
@@ -62,14 +69,15 @@ const listLines = (items: readonly unknown[]) =>
 export const formatForHumans = (result: unknown) => {
   if (result === undefined) return 'Done.'
   if (Array.isArray(result)) return listLines(result).join('\n')
-  if (!isItem(result)) return String(result)
+  // A lone carriage return would let the text overwrite its own line.
+  if (!isItem(result)) return withoutControls(String(result)).replace(/\r\n?|[\v\f]/g, '\n')
   const lines = Object.entries(result)
     .filter(([, value]) => value !== null && value !== undefined && value !== '')
-    .map(([key, value]) => `${key}: ${describeValue(value)}`)
+    .map(([key, value]) => `${flatten(key)}: ${describeValue(value)}`)
   const lists = Object.entries(result).filter(
     (entry): entry is [string, unknown[]] => Array.isArray(entry[1]) && entry[1].some(isItem),
   )
   for (const [key, items] of lists)
-    lines.push('', `${key}:`, ...listLines(items).map((line) => `  ${line}`))
+    lines.push('', `${flatten(key)}:`, ...listLines(items).map((line) => `  ${line}`))
   return lines.join('\n')
 }
