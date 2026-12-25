@@ -52,6 +52,28 @@ describe('defaultTools', () => {
     ])
   })
 
+  it('forwards a message as a reference to its source channel', async () => {
+    expect(
+      await runTool('discord_forward_message', {
+        channel_id: CHANNEL,
+        source_channel_id: '323456789012345678',
+        message_id: MESSAGE,
+      }),
+    ).toEqual([
+      'POST',
+      `/channels/${CHANNEL}/messages`,
+      {
+        body: {
+          message_reference: {
+            type: 1,
+            channel_id: '323456789012345678',
+            message_id: MESSAGE,
+          },
+        },
+      },
+    ])
+  })
+
   it('splits long content into messages, replying with the first and embedding with the last', async () => {
     const calls = await runToolCalls('discord_send_message', {
       channel_id: CHANNEL,

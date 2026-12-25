@@ -213,4 +213,19 @@ describe('createTargetGuard', () => {
       }),
     ).rejects.toThrow(`Channel ${OTHER_CHANNEL} is outside`)
   })
+
+  it('refuses to forward a message out of a channel elsewhere', async () => {
+    const { rest } = createRest()
+    const guard = guardWith({ channels: [CHANNEL] })
+    await guard.check(rest, 'discord_forward_message', {
+      channel_id: CHANNEL,
+      source_channel_id: THREAD,
+    })
+    await expect(
+      guard.check(rest, 'discord_forward_message', {
+        channel_id: CHANNEL,
+        source_channel_id: OTHER_CHANNEL,
+      }),
+    ).rejects.toThrow(`Channel ${OTHER_CHANNEL} is outside`)
+  })
 })

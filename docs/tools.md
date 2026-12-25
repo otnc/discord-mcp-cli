@@ -11,7 +11,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 
 | Toolset | Tools |
 | --- | --- |
-| [`default`](#default) | 37 |
+| [`default`](#default) | 38 |
 | [`moderation`](#moderation) | 10 |
 | [`guild-admin`](#guild-admin) | 23 |
 | [`channels-admin`](#channels-admin) | 12 |
@@ -76,6 +76,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_get_messages` | `discord-cli message list` | bot, user | read | Get messages |
 | `discord_get_message` | `discord-cli message get` | bot, user | read | Get a message |
 | `discord_send_message` | `discord-cli message send` | bot, user | write | Send a message |
+| `discord_forward_message` | `discord-cli message forward` | bot, user | write | Forward a message |
 | `discord_edit_message` | `discord-cli message edit` | bot, user | write | Edit a message |
 | `discord_delete_message` | `discord-cli message delete` | bot, user | destructive | Delete a message |
 | `discord_add_reaction` | `discord-cli reaction add` | bot, user | write | Add a reaction |

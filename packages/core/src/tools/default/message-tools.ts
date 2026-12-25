@@ -31,6 +31,9 @@ import {
 import { messagePoll } from '../message-poll'
 import { idList, searchFilters, searchHas, searchQuery } from '../search-filters'
 
+/** The `message_reference` type of a forwarded message. */
+const FORWARD_REFERENCE = 1
+
 export const messageTools = [
   defineTool({
     name: 'discord_search_messages',
@@ -172,6 +175,31 @@ export const messageTools = [
         },
       )
     },
+  }),
+  defineTool({
+    name: 'discord_forward_message',
+    toolset: 'default',
+    command: ['message', 'forward'],
+    title: 'Forward a message',
+    description:
+      'Forward a message to another channel, thread or DM channel, with its attachments, embeds and a link to the original, and return the new message. The account must be able to read the source channel.',
+    profileTypes: BOT_OR_USER,
+    access: 'write',
+    routes: ['POST /channels/{channel_id}/messages'],
+    input: {
+      channel_id: snowflake('Channel to forward the message to'),
+      source_channel_id: snowflake('Channel the message is in'),
+      message_id: snowflake('Message'),
+      ...messageNonce,
+    },
+    run: (rest, { channel_id, source_channel_id, message_id, nonce, enforce_nonce }) =>
+      rest.request('POST', `/channels/${channel_id}/messages`, {
+        body: {
+          message_reference: { type: FORWARD_REFERENCE, channel_id: source_channel_id, message_id },
+          nonce,
+          enforce_nonce,
+        },
+      }),
   }),
   defineTool({
     name: 'discord_edit_message',
