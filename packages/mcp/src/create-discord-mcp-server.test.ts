@@ -225,6 +225,36 @@ describe('createDiscordMcpServer', () => {
     ])
   })
 
+  it('records the resolved profile when its type cannot run the tool, still skipping reads', async () => {
+    const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+    const { client, request } = await connect({
+      profileType: 'webhook',
+      tools: allTools.filter((tool) =>
+        ['discord_get_channel', 'discord_delete_channel'].includes(tool.name),
+      ),
+      audit: { record },
+    })
+    await client.callTool({ name: 'discord_get_channel', arguments: { channel_id: CHANNEL } })
+    const result = await client.callTool({
+      name: 'discord_delete_channel',
+      arguments: { channel_id: CHANNEL },
+    })
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain('does not work with the webhook profile main')
+    expect(request).not.toHaveBeenCalled()
+    expect(record.mock.calls.map(([entry]) => entry)).toEqual([
+      {
+        tool: 'discord_delete_channel',
+        profile: 'main',
+        profileType: 'webhook',
+        access: 'destructive',
+        input: { channel_id: CHANNEL },
+        outcome: 'error',
+        error: text(result),
+      },
+    ])
+  })
+
   describe('with credentials and files in the arguments', () => {
     const tool = defineTool({
       name: 'discord_test_credentials',
@@ -247,6 +277,32 @@ describe('createDiscordMcpServer', () => {
       users: [{ external_auth_token: 'provider-secret', name: 'Wumpus' }],
       avatar: 'data:image/png;base64,UE5HUE5H',
     }
+
+    it('records a failed profile lookup without a type or unredacted input', async () => {
+      const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+      const { client, get, request } = await connect({ tools: [tool], audit: { record } })
+      get.mockRejectedValueOnce(new Error('Unknown profile missing.'))
+      const result = await client.callTool({
+        name: tool.name,
+        arguments: { ...args, profile: 'missing' },
+      })
+      expect(result.isError).toBe(true)
+      expect(text(result)).toBe('Unknown profile missing.')
+      expect(request).not.toHaveBeenCalled()
+      expect(record).toHaveBeenCalledTimes(1)
+      expect(record.mock.calls[0][0]).toStrictEqual({
+        tool: tool.name,
+        profile: 'missing',
+        access: 'destructive',
+        input: {
+          access_token: '[redacted]',
+          users: [{ external_auth_token: '[redacted]', name: 'Wumpus' }],
+          avatar: '[image/png data, 6 bytes]',
+        },
+        outcome: 'error',
+        error: 'Unknown profile missing.',
+      })
+    })
 
     it('leaves their values out of the audit log', async () => {
       const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
@@ -273,6 +329,24 @@ describe('createDiscordMcpServer', () => {
       expect(answer.mock.calls[0][0]).toContain('Wumpus')
       expect(answer.mock.calls[0][0]).not.toMatch(/secret|UE5H/)
     })
+  })
+
+  it('records a missing default profile for reads when asked to audit them', async () => {
+    const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+    const { client, get, request } = await connect({ audit: { record }, auditReads: true })
+    get.mockRejectedValueOnce(new Error('No profile selected.'))
+    await client.callTool({ name: 'discord_get_channel', arguments: { channel_id: CHANNEL } })
+    expect(request).not.toHaveBeenCalled()
+    expect(record.mock.calls.map(([entry]) => entry)).toStrictEqual([
+      {
+        tool: 'discord_get_channel',
+        profile: '(default)',
+        access: 'read',
+        input: { channel_id: CHANNEL },
+        outcome: 'error',
+        error: 'No profile selected.',
+      },
+    ])
   })
 
   it('records read calls too when asked to', async () => {

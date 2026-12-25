@@ -39,7 +39,8 @@ export type AuditEntry = {
   subject?: string
   tool: string
   profile: string
-  profileType: ProfileType
+  /** Absent when the requested profile could not be selected. */
+  profileType?: ProfileType
   access: DiscordTool['access']
   /**
    * The arguments, fixed ones included, without `profile` and `confirm`.
@@ -130,17 +131,31 @@ export const createDiscordMcpServer = ({
       },
       async ({ profile, confirm: confirmed, ...sent }, ctx) => {
         const input = { ...sent, ...fixed }
-        const client = await clients.get(profile)
-        if (!tool.profileTypes.includes(client.profileType)) {
-          throw new Error(
-            `${tool.name} does not work with the ${client.profileType} profile ${client.name}. It needs a ${tool.profileTypes.join(' or ')} profile.`,
-          )
-        }
+        const entry: Omit<AuditEntry, 'outcome'> | undefined =
+          audit && (tool.access !== 'read' || auditReads)
+            ? {
+                ...(subject === undefined ? {} : { subject }),
+                tool: tool.name,
+                profile: profile ?? '(default)',
+                access: tool.access,
+                input: redactInput(input),
+              }
+            : undefined
         // The client retries the call with the person's answer, so a tool with a
         // confirmation runs this handler twice: once to ask, once to act.
         // MFA asks the same way, once Discord refuses the call without it.
-        const mfaCode = acceptedContent(ctx.mcpReq.inputResponses, MFA, MfaCodeSchema)?.code
         const run = async () => {
+          const client = await clients.get(profile)
+          if (entry) {
+            entry.profile = client.name
+            entry.profileType = client.profileType
+          }
+          if (!tool.profileTypes.includes(client.profileType)) {
+            throw new Error(
+              `${tool.name} does not work with the ${client.profileType} profile ${client.name}. It needs a ${tool.profileTypes.join(' or ')} profile.`,
+            )
+          }
+          const mfaCode = acceptedContent(ctx.mcpReq.inputResponses, MFA, MfaCodeSchema)?.code
           if (
             inputResponse(ctx.mcpReq.inputResponses, MFA).kind !== 'missing' &&
             mfaCode === undefined
@@ -205,15 +220,7 @@ export const createDiscordMcpServer = ({
           outcome.kind === 'ask'
             ? inputRequired({ inputRequests: { [outcome.key]: outcome.request } })
             : { content: [{ type: 'text' as const, text: formatResult(outcome.result) }] }
-        if (!audit || (tool.access === 'read' && !auditReads)) return respond(await run())
-        const entry = {
-          ...(subject === undefined ? {} : { subject }),
-          tool: tool.name,
-          profile: client.name,
-          profileType: client.profileType,
-          access: tool.access,
-          input: redactInput(input),
-        }
+        if (!audit || !entry) return respond(await run())
         try {
           const outcome = await run()
           if (outcome.kind === 'done') await audit.record({ ...entry, outcome: 'ok' })
