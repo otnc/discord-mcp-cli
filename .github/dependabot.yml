@@ -9,6 +9,9 @@ updates:
         versions: [">=8.0.0-0"]
       - dependency-name: "@types/node"
         versions: [">=23.0.0-0"]
+      # @modelcontextprotocol/hono accepts only hono 4 as a peer.
+      - dependency-name: hono
+        versions: [">=5.0.0-0"]
     groups:
       npm:
         patterns: ["*"]
