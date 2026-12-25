@@ -205,7 +205,81 @@ describe('components', () => {
     ).toEqual([])
   })
 
+  it('accepts overflow menus, collapsibles and thumbnail sizes', () => {
+    const menu = {
+      type: 25,
+      groups: [
+        {
+          label: 'Manage',
+          components: [
+            { type: 26, label: 'Edit', custom_id: 'edit', description: 'Change it' },
+            { type: 26, label: 'Docs', style: 3, url: 'https://example.com' },
+          ],
+        },
+      ],
+    }
+    const collapsible = {
+      type: 24,
+      items: [{ label: 'Details', expanded: true, components: [{ type: 10, content: 'a' }] }],
+    }
+    expect(
+      send([
+        { type: 1, components: [{ type: 2, style: 1, custom_id: 'a' }, menu] },
+        { type: 9, components: [{ type: 10, content: 'a' }], accessory: menu },
+        {
+          type: 9,
+          components: [{ type: 10, content: 'a' }],
+          accessory: { type: 11, media: { url: 'attachment://a.png' }, size: 4 },
+        },
+        collapsible,
+        { type: 17, components: [collapsible] },
+      ]),
+    ).toEqual([])
+  })
+
   it.each([
+    [
+      'a collapsible inside a collapsible',
+      [
+        {
+          type: 24,
+          items: [{ label: 'a', components: [{ type: 24, items: [] }] }],
+        },
+      ],
+      'components.0.items.0.components.0.type',
+    ],
+    [
+      'an overflow menu with more than 8 items across its groups',
+      [
+        {
+          type: 1,
+          components: [
+            {
+              type: 25,
+              groups: Array.from({ length: 3 }, () => ({
+                components: Array.from({ length: 3 }, () => ({
+                  type: 26,
+                  label: 'a',
+                  custom_id: 'a',
+                })),
+              })),
+            },
+          ],
+        },
+      ],
+      'components.0.components.0.groups',
+    ],
+    [
+      'a thumbnail size over 4',
+      [
+        {
+          type: 9,
+          components: [{ type: 10, content: 'a' }],
+          accessory: { type: 11, media: { url: 'https://example.com/a.png' }, size: 5 },
+        },
+      ],
+      'components.0.accessory.size',
+    ],
     [
       'a button label over 80 characters',
       [{ type: 1, components: [{ type: 2, style: 1, custom_id: 'a', label: 'a'.repeat(81) }] }],

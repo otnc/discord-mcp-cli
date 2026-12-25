@@ -130,7 +130,8 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
 // What the interaction tools read back: a message with the sample custom_id,
 // a command with the sample name, a modal the bot opened, and the outcome of the interaction just sent.
 const fakeResponse = (path: string, query: unknown) => {
-  if (/^\/channels\/\d+$/.test(path)) return {}
+  // A DM, for the tools that check the type of the channel first.
+  if (/^\/channels\/\d+$/.test(path)) return { type: 1 }
   // A webhook read on its own, by ID or as the webhook profile's own path.
   if (path === '' || /^\/webhooks\/\d+$/.test(path)) return {}
   if (path.endsWith('/messages') && query !== undefined && 'around' in (query as object)) {

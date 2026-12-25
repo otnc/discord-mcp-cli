@@ -6,6 +6,10 @@ import { searchFilters, searchQuery } from '../search-filters'
 
 const ACCEPTED = 2
 
+const DM = 1
+const GROUP_DM = 3
+const ChannelTypeSchema = z.looseObject({ type: z.int() })
+
 const recipientPath = (channelId: string, userId: string) =>
   `/channels/${channelId}/recipients/${userId}`
 
@@ -94,6 +98,34 @@ export const userDmTools = [
     input: { channel_id: snowflake('Channel'), user_id: snowflake('User') },
     run: (rest, { channel_id, user_id }) =>
       rest.request('DELETE', recipientPath(channel_id, user_id)),
+  }),
+  defineTool({
+    name: 'discord_close_dm',
+    toolset: 'user-dms',
+    command: ['dm', 'close'],
+    title: 'Close a DM or leave a group DM',
+    description:
+      'Close a DM, which keeps its messages and opens again with a new message, or leave a group DM, where getting back in needs someone in it to add you.',
+    profileTypes: USER_ONLY,
+    access: 'destructive',
+    routes: ['GET /channels/{channel_id}', 'DELETE /channels/{channel_id}'],
+    input: {
+      channel_id: snowflake('DM or group DM channel'),
+      silent: z
+        .boolean()
+        .optional()
+        .describe('Leave a group DM without the system message that says so'),
+    },
+    run: async (rest, { channel_id, silent }) => {
+      // The same route deletes a guild channel for everyone, so the channel type is checked first.
+      const { type } = ChannelTypeSchema.parse(await rest.request('GET', `/channels/${channel_id}`))
+      if (type !== DM && type !== GROUP_DM) {
+        throw new Error(
+          `Channel ${channel_id} is not a DM or group DM. discord_delete_channel deletes guild channels.`,
+        )
+      }
+      return rest.request('DELETE', `/channels/${channel_id}`, { query: { silent } })
+    },
   }),
   defineTool({
     name: 'discord_accept_message_request',

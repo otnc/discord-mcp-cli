@@ -6,6 +6,7 @@ const COMPONENT = {
   LABEL: 18,
   RADIO_GROUP: 21,
   CHECKBOX: 23,
+  COLOR_PICKER: 28,
 } as const
 
 const InputSchema = z.looseObject({
@@ -32,7 +33,7 @@ const TopLevelSchema = z.union([
     .transform(() => undefined),
 ])
 
-export type ModalValue = string | readonly string[] | boolean
+export type ModalValue = string | readonly string[] | boolean | number
 
 const answer = (input: z.infer<typeof InputSchema>, given: ModalValue | undefined) => {
   const base = { type: input.type, id: input.id, custom_id: input.custom_id }
@@ -42,6 +43,8 @@ const answer = (input: z.infer<typeof InputSchema>, given: ModalValue | undefine
       return { ...base, value: given ?? '' }
     case COMPONENT.CHECKBOX:
       return { ...base, value: given ?? false }
+    case COMPONENT.COLOR_PICKER:
+      return { ...base, value: given ?? null }
     // Selects, file uploads and checkbox groups answer with a list.
     default:
       return { ...base, values: given ?? [] }

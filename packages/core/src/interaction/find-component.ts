@@ -5,6 +5,10 @@ type Component = {
   custom_id?: string
   components?: Component[]
   accessory?: Component
+  /** Groups of an overflow menu. */
+  groups?: { components: Component[] }[]
+  /** Items of a collapsible. */
+  items?: { components?: Component[] }[]
 }
 
 const ComponentSchema: z.ZodType<Component> = z.lazy(() =>
@@ -13,12 +17,16 @@ const ComponentSchema: z.ZodType<Component> = z.lazy(() =>
     custom_id: z.string().optional(),
     components: z.array(ComponentSchema).optional(),
     accessory: ComponentSchema.optional(),
+    groups: z.array(z.object({ components: z.array(ComponentSchema) })).optional(),
+    // A media gallery has items too, without components.
+    items: z.array(z.object({ components: z.array(ComponentSchema).optional() })).optional(),
   }),
 )
 
 /**
  * Finds the component with `customId` among a message's components, looking
- * inside action rows, containers and section accessories.
+ * inside action rows, containers, collapsibles, overflow menus and section
+ * accessories.
  *
  * @example
  * findComponent(message.components, 'confirm') // => { type: 2, custom_id: 'confirm', ... }
@@ -30,6 +38,8 @@ export const findComponent = (components: unknown, customId: string) => {
       const nested = walk([
         ...(component.components ?? []),
         ...(component.accessory ? [component.accessory] : []),
+        ...(component.groups ?? []).flatMap((group) => group.components),
+        ...(component.items ?? []).flatMap((item) => item.components ?? []),
       ])
       if (nested) return nested
     }

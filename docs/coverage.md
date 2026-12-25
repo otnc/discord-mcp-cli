@@ -72,9 +72,9 @@ The Live column dates the last time a tool sent the route to the live API and Di
 
 | Method | Path | Operation | Tools | Live |
 | --- | --- | --- | --- | --- |
-| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel`, `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` | 2026-12-15 |
+| GET | `/channels/{channel_id}` | get_channel | `discord_get_channel`, `discord_close_dm`, `discord_click_button`, `discord_choose_select_options`, `discord_run_slash_command`, `discord_run_context_menu_command`, `discord_autocomplete_command`, `discord_submit_modal` | 2026-12-15 |
 | PATCH | `/channels/{channel_id}` | update_channel | `discord_edit_channel` | 2026-12-15 |
-| DELETE | `/channels/{channel_id}` | delete_channel | `discord_delete_channel` | 2026-12-15 |
+| DELETE | `/channels/{channel_id}` | delete_channel | `discord_delete_channel`, `discord_close_dm` | 2026-12-15 |
 | POST | `/channels/{channel_id}/followers` | follow_channel | `discord_follow_channel` |  |
 | GET | `/channels/{channel_id}/invites` | list_channel_invites | `discord_list_invites` | 2026-12-15 |
 | POST | `/channels/{channel_id}/invites` | create_channel_invite | `discord_create_invite` | 2026-12-15 |
