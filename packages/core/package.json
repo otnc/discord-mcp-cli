@@ -1,6 +1,6 @@
 {
   "name": "@djsk/discord-mcp-cli-core",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "description": "Raw REST core, gateway client and auth profiles shared by discord-cli and discord-mcp",
   "license": "MIT OR Apache-2.0",
