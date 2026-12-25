@@ -156,6 +156,55 @@ describe('createGatewayClient', () => {
     expect(latest().sent.at(-1)).toEqual({ op: 1, d: 6 })
   })
 
+  it('gives up on a connection that never says Hello, and tries again', async () => {
+    const { gateway, sockets, errors } = await start()
+    const reconnecting = vi.fn()
+    gateway.events.on('reconnecting', reconnecting)
+    await vi.advanceTimersByTimeAsync(29_999)
+    expect(reconnecting).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(reconnecting.mock.calls).toEqual([
+      ['Discord did not say Hello after the connection was opened', 1000],
+    ])
+    expect(sockets[0]?.closedWith).toBe(4000)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(sockets).toHaveLength(2)
+    // The new connection gets the full time as well, and a longer delay after it.
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(reconnecting.mock.calls.at(-1)?.[1]).toBe(2000)
+    expect(errors).toEqual([])
+  })
+
+  it('resumes the session when the connection to resume it never says Hello', async () => {
+    const { latest, sockets } = await startSession()
+    latest().closeFromServer(4000)
+    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(30_000 + 2000)
+    expect(sockets).toHaveLength(3)
+    latest().receive(HELLO)
+    await settle()
+    expect(latest().sent).toEqual([{ op: 6, d: { token: 'token', session_id: 'session', seq: 5 } }])
+  })
+
+  it('stops waiting for Hello once it arrives, the connection drops or the client is closed', async () => {
+    const greeted = await start()
+    greeted.latest().receive({ ...HELLO, d: { heartbeat_interval: 100_000 } })
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(greeted.sockets).toHaveLength(1)
+    expect(greeted.latest().closedWith).toBeUndefined()
+
+    const dropped = await start()
+    dropped.latest().closeFromServer(4000)
+    dropped.gateway.close()
+    const closed = await start()
+    closed.gateway.close()
+    const reconnecting = vi.fn()
+    dropped.gateway.events.on('reconnecting', reconnecting)
+    closed.gateway.events.on('reconnecting', reconnecting)
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(reconnecting).not.toHaveBeenCalled()
+  })
+
   it('heartbeats at once when Discord asks for one', async () => {
     const { latest } = await startSession()
     latest().receive({ op: 1, d: null })
@@ -264,6 +313,7 @@ describe('createGatewayClient', () => {
     const { latest, sockets, dispatched } = await startSession()
     latest().receive({ op: 7, d: null })
     await vi.advanceTimersByTimeAsync(1000)
+    latest().receive({ ...HELLO, d: { heartbeat_interval: 200_000 } })
     const count = dispatched.length
     sockets[0]?.receive({ op: 0, s: 9, t: 'MESSAGE_CREATE', d: {} })
     sockets[0]?.closeFromServer(4000)
