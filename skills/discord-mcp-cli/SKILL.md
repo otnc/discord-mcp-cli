@@ -60,6 +60,10 @@ Reply to a message:
 
 1. Call `discord_send_message` with `channel_id`, `content` and `reply_to` set to the message ID. Content over 2000 characters is split into several messages automatically.
 
+Forward a message to another channel:
+
+1. Call `discord_forward_message` with the target as `channel_id`, and the original's `source_channel_id` and `message_id`. It keeps the attachments, embeds and link that copied text loses.
+
 Post a file, such as a long review, a chart or a screenshot:
 
 1. Call `discord_send_message` with `channel_id` and `files`, a list of up to 10 files. Give each a `filename` with its extension, and its contents as `text` (Markdown, CSV, code) or as a base64 data URI in `data` (images and other binary files). A long document reads better as a `.md` file than as content split into several messages.

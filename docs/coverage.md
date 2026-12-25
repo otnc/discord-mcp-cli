@@ -79,7 +79,7 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | GET | `/channels/{channel_id}/invites` | list_channel_invites | `discord_list_invites` | 2026-12-15 |
 | POST | `/channels/{channel_id}/invites` | create_channel_invite | `discord_create_invite` | 2026-12-15 |
 | GET | `/channels/{channel_id}/messages` | list_messages | `discord_get_messages`, `discord_click_button`, `discord_choose_select_options` | 2026-12-15 |
-| POST | `/channels/{channel_id}/messages` | create_message | `discord_send_message` | 2026-12-15 |
+| POST | `/channels/{channel_id}/messages` | create_message | `discord_send_message`, `discord_forward_message` | 2026-12-15 |
 | POST | `/channels/{channel_id}/messages/bulk-delete` | bulk_delete_messages | `discord_bulk_delete_messages` | 2026-12-15 |
 | GET | `/channels/{channel_id}/messages/pins` | list_pins | `discord_get_pins` | 2026-12-15 |
 | PUT | `/channels/{channel_id}/messages/pins/{message_id}` | create_pin | `discord_pin_message` | 2026-12-15 |

@@ -25,6 +25,8 @@ const TargetArgumentsSchema = z.looseObject({
   thread_id: z.string().optional(),
   /** The channel that discord_follow_channel publishes into. */
   webhook_channel_id: z.string().optional(),
+  /** The channel that discord_forward_message reads the message from. */
+  source_channel_id: z.string().optional(),
   webhook_id: z.string().optional(),
   /** An invite code in `INVITE_CODE_TOOLS`; other tools take template codes and the like here. */
   code: z.string().nullish(),
@@ -57,8 +59,8 @@ const MAX_PARENT_DEPTH = 2
 /**
  * Refuses calls that target a guild or channel outside the allowlist, before
  * they are sent. `check` reads the targets of a tool call from its `guild_id`,
- * `channel_id`, `channel_ids`, `thread_id`, `webhook_channel_id`, `webhook_id`
- * and, for the tools that take an invite, `code` arguments, or from the path of `discord_rest`. `checkPath` checks a raw
+ * `channel_id`, `channel_ids`, `thread_id`, `webhook_channel_id`,
+ * `source_channel_id`, `webhook_id` and, for the tools that take an invite, `code` arguments, or from the path of `discord_rest`. `checkPath` checks a raw
  * request path, as `discord-cli rest` sends it. A channel's guild and parents
  * are looked up once per REST client and cached. With no allowlist set,
  * every call passes without a request.
@@ -161,6 +163,7 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
       targets.channel_id,
       targets.thread_id,
       targets.webhook_channel_id,
+      targets.source_channel_id,
       ...(targets.channel_ids ?? []),
     ]
     for (const channelId of channelIds) {
