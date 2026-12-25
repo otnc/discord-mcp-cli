@@ -26,6 +26,8 @@ describe('limitMentions', () => {
     ['a webhook message edit, by URL', 'PATCH', '/webhooks/1/token/messages/2'],
     ['a webhook message edit, through a webhook profile', 'PATCH', '/messages/@original'],
     ['a lobby message', 'POST', '/lobbies/1/messages'],
+    ['a message sent with a trailing slash', 'POST', '/channels/1/messages/'],
+    ['a message sent with an encoded path', 'POST', '/channels/1/%6Dessages'],
   ])('lets %s ping only the allowed types', async (_, method, path) => {
     expect(await sentOptions(['users'], method, path, { content: '@everyone' })).toEqual({
       body: { content: '@everyone', allowed_mentions: { parse: ['users'], replied_user: true } },

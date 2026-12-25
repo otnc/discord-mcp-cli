@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GUARDED_ARGUMENTS } from '../guard/create-target-guard'
+import { GUARDED_ARGUMENTS, INVITE_CODE_TOOLS } from '../guard/create-target-guard'
 import { allTools } from './all-tools'
 
 const TARGET_ARGUMENT = /(^|_)(guild|channel|thread|webhook)_ids?$/
@@ -25,5 +25,13 @@ describe('the target guard', () => {
         .map((name) => `${tool.name}.${name}`),
     )
     expect(unread).toEqual([])
+  })
+
+  it('looks up the code of exactly the tools that send it to an invite route', () => {
+    const inviteTools = allTools
+      .filter((tool) => 'code' in tool.input)
+      .filter((tool) => tool.routes.some((route) => route.includes('/invites/{code}')))
+      .map((tool) => tool.name)
+    expect([...INVITE_CODE_TOOLS].sort()).toEqual(inviteTools.sort())
   })
 })

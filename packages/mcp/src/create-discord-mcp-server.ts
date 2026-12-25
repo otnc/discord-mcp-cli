@@ -12,6 +12,7 @@ import {
 } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import type { createProfileClients } from './create-profile-clients'
+import { redactInput } from './redact-input'
 import type { McpTool } from './tools/mcp-tool'
 
 const CONFIRMATION = 'confirmation'
@@ -40,7 +41,10 @@ export type AuditEntry = {
   profile: string
   profileType: ProfileType
   access: DiscordTool['access']
-  /** The arguments, fixed ones included, without `profile` and `confirm`. */
+  /**
+   * The arguments, fixed ones included, without `profile` and `confirm`.
+   * Tokens and secrets are redacted, and data URIs replaced by their type and size.
+   */
   input: Record<string, unknown>
   /** `error` covers refused calls too, such as one outside the allowlist or not confirmed. */
   outcome: 'ok' | 'error'
@@ -144,7 +148,7 @@ export const createDiscordMcpServer = ({
             throw new Error(`${tool.name} needs multi-factor authentication, which was not given.`)
           }
           const describeCall = () =>
-            tool.confirmation?.(input) ?? `${tool.title}? ${JSON.stringify(input)}`
+            tool.confirmation?.(input) ?? `${tool.title}? ${JSON.stringify(redactInput(input))}`
           // A webhook profile can only reach its own channel, so the allowlist does not apply.
           if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
           const needsConfirmation = confirms(tool.accessOf?.(input) ?? tool.access)
@@ -208,7 +212,7 @@ export const createDiscordMcpServer = ({
           profile: client.name,
           profileType: client.profileType,
           access: tool.access,
-          input,
+          input: redactInput(input),
         }
         try {
           const outcome = await run()

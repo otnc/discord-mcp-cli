@@ -19,13 +19,15 @@ const InviteScopeSchema = z.looseObject({
 })
 const TargetArgumentsSchema = z.looseObject({
   guild_id: z.string().optional(),
-  channel_id: z.string().optional(),
+  /** null clears a channel setting, so it names no target. */
+  channel_id: z.string().nullish(),
   channel_ids: z.array(z.string()).optional(),
   thread_id: z.string().optional(),
   /** The channel that discord_follow_channel publishes into. */
   webhook_channel_id: z.string().optional(),
   webhook_id: z.string().optional(),
-  code: z.string().optional(),
+  /** An invite code in `INVITE_CODE_TOOLS`; other tools take template codes and the like here. */
+  code: z.string().nullish(),
 })
 
 /** The tool arguments that `check` reads its targets from. */
@@ -38,6 +40,17 @@ const RestArgumentsSchema = z.looseObject({ path: z.string() })
  */
 const GUILD_WIDE_CONTENT_TOOLS = new Set(['discord_search_messages'])
 
+/** Tools whose `code` is an invite code, which the guard looks up. */
+export const INVITE_CODE_TOOLS: ReadonlySet<string> = new Set([
+  'discord_get_invite',
+  'discord_delete_invite',
+  'discord_list_invite_target_users',
+  'discord_set_invite_target_users',
+  'discord_add_invite_target_users',
+  'discord_remove_invite_target_users',
+  'discord_accept_invite',
+])
+
 /** A thread's parent is a channel, whose parent may be a category. */
 const MAX_PARENT_DEPTH = 2
 
@@ -45,7 +58,7 @@ const MAX_PARENT_DEPTH = 2
  * Refuses calls that target a guild or channel outside the allowlist, before
  * they are sent. `check` reads the targets of a tool call from its `guild_id`,
  * `channel_id`, `channel_ids`, `thread_id`, `webhook_channel_id`, `webhook_id`
- * and `code` (invite) arguments, or from the path of `discord_rest`. `checkPath` checks a raw
+ * and, for the tools that take an invite, `code` arguments, or from the path of `discord_rest`. `checkPath` checks a raw
  * request path, as `discord-cli rest` sends it. A channel's guild and parents
  * are looked up once per REST client and cached. With no allowlist set,
  * every call passes without a request.
@@ -116,9 +129,16 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
   }
 
   const assertRestPath = async (rest: RestClient, path: string) => {
-    const [resource, id] = path.split('?')[0].split('/').filter(Boolean)
+    const [resource, id, subresource] = path.split('?')[0].split('/').filter(Boolean)
     if (id !== undefined && /^\d{17,20}$/.test(id)) {
-      if (resource === 'guilds') return assertGuild(id)
+      if (resource === 'guilds') {
+        if (channels && decodeURIComponent(subresource ?? '') === 'messages') {
+          throw new Error(
+            'A raw message search reads the whole guild, so it is refused while a channel allowlist is set. Use discord_search_messages with channel_ids.',
+          )
+        }
+        return assertGuild(id)
+      }
       if (resource === 'channels') return assertChannel(rest, id)
       if (resource === 'webhooks') return assertWebhook(rest, id)
     }
@@ -144,10 +164,11 @@ export const createTargetGuard = ({ guilds, channels }: TargetAllowlist) => {
       ...(targets.channel_ids ?? []),
     ]
     for (const channelId of channelIds) {
-      if (channelId !== undefined) await assertChannel(rest, channelId)
+      if (channelId != null) await assertChannel(rest, channelId)
     }
     if (targets.webhook_id !== undefined) await assertWebhook(rest, targets.webhook_id)
-    if (targets.code !== undefined) await assertInvite(rest, targets.code)
+    if (targets.code != null && INVITE_CODE_TOOLS.has(toolName))
+      await assertInvite(rest, targets.code)
   }
 
   const checkPath = async (rest: RestClient, path: string) => {

@@ -34,6 +34,9 @@ const MESSAGE_ROUTES = [
 const THREAD_ROUTE = /^POST \/channels\/\d+\/threads$/
 const INTERACTION_CALLBACK_ROUTE = /^POST \/interactions\/\d+\/[^/]+\/callback$/
 
+/** Undoes the ways a raw request can spell a path that would hide a message route. */
+const messagePath = (path: string) => decodeURIComponent(path.split('?')[0]).replace(/\/+$/, '')
+
 const limitAllowedMentions = (current: unknown, allowed: ReadonlySet<MentionType>) => {
   const parsed = AllowedMentionsSchema.safeParse(current)
   if (current === undefined || !parsed.success) {
@@ -98,8 +101,8 @@ const limitBody = (route: string, body: unknown, allowed: ReadonlySet<MentionTyp
  */
 export const limitMentions = (rest: RestClient, allowed: ReadonlySet<MentionType>) => ({
   request: (method: string, path: string, options?: RequestOptions) => {
-    const route = `${method} ${path.split('?')[0]}`
     if (options?.body === undefined) return rest.request(method, path, options)
+    const route = `${method} ${messagePath(path)}`
     return rest.request(method, path, { ...options, body: limitBody(route, options.body, allowed) })
   },
 })

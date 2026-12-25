@@ -1,3 +1,4 @@
+const TOKEN_RESOURCES = new Set(['webhooks', 'interactions'])
 const MAJOR_RESOURCES = new Set(['channels', 'guilds', 'webhooks'])
 
 /**
@@ -5,7 +6,8 @@ const MAJOR_RESOURCES = new Set(['channels', 'guilds', 'webhooks'])
  * requests that differ only in minor IDs, but splits it by the top-level
  * channel, guild or webhook, so those major IDs stay in the key.
  *
- * Webhook tokens and reaction emoji are masked, so the key is safe to log.
+ * Webhook and interaction tokens, gift codes and reaction emoji are masked, so
+ * the key is safe to log.
  *
  * @example
  * routeOf('GET', '/channels/1/messages/2?limit=5')
@@ -16,7 +18,8 @@ export const routeOf = (method: string, path: string) => {
   const masked = segments.map((segment, index) => {
     const previous = segments[index - 1]
     if (previous === 'reactions') return ':reaction'
-    if (index === 2 && segments[0] === 'webhooks') return ':token'
+    if (previous === 'gift-codes') return ':code'
+    if (index === 2 && TOKEN_RESOURCES.has(segments[0])) return ':token'
     if (!/^\d+$/.test(segment)) return segment
     return index === 1 && MAJOR_RESOURCES.has(segments[0]) ? segment : ':id'
   })

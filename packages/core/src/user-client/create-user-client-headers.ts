@@ -1,3 +1,4 @@
+import { bytesToBase64 } from '../settings-proto/base64'
 import { secChUa } from './sec-ch-ua'
 
 /**
@@ -81,7 +82,7 @@ export const createUserClientHeaders = ({
   const headers = {
     'User-Agent': userAgent,
     ...clientHints,
-    'X-Super-Properties': Buffer.from(JSON.stringify(superProperties)).toString('base64'),
+    'X-Super-Properties': bytesToBase64(new TextEncoder().encode(JSON.stringify(superProperties))),
     'X-Discord-Locale': 'en-US',
     'X-Discord-Timezone': timeZone,
     ...(cookie === undefined ? {} : { Cookie: cookie }),

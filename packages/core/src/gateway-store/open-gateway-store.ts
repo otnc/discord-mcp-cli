@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from 'node:fs'
+import { chmodSync, closeSync, existsSync, mkdirSync, openSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { createGatewayStoreReader } from './create-gateway-store-reader'
 import { createGatewayStoreWriter } from './create-gateway-store-writer'
@@ -13,11 +13,16 @@ const loadDatabaseSync = () => process.getBuiltinModule('node:sqlite').DatabaseS
  * Opens the store file for the Gateway daemon, creating it and its directory.
  * WAL mode lets the MCP server and CLI read while the daemon writes.
  *
+ * The store holds private messages and interaction tokens, so only its owner may read it. SQLite gives its WAL files the mode of the store file.
+ *
  * @example
  * const { store, close } = openGatewayStoreWriter(defaultGatewayStorePath({ ... }))
  */
 export const openGatewayStoreWriter = (path: string) => {
-  mkdirSync(dirname(path), { recursive: true })
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+  closeSync(openSync(path, 'a', 0o600))
+  // An earlier version may have created the file readable by others.
+  chmodSync(path, 0o600)
   const db = new (loadDatabaseSync())(path, { timeout: BUSY_TIMEOUT_MS })
   db.exec('PRAGMA journal_mode = WAL')
   return { store: createGatewayStoreWriter(db), close: () => db.close() }

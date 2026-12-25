@@ -138,6 +138,35 @@ describe('createTargetGuard', () => {
     await expect(guard.checkPath(rest, '/users/@me')).rejects.toThrow(/^Only \/guilds\/\{id\}/)
   })
 
+  it.each([
+    ['discord_sync_template', { guild_id: GUILD, code: 'hgM48av5Q69A' }],
+    ['discord_set_vanity_url', { guild_id: GUILD, code: 'my-guild' }],
+    ['discord_set_vanity_url', { guild_id: GUILD, code: null }],
+    ['discord_transfer_guild', { guild_id: GUILD, code: '123456' }],
+  ])('does not look the code of %s up as an invite', async (toolName, input) => {
+    const { rest, request } = createRest()
+    await guardWith({ guilds: [GUILD] }).check(rest, toolName, input)
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('allows clearing a channel setting with null', async () => {
+    const { rest, request } = createRest()
+    await guardWith({ guilds: [GUILD], channels: [CHANNEL] }).check(rest, 'discord_edit_event', {
+      guild_id: GUILD,
+      channel_id: null,
+    })
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('refuses a raw guild-wide message search while a channel allowlist is set', async () => {
+    const { rest } = createRest()
+    const path = `/guilds/${GUILD}/messages/search`
+    await guardWith({ guilds: [GUILD] }).checkPath(rest, path)
+    await expect(
+      guardWith({ channels: [CHANNEL] }).checkPath(rest, `${path}?content=hi`),
+    ).rejects.toThrow('Use discord_search_messages with channel_ids')
+  })
+
   it('leaves tools without a guild or channel alone', async () => {
     const { rest, request } = createRest()
     await guardWith({ guilds: [GUILD] }).check(rest, 'discord_get_user', { user_id: '1' })

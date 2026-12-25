@@ -69,7 +69,9 @@ export const gatewayCommand = defineCliCommand({
     gateway.events.on('dispatch', (event: GatewayDispatch) => {
       try {
         store.record(event, now())
-        if (args.jsonl !== undefined) appendFileSync(args.jsonl, gatewayEventLine(event))
+        if (args.jsonl !== undefined) {
+          appendFileSync(args.jsonl, gatewayEventLine(event), { mode: 0o600 })
+        }
         if (event.t === 'READY' || event.t === 'RESUMED') {
           store.setStatus('connected', now(), event.t === 'READY' ? 'New session' : 'Resumed')
           log(event.t === 'READY' ? 'Connected' : 'Resumed the session')
