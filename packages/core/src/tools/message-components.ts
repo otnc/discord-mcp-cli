@@ -31,6 +31,43 @@ const button = z.looseObject({
   disabled: z.boolean().optional(),
 })
 
+const menuActionItem = z.looseObject({
+  type: z.literal(26).describe('Menu action item'),
+  id: componentId,
+  label: z.string().min(1).max(80),
+  style: z
+    .literal([1, 2, 3])
+    .optional()
+    .describe('1 default and 2 danger need custom_id; 3 link needs url'),
+  custom_id: customId.optional(),
+  url: z.string().max(512).optional(),
+  description: z.string().min(1).max(100).optional().describe('Text below the label'),
+  emoji: emoji.optional(),
+  disabled: z.boolean().optional(),
+})
+
+const MAX_MENU_ITEMS = 8
+
+const overflowMenu = z.looseObject({
+  type: z.literal(25).describe('Overflow menu, which needs the IS_COMPONENTS_V2 flag'),
+  id: componentId,
+  groups: z
+    .array(
+      z.looseObject({
+        label: z.string().min(1).max(80).optional().describe('Header above the group'),
+        components: z.array(menuActionItem).min(1).max(MAX_MENU_ITEMS),
+      }),
+    )
+    .min(1)
+    .max(8)
+    .refine(
+      (groups) =>
+        groups.reduce((total, group) => total + group.components.length, 0) <= MAX_MENU_ITEMS,
+      `At most ${MAX_MENU_ITEMS} items across all groups`,
+    )
+    .describe(`Groups of menu action items, at most ${MAX_MENU_ITEMS} items in all`),
+})
+
 const selectFields = {
   id: componentId,
   custom_id: customId,
@@ -79,10 +116,10 @@ const actionRow = z.looseObject({
   type: z.literal(1).describe('Action row'),
   id: componentId,
   components: z
-    .array(z.discriminatedUnion('type', [button, stringSelect, entitySelect]))
+    .array(z.discriminatedUnion('type', [button, overflowMenu, stringSelect, entitySelect]))
     .min(1)
     .max(5)
-    .describe('Up to 5 buttons, or one select'),
+    .describe('Up to 5 buttons and overflow menus, or one select'),
 })
 
 const textDisplay = z.looseObject({
@@ -97,13 +134,17 @@ const thumbnail = z.looseObject({
   media,
   description: z.string().min(1).max(1024).optional(),
   spoiler: z.boolean().optional(),
+  size: z
+    .literal([0, 1, 2, 3, 4])
+    .optional()
+    .describe('0 large responsive (default), 1 large, 2 medium responsive, 3 medium, 4 small'),
 })
 
 const section = z.looseObject({
   type: z.literal(9).describe('Section'),
   id: componentId,
   components: z.array(textDisplay).min(1).max(3),
-  accessory: z.discriminatedUnion('type', [button, thumbnail]),
+  accessory: z.discriminatedUnion('type', [button, thumbnail, overflowMenu]),
 })
 
 const mediaGallery = z.looseObject({
@@ -135,6 +176,34 @@ const separator = z.looseObject({
   spacing: z.literal([1, 2]).optional().describe('1 small, 2 large'),
 })
 
+const collapsible = z.looseObject({
+  type: z.literal(24).describe('Collapsible'),
+  id: componentId,
+  items: z
+    .array(
+      z.looseObject({
+        label: z.string().min(1).max(100),
+        description: z.string().min(1).max(100).optional(),
+        expanded: z.boolean().optional().describe('Whether the item starts expanded'),
+        components: z
+          .array(
+            z.discriminatedUnion('type', [
+              actionRow,
+              section,
+              textDisplay,
+              mediaGallery,
+              file,
+              separator,
+            ]),
+          )
+          .min(1)
+          .max(40),
+      }),
+    )
+    .min(1)
+    .max(10),
+})
+
 const container = z.looseObject({
   type: z.literal(17).describe('Container'),
   id: componentId,
@@ -149,6 +218,7 @@ const container = z.looseObject({
         mediaGallery,
         file,
         separator,
+        collapsible,
       ]),
     )
     .min(1),
@@ -163,6 +233,7 @@ export const messageComponents = z
       mediaGallery,
       file,
       separator,
+      collapsible,
       container,
     ]),
   )

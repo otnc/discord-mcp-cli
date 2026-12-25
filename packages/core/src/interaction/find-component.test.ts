@@ -29,6 +29,29 @@ describe('findComponent', () => {
     expect(findComponent(components, 'buy')).toEqual({ type: 2, custom_id: 'buy' })
   })
 
+  it('finds an overflow menu item in a collapsible, next to a media gallery', () => {
+    const item = { type: 26, custom_id: 'edit' }
+    expect(
+      findComponent(
+        [
+          { type: 12, items: [{ media: { url: 'https://example.com/a.png' } }] },
+          {
+            type: 24,
+            items: [
+              {
+                label: 'Details',
+                components: [
+                  { type: 1, components: [{ type: 25, groups: [{ components: [item] }] }] },
+                ],
+              },
+            ],
+          },
+        ],
+        'edit',
+      ),
+    ).toEqual(item)
+  })
+
   it('returns undefined when no component has the custom_id', () => {
     expect(findComponent([{ type: 1, components: [{ type: 3, custom_id: 'menu' }] }], 'x')).toBe(
       undefined,

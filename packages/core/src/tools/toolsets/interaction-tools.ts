@@ -34,7 +34,9 @@ const ModalSchema = z.looseObject({
   components: z.array(z.unknown()),
 })
 
-const COMPONENT_TYPE = { BUTTON: 2 } as const
+const BUTTON = 2
+const MENU_ACTION_ITEM = 26
+const CLICKABLE_TYPES: ReadonlySet<number> = new Set([BUTTON, MENU_ACTION_ITEM])
 const COMMAND_TYPE = { CHAT_INPUT: 1, USER: 2, MESSAGE: 3 } as const
 type CommandKind = keyof typeof COMMAND_TYPE
 
@@ -179,7 +181,7 @@ export const interactionTools = [
     toolset: 'interactions',
     command: ['interaction', 'click'],
     title: 'Click a button',
-    description: `Click a button on a bot's message, as a person would in the client. The button is named by its custom_id, from the message's components. When the bot answers with a modal, the result holds it; fill it in with discord_submit_modal. ${STORE_NOTE}`,
+    description: `Click a button or an overflow menu item on a bot's message, as a person would in the client. It is named by its custom_id, from the message's components. When the bot answers with a modal, the result holds it; fill it in with discord_submit_modal. ${STORE_NOTE}`,
     profileTypes: USER_ONLY,
     access: 'write',
     routes: [
@@ -190,11 +192,11 @@ export const interactionTools = [
     input: {
       ...location,
       message_id: snowflake('Message'),
-      custom_id: z.string().min(1).max(100).describe("The button's custom_id"),
+      custom_id: z.string().min(1).max(100).describe('The custom_id of the button or menu item'),
     },
     run: (rest, input, context) =>
       useComponent(rest, context.gatewayStore(), input, (componentType) => {
-        if (componentType !== COMPONENT_TYPE.BUTTON) {
+        if (!CLICKABLE_TYPES.has(componentType)) {
           throw new Error(`${input.custom_id} is not a button; use discord_choose_select_options`)
         }
         return {}
@@ -221,8 +223,8 @@ export const interactionTools = [
     },
     run: (rest, input, context) =>
       useComponent(rest, context.gatewayStore(), input, (componentType) => {
-        if (componentType === COMPONENT_TYPE.BUTTON) {
-          throw new Error(`${input.custom_id} is a button; use discord_click_button`)
+        if (CLICKABLE_TYPES.has(componentType)) {
+          throw new Error(`${input.custom_id} is a button or menu item; use discord_click_button`)
         }
         return { values: input.values }
       }),
@@ -332,7 +334,7 @@ export const interactionTools = [
     toolset: 'interactions',
     command: ['interaction', 'submit-modal'],
     title: 'Submit a modal',
-    description: `Fill in and submit the modal a bot last opened in a channel, after a button, select or slash command. Values are keyed by the custom_id of each input, from the modal's components: a string for a text input or radio group, a list for selects and checkbox groups, true or false for a checkbox. Inputs left out are sent empty. ${STORE_NOTE}`,
+    description: `Fill in and submit the modal a bot last opened in a channel, after a button, select or slash command. Values are keyed by the custom_id of each input, from the modal's components: a string for a text input or radio group, a list for selects and checkbox groups, true or false for a checkbox, an RGB integer for a color picker. Inputs left out are sent empty. ${STORE_NOTE}`,
     profileTypes: USER_ONLY,
     access: 'write',
     routes: ['GET /channels/{channel_id}', 'POST /interactions'],
@@ -345,7 +347,7 @@ export const interactionTools = [
         .optional()
         .describe("The modal's custom_id, to pick an older modal than the last one"),
       values: z
-        .record(z.string(), z.union([z.string(), z.array(z.string()), z.boolean()]))
+        .record(z.string(), z.union([z.string(), z.array(z.string()), z.boolean(), z.int()]))
         .default({})
         .describe('Answers by input custom_id, such as {"reason":"Spam","agree":true}'),
     },

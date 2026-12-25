@@ -182,6 +182,38 @@ describe('user and group DM fields', () => {
     )
   })
 
+  describe('discord_close_dm', () => {
+    const close = async (type: number) => {
+      const { run } = toolNamed('discord_close_dm')
+      const request = vi.fn(async (method: string, ..._args: unknown[]) =>
+        method === 'GET' ? { id: CHANNEL, type } : undefined,
+      )
+      const closed = run(
+        { request } as unknown as RestClient,
+        { channel_id: CHANNEL, silent: true } as never,
+        withoutGatewayStore('unused'),
+      )
+      return { closed, request }
+    }
+
+    it.each([
+      ['a DM', 1],
+      ['a group DM', 3],
+    ])('closes %s', async (_, type) => {
+      const { closed, request } = await close(type)
+      await closed
+      expect(request).toHaveBeenLastCalledWith('DELETE', `/channels/${CHANNEL}`, {
+        query: { silent: true },
+      })
+    })
+
+    it('refuses a guild channel, which the same route would delete', async () => {
+      const { closed, request } = await close(0)
+      await expect(closed).rejects.toThrow('is not a DM or group DM')
+      expect(request).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('lets a bot add someone to a group DM with their access token and a nickname', async () => {
     const { body } = await sentRequest('discord_add_group_dm_recipient', {
       channel_id: CHANNEL,

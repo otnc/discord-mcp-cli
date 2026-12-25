@@ -23,6 +23,16 @@ describe('modalSubmission', () => {
     ])
   })
 
+  it('answers a color picker with its RGB integer', () => {
+    expect(
+      modalSubmission([labelled(1, { type: 28, id: 2, custom_id: 'accent' })], {
+        accent: 0x5865f2,
+      }),
+    ).toEqual([
+      { type: 18, id: 1, component: { type: 28, id: 2, custom_id: 'accent', value: 0x5865f2 } },
+    ])
+  })
+
   it('answers text inputs in action rows, the older layout', () => {
     expect(
       modalSubmission([{ type: 1, components: [{ type: 4, custom_id: 'name' }] }], { name: 'Ann' }),
@@ -32,6 +42,7 @@ describe('modalSubmission', () => {
   it.each([
     ['a text input', { type: 4, custom_id: 'x' }, { value: '' }],
     ['a checkbox', { type: 23, custom_id: 'x' }, { value: false }],
+    ['a color picker', { type: 28, custom_id: 'x' }, { value: null }],
     ['a select', { type: 3, custom_id: 'x' }, { values: [] }],
     ['a file upload', { type: 19, custom_id: 'x' }, { values: [] }],
   ])('leaves %s that was not given empty', (_, component, empty) => {

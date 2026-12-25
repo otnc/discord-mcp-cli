@@ -30,7 +30,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`guild-membership`](#guild-membership) | 8 |
 | [`join-requests`](#join-requests) | 9 |
 | [`user-relationships`](#user-relationships) | 11 |
-| [`user-dms`](#user-dms) | 8 |
+| [`user-dms`](#user-dms) | 9 |
 | [`user-profile`](#user-profile) | 9 |
 | [`user-read-states`](#user-read-states) | 7 |
 | [`user-billing`](#user-billing) | 7 |
@@ -343,6 +343,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_create_group_dm` | `discord-cli group-dm create` | bot, user | write | Create a group DM |
 | `discord_add_group_dm_recipient` | `discord-cli group-dm add` | bot, user | write | Add someone to a group DM |
 | `discord_remove_group_dm_recipient` | `discord-cli group-dm remove` | user | destructive | Remove someone from a group DM |
+| `discord_close_dm` | `discord-cli dm close` | user | destructive | Close a DM or leave a group DM |
 | `discord_accept_message_request` | `discord-cli message-request accept` | user | write | Accept a message request |
 | `discord_reject_message_request` | `discord-cli message-request reject` | user | destructive | Reject a message request |
 | `discord_search_dm_messages` | `discord-cli dm search` | user | read | Search a DM |
