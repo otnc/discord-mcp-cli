@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { bytesToBase64 } from '../settings-proto/base64'
 import { type CircuitBreakerOptions, createCircuitBreaker } from './circuit-breaker'
 import { CaptchaRequiredError, DiscordApiError, DiscordRestError, MfaRequiredError } from './errors'
 import { createRateLimiter, type RateLimiterOptions } from './rate-limiter'
@@ -76,10 +77,14 @@ export type RestClientOptions = RateLimiterOptions &
 // The URL parser resolves `%2e%2e` like `..`, so encoded dot segments are refused too.
 const DOT_SEGMENT = /^(?:\.|%2e){1,2}$/i
 
+// The URL parser also turns a backslash into a slash, and drops tabs, newlines and surrounding spaces, so any of them could hide a dot segment.
+const REWRITTEN_BY_URL_PARSER = /[\\\s\p{Cc}]/u
+
 const assertRelativePath = (path: string) => {
   const pathPart = path.split('?')[0]
   if (
     !/^(\/[^/?#]+)*\/?$/.test(pathPart) ||
+    REWRITTEN_BY_URL_PARSER.test(pathPart) ||
     pathPart.split('/').some((segment) => DOT_SEGMENT.test(segment))
   ) {
     throw new DiscordRestError(`Request path must be relative to the API base, like /users/@me`)
@@ -120,7 +125,7 @@ const readBody = async (response: Response) => {
   if (contentType.startsWith('application/json')) return (await response.json()) as unknown
   // Images, such as a guild widget, would not survive being read as text.
   if (contentType.startsWith('image/')) {
-    const base64 = Buffer.from(await response.arrayBuffer()).toString('base64')
+    const base64 = bytesToBase64(new Uint8Array(await response.arrayBuffer()))
     return `data:${contentType.split(';')[0]};base64,${base64}`
   }
   return response.text()

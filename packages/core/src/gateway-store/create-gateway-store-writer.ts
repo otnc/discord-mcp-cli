@@ -34,6 +34,9 @@ const MessageUpdateSchema = z.object({ id: z.string() })
 const MessageDeleteSchema = z.object({ id: z.string() })
 const MessageDeleteBulkSchema = z.object({ ids: z.array(z.string()) })
 
+/** The session key that keeps the highest message cursor given out so far. */
+export const LAST_MESSAGE_CURSOR = 'last_message_cursor'
+
 export type GatewayStatus = 'connecting' | 'connected' | 'reconnecting' | 'stopped'
 
 /** How often a running daemon calls `markAlive`; readers allow three missed marks. */
@@ -54,12 +57,18 @@ export const GATEWAY_ALIVE_INTERVAL_MS = 30_000
  */
 export const createGatewayStoreWriter = (db: DatabaseSync) => {
   db.exec(GATEWAY_STORE_SCHEMA)
+  // SQLite reuses the rowid of a deleted last row, so the highest one is kept apart from the rows: a reader that pages by rowid would otherwise miss messages stored after a prune.
+  const lastMessageCursor = `max(
+    coalesce((SELECT CAST(value AS INTEGER) FROM session WHERE key = '${LAST_MESSAGE_CURSOR}'), 0),
+    coalesce((SELECT max(rowid) FROM messages), 0)
+  )`
+  const readLastMessageCursor = db.prepare(`SELECT ${lastMessageCursor} AS value`)
   const insertEvent = db.prepare(
     'INSERT INTO events (type, received_at, guild_id, channel_id, data) VALUES (?, ?, ?, ?, ?)',
   )
   const upsertMessage = db.prepare(
-    `INSERT INTO messages (id, channel_id, guild_id, author_id, to_me, received_at, data)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO messages (rowid, id, channel_id, guild_id, author_id, to_me, received_at, data)
+     VALUES (${lastMessageCursor} + 1, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET data = excluded.data`,
   )
   const patchMessage = db.prepare('UPDATE messages SET data = json_patch(data, ?) WHERE id = ?')
@@ -146,6 +155,8 @@ export const createGatewayStoreWriter = (db: DatabaseSync) => {
   /** Deletes events and messages received before `before`, an ISO timestamp. */
   const prune = (before: string) => {
     pruneEvents.run(before)
+    const { value } = readLastMessageCursor.get() as { value: number }
+    setValue.run(LAST_MESSAGE_CURSOR, String(value))
     pruneMessages.run(before)
   }
 

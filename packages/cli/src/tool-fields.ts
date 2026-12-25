@@ -10,9 +10,18 @@ export type ToolField = {
   flag: string
   /**
    * How the option's text becomes the value: lists are comma-separated, json
-   * is parsed, a file is read, and files are read from comma-separated paths.
+   * is parsed, a number list is a list of numbers, a file is read, and files are read from comma-separated paths.
    */
-  kind: 'string' | 'number' | 'boolean' | 'enum' | 'list' | 'json' | 'file' | 'files'
+  kind:
+    | 'string'
+    | 'number'
+    | 'boolean'
+    | 'enum'
+    | 'list'
+    | 'number-list'
+    | 'json'
+    | 'file'
+    | 'files'
   options: readonly string[]
   required: boolean
   /** Whether `null` is accepted, given as the text `null`. */
@@ -68,7 +77,8 @@ const kindOf = (property: JsonSchemaProperty): ToolField['kind'] => {
     case 'array': {
       if (property.format === 'files') return 'files'
       const itemKind = property.items === undefined ? 'json' : kindOf(property.items)
-      return itemKind === 'string' || itemKind === 'enum' || itemKind === 'number' ? 'list' : 'json'
+      if (itemKind === 'number') return 'number-list'
+      return itemKind === 'string' || itemKind === 'enum' ? 'list' : 'json'
     }
     default:
       return 'json'
@@ -108,6 +118,8 @@ const kindHint = ({ kind, options }: ToolField) => {
     return options.length > 0 ? ` (comma-separated: ${options.join(', ')})` : ' (comma-separated)'
   }
   switch (kind) {
+    case 'number-list':
+      return ' (comma-separated numbers)'
     case 'json':
       return ' (JSON)'
     case 'file':
@@ -153,25 +165,35 @@ const readJson = (field: ToolField, value: string) => {
   }
 }
 
+const readNumber = (field: ToolField, text: string) => {
+  const number = Number(text)
+  // Number('') is 0, which would set an option left empty by accident.
+  if (text.trim() === '' || Number.isNaN(number)) {
+    throw new Error(`--${field.flag}: expected a number, got ${JSON.stringify(text)}`)
+  }
+  return number
+}
+
+const splitList = (text: string) =>
+  text
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+
 const readValue = (field: ToolField, value: unknown) => {
   if (field.nullable && value === 'null') return null
   if (typeof value !== 'string') return value
   switch (field.kind) {
     case 'number':
-      return Number(value)
+      return readNumber(field, value)
     case 'list':
-      return value
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean)
+      return splitList(value)
+    case 'number-list':
+      return splitList(value).map((item) => readNumber(field, item))
     case 'files':
       if (!value.trimStart().startsWith('[')) {
         try {
-          return value
-            .split(',')
-            .map((path) => path.trim())
-            .filter(Boolean)
-            .map(readMessageFile)
+          return splitList(value).map(readMessageFile)
         } catch (error) {
           throw new Error(`--${field.flag}: ${(error as Error).message}`, { cause: error })
         }

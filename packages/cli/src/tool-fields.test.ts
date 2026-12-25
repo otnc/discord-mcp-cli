@@ -102,6 +102,21 @@ describe('readToolInput', () => {
     ).toEqual({ channel_id: ID, embeds: [{ title: 'hi' }] })
   })
 
+  it('reads a list of numbers as numbers', () => {
+    const tool = toolNamed('discord_edit_profile')
+    const fields = describeToolFields(tool.input)
+    expect(readToolInput(tool.input, fields, { 'theme-colors': '5793266, 0' })).toEqual({
+      theme_colors: [5793266, 0],
+    })
+  })
+
+  it.each(['', '  ', 'five'])('refuses %j as a number', (limit) => {
+    const tool = toolNamed('discord_search_messages')
+    expect(() =>
+      readToolInput(tool.input, describeToolFields(tool.input), { 'guild-id': ID, limit }),
+    ).toThrow('--limit: expected a number')
+  })
+
   describe('a file option', () => {
     const sticker = toolNamed('discord_create_sticker')
     const read = (file: string) =>

@@ -1,5 +1,5 @@
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite'
-import { GATEWAY_ALIVE_INTERVAL_MS } from './create-gateway-store-writer'
+import { GATEWAY_ALIVE_INTERVAL_MS, LAST_MESSAGE_CURSOR } from './create-gateway-store-writer'
 
 const SILENT_DAEMON_MS = 3 * GATEWAY_ALIVE_INTERVAL_MS
 
@@ -122,9 +122,12 @@ export const createGatewayStoreReader = (db: DatabaseSync) => {
    */
   const session = (now: Date) => {
     const values = Object.fromEntries(
-      (db.prepare('SELECT key, value FROM session').all() as { key: string; value: string }[]).map(
-        ({ key, value }) => [key, value],
-      ),
+      (
+        db.prepare('SELECT key, value FROM session WHERE key != ?').all(LAST_MESSAGE_CURSOR) as {
+          key: string
+          value: string
+        }[]
+      ).map(({ key, value }) => [key, value]),
     ) as Partial<
       Record<
         'user_id' | 'session_id' | 'status' | 'status_at' | 'status_detail' | 'alive_at',

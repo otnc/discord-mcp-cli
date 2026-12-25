@@ -225,6 +225,56 @@ describe('createDiscordMcpServer', () => {
     ])
   })
 
+  describe('with credentials and files in the arguments', () => {
+    const tool = defineTool({
+      name: 'discord_test_credentials',
+      toolset: 'guild-admin',
+      command: ['test', 'credentials'],
+      title: 'Test',
+      description: 'Test',
+      profileTypes: ['bot'],
+      access: 'destructive',
+      routes: ['PUT /guilds/{guild_id}/members/{user_id}'],
+      input: {
+        access_token: z.string(),
+        users: z.array(z.object({ external_auth_token: z.string(), name: z.string() })),
+        avatar: z.string(),
+      },
+      run: async () => undefined,
+    })
+    const args = {
+      access_token: 'oauth-secret',
+      users: [{ external_auth_token: 'provider-secret', name: 'Wumpus' }],
+      avatar: 'data:image/png;base64,UE5HUE5H',
+    }
+
+    it('leaves their values out of the audit log', async () => {
+      const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
+      const { client } = await connect({ tools: [tool], audit: { record } })
+      await client.callTool({ name: tool.name, arguments: args })
+      expect(record.mock.calls[0][0].input).toEqual({
+        access_token: '[redacted]',
+        users: [{ external_auth_token: '[redacted]', name: 'Wumpus' }],
+        avatar: '[image/png data, 6 bytes]',
+      })
+    })
+
+    it('leaves their values out of the question a person confirms', async () => {
+      const answer = vi.fn((_message: string) => ({
+        action: 'accept' as const,
+        content: { confirm: true },
+      }))
+      const { client } = await connect({
+        tools: [tool],
+        confirm: { mode: 'elicit', writes: false },
+        answer,
+      })
+      await client.callTool({ name: tool.name, arguments: args })
+      expect(answer.mock.calls[0][0]).toContain('Wumpus')
+      expect(answer.mock.calls[0][0]).not.toMatch(/secret|UE5H/)
+    })
+  })
+
   it('records read calls too when asked to', async () => {
     const record = vi.fn(async (_entry: Record<string, unknown>) => undefined)
     const { client } = await connect({ audit: { record }, auditReads: true })

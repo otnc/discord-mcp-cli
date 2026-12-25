@@ -217,6 +217,9 @@ describe('createRestClient', () => {
     ['a path without a leading slash', 'users/@me'],
     ['a .. segment', '/channels/../users/@me'],
     ['an encoded .. segment', '/channels/%2E%2e/users/@me'],
+    ['a .. segment between backslashes', '/guilds/1/x\\..\\..\\..\\channels\\9'],
+    ['a .. segment split by a tab', '/guilds/1/.\t./2'],
+    ['a .. segment before a trailing space', '/guilds/1/.. '],
   ])('refuses %s without sending it', async (_, path) => {
     const fetch = createFetch()
     await expect(client(fetch).request('GET', path)).rejects.toThrow(DiscordRestError)

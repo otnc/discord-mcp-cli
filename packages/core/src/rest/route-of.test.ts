@@ -8,6 +8,19 @@ describe('routeOf', () => {
     ['PATCH', '/guilds/3/members/4', 'PATCH /guilds/3/members/:id', 'guilds/3'],
     ['POST', '/webhooks/5/secret-token', 'POST /webhooks/5/:token', 'webhooks/5'],
     [
+      'POST',
+      '/interactions/7/aW50ZXJhY3Rpb24/callback',
+      'POST /interactions/:id/:token/callback',
+      '',
+    ],
+    ['GET', '/entitlements/gift-codes/WUMPUS', 'GET /entitlements/gift-codes/:code', ''],
+    [
+      'DELETE',
+      '/users/@me/entitlements/gift-codes/WUMPUS',
+      'DELETE /users/@me/entitlements/gift-codes/:code',
+      '',
+    ],
+    [
       'PUT',
       '/channels/1/messages/2/reactions/%F0%9F%91%8D/@me',
       'PUT /channels/1/messages/:id/reactions/:reaction/@me',

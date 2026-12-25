@@ -137,6 +137,18 @@ describe('Gateway store', () => {
     expect(reader.events({ limit: 10 }).events).toHaveLength(1)
   })
 
+  it('returns messages stored after a cursor once every older message was pruned', () => {
+    const { writer, reader } = openStore()
+    writer.record(...created(message('1'), '2026-11-01T00:00:00.000Z'))
+    writer.record(...created(message('2'), '2026-11-01T00:00:00.000Z'))
+    const { cursor } = reader.messages({ limit: 10 })
+    writer.prune('2026-11-15T00:00:00.000Z')
+    writer.record(...created(message('3')))
+    const next = reader.messages({ after: cursor, limit: 10 })
+    expect(next.messages.map(({ id }) => id)).toEqual(['3'])
+    expect(next.cursor).toBeGreaterThan(cursor)
+  })
+
   it('reports the connection status', () => {
     const { writer, reader } = openStore()
     writer.setStatus('reconnecting', AT, 'Discord asked to reconnect')
