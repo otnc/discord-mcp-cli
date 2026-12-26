@@ -169,21 +169,26 @@ export const createRestClient = ({
       requestHeaders.set('X-Audit-Log-Reason', encodeURIComponent(requestOptions.reason))
     }
 
-    const response = await limiter.schedule(method, path, async () => {
-      breaker.assertClosed()
-      const sent = await fetch(url, {
-        method,
-        headers: requestHeaders,
-        body,
-        signal: requestOptions.signal,
-      })
-      breaker.record(
-        sent.status,
-        sent.headers.get('x-ratelimit-scope'),
-        sent.status === 401 ? await readErrorCode(sent) : undefined,
-      )
-      return sent
-    })
+    const response = await limiter.schedule(
+      method,
+      path,
+      async () => {
+        breaker.assertClosed()
+        const sent = await fetch(url, {
+          method,
+          headers: requestHeaders,
+          body,
+          signal: requestOptions.signal,
+        })
+        breaker.record(
+          sent.status,
+          sent.headers.get('x-ratelimit-scope'),
+          sent.status === 401 ? await readErrorCode(sent) : undefined,
+        )
+        return sent
+      },
+      requestOptions.signal,
+    )
 
     const responseBody = await readBody(response)
     if (response.ok) return responseBody

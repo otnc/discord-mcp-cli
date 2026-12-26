@@ -182,4 +182,36 @@ describe('createRateLimiter', () => {
       limiter.schedule('GET', '/channels/1', async () => new Response(null)),
     ).resolves.toBeInstanceOf(Response)
   })
+  it('rejects when the signal aborts during a 429 wait, without retrying', async () => {
+    const limiter = createRateLimiter()
+    const server = createServer(rateLimited(1))
+    const controller = new AbortController()
+    const result = limiter.schedule('GET', '/users/1', server.send, controller.signal)
+    const rejected = expect(result).rejects.toThrow('cancelled')
+    await vi.advanceTimersByTimeAsync(100)
+    controller.abort(new Error('cancelled'))
+    await rejected
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(server.sentAt).toEqual([0])
+  })
+
+  it('rejects a queued request when its signal aborts, and never sends it', async () => {
+    const limiter = createRateLimiter()
+    const server = createServer()
+    const slow = async () => {
+      server.sentAt.push(Date.now())
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      return new Response(null)
+    }
+    const first = limiter.schedule('GET', '/channels/1/messages', slow)
+    const controller = new AbortController()
+    const second = limiter.schedule('GET', '/channels/1/messages', server.send, controller.signal)
+    const rejected = expect(second).rejects.toThrow('cancelled')
+    await vi.advanceTimersByTimeAsync(100)
+    controller.abort(new Error('cancelled'))
+    await rejected
+    await vi.advanceTimersByTimeAsync(5000)
+    await first
+    expect(server.sentAt).toEqual([0])
+  })
 })

@@ -82,6 +82,7 @@ export type {
 } from './rest/rest-client'
 export { createRestClient } from './rest/rest-client'
 export { routeOf } from './rest/route-of'
+export { withSignal } from './rest/with-signal'
 export { restBaseUrl } from './rest-base-url'
 export type { Secret } from './secret'
 export { createSecret } from './secret'
