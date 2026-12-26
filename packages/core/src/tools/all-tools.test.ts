@@ -283,6 +283,19 @@ describe('allTools', () => {
     ])
   })
 
+  it.each([
+    ['MEMBER_BAN_ADD', 22],
+    ['CHANNEL_POSITION_UPDATE', 16],
+    ['ROLE_POSITION_UPDATE', 33],
+    [999, 999],
+  ] as const)('sends audit event %s as %i', async (event, code) => {
+    const { call } = await runTool('discord_get_audit_log', {
+      guild_id: GUILD,
+      action_type: event,
+    })
+    expect(call).toEqual(['GET', `/guilds/${GUILD}/audit-logs`, { query: { action_type: code } }])
+  })
+
   it('blocks a user with relationship type 2, and befriends with no type', async () => {
     const { call: block } = await runTool('discord_block_user', { user_id: USER })
     expect(block).toEqual(['PUT', `/users/@me/relationships/${USER}`, { body: { type: 2 } }])
