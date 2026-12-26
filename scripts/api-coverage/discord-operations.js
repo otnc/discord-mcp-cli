@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
@@ -37,6 +38,57 @@ export const diffOperations = (pinned, latest) => {
   }
 }
 
+// Sort object keys for stable comparisons, but preserve array order (e.g. tuple items).
+const sortedKeys = (_key, value) =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => compareCodeUnits(a, b)))
+    : value
+
+// Include only components reachable from this request. Recording a reference before
+// visiting its target lets recursive schemas share the same component.
+const requestDigest = (spec, request) => {
+  const components = new Map()
+  const visit = (value) => {
+    if (!value || typeof value !== 'object') return
+    const ref = value.$ref
+    if (typeof ref === 'string' && !components.has(ref)) {
+      if (!ref.startsWith('#/')) throw new Error(`Unsupported request reference: ${ref}`)
+      const target = ref
+        .slice(2)
+        .split('/')
+        .reduce((node, part) => node?.[part.replaceAll('~1', '/').replaceAll('~0', '~')], spec)
+      if (target === undefined) throw new Error(`Missing request reference: ${ref}`)
+      components.set(ref, target)
+      visit(target)
+    }
+    for (const child of Object.values(value)) visit(child)
+  }
+  visit(request)
+  const json = JSON.stringify([request, Object.fromEntries(components)], sortedKeys)
+  return createHash('sha256').update(json).digest('hex')
+}
+
+/** Pin request bodies and parameters separately from operation IDs and responses. */
+export const extractRequestSchemas = (spec, operations) => {
+  const schemas = {}
+  for (const operation of operations) {
+    const item = spec.paths[operation.path]
+    const { requestBody, parameters } = item[operation.method.toLowerCase()]
+    const request = { requestBody, parameters: [...(item.parameters ?? []), ...(parameters ?? [])] }
+    if (requestBody || request.parameters.length) {
+      schemas[operationKey(operation)] = requestDigest(spec, request)
+    }
+  }
+  return schemas
+}
+
+export const changedRequests = (pinned, latest) => {
+  const previous = new Set(pinned.operations.map(operationKey))
+  return latest.operations
+    .map(operationKey)
+    .filter((key) => previous.has(key) && pinned.requestSchemas[key] !== latest.requestSchemas[key])
+}
+
 const githubHeaders = (accept) => ({
   accept,
   ...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
@@ -56,14 +108,19 @@ const resolveCommit = async (ref) =>
     )
   ).text()
 
-const fetchOperations = async (commit) => {
+const fetchSpec = async (commit) => {
   const spec = await (
     await fetchOk(
       `https://raw.githubusercontent.com/${REPOSITORY}/${commit}/${SPEC_PATH}`,
       'application/json',
     )
   ).json()
-  return extractOperations(spec)
+  const operations = extractOperations(spec)
+  return {
+    source: { repository: REPOSITORY, path: SPEC_PATH, commit },
+    operations,
+    requestSchemas: extractRequestSchemas(spec, operations),
+  }
 }
 
 const main = async ([command, ref = 'main']) => {
@@ -71,23 +128,30 @@ const main = async ([command, ref = 'main']) => {
     throw new Error('Usage: discord-operations.js <update|check> [ref]')
   }
   const commit = await resolveCommit(ref)
-  const operations = await fetchOperations(commit)
+  const latest = await fetchSpec(commit)
   if (command === 'update') {
-    const pinned = { source: { repository: REPOSITORY, path: SPEC_PATH, commit }, operations }
-    writeFileSync(OPERATIONS_FILE, `${JSON.stringify(pinned, null, 2)}\n`)
-    console.log(`Pinned ${operations.length} operations from ${REPOSITORY}@${commit}.`)
+    writeFileSync(OPERATIONS_FILE, `${JSON.stringify(latest, null, 2)}\n`)
+    console.log(
+      `Pinned ${latest.operations.length} operations and their requests from ${REPOSITORY}@${commit}.`,
+    )
     return
   }
   const pinned = JSON.parse(readFileSync(OPERATIONS_FILE, 'utf8'))
-  const { added, removed } = diffOperations(pinned.operations, operations)
-  if (added.length === 0 && removed.length === 0) {
-    console.log(`The pinned operations match ${REPOSITORY}@${commit}.`)
+  const { added, removed } = diffOperations(pinned.operations, latest.operations)
+  const changed = changedRequests(pinned, latest)
+  if (added.length === 0 && removed.length === 0 && changed.length === 0) {
+    console.log(`The pinned operations and requests match ${REPOSITORY}@${commit}.`)
     return
   }
   for (const key of added) console.log(`+ ${key}`)
   for (const key of removed) console.log(`- ${key}`)
+  if (changed.length) {
+    console.log(`Request schemas changed for ${changed.length} operations:`)
+    for (const key of changed.slice(0, 12)) console.log(`~ ${key}`)
+    if (changed.length > 12) console.log(`... and ${changed.length - 12} more`)
+  }
   console.log(
-    `${REPOSITORY}@${commit} differs from the pinned spec. Run pnpm run coverage:update-spec and pnpm run coverage:docs, and fix the tools whose routes were removed.`,
+    `${REPOSITORY}@${commit} differs from the pinned spec. Review affected tools, then run pnpm run coverage:update-spec and pnpm run coverage:docs.`,
   )
   process.exitCode = 1
 }
