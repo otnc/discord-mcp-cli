@@ -76,6 +76,17 @@ describe('toolFieldArgs', () => {
 })
 
 describe('readToolInput', () => {
+  it('accepts an audit event name or number and rejects unknown names', () => {
+    const tool = toolNamed('discord_get_audit_log')
+    const fields = describeToolFields(tool.input)
+    const read = (event: string) =>
+      readToolInput(tool.input, fields, { 'guild-id': ID, 'action-type': event })
+    expect(read('MEMBER_BAN_ADD').action_type).toBe('MEMBER_BAN_ADD')
+    expect(read('999').action_type).toBe(999)
+    expect(() => read('UNKNOWN_EVENT')).toThrow('--action-type')
+    expect(() => read('0')).toThrow('--action-type')
+  })
+
   it('reads numbers, lists, booleans and JSON from option text', () => {
     const tool = toolNamed('discord_search_messages')
     expect(

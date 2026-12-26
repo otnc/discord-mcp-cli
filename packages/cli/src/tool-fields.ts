@@ -15,6 +15,7 @@ export type ToolField = {
   kind:
     | 'string'
     | 'number'
+    | 'number-or-enum'
     | 'boolean'
     | 'enum'
     | 'list'
@@ -101,11 +102,13 @@ export const describeToolFields = (input: z.ZodRawShape) => {
   return Object.entries(schema.properties).map(([name, declared]): ToolField => {
     const branches = branchesOf(declared)
     const property = branches.find((branch) => !isNull(branch)) ?? declared
+    const named = branches.find((branch) => stringOptions(branch))
+    const numberOrEnum = named && branches.some((branch) => kindOf(branch) === 'number')
     return {
       name,
       flag: name.replaceAll('_', '-'),
-      kind: kindOf(property),
-      options: (stringOptions(property.items ?? property) as string[] | undefined) ?? [],
+      kind: numberOrEnum ? 'number-or-enum' : kindOf(property),
+      options: (stringOptions(named ?? property.items ?? property) as string[] | undefined) ?? [],
       required: schema.required.includes(name),
       nullable: branches.some(isNull),
       description: declared.description ?? property.description,
@@ -118,6 +121,8 @@ const kindHint = ({ kind, options }: ToolField) => {
     return options.length > 0 ? ` (comma-separated: ${options.join(', ')})` : ' (comma-separated)'
   }
   switch (kind) {
+    case 'number-or-enum':
+      return ` (number or one of: ${options.join(', ')})`
     case 'number-list':
       return ' (comma-separated numbers)'
     case 'json':
@@ -184,6 +189,8 @@ const readValue = (field: ToolField, value: unknown) => {
   if (field.nullable && value === 'null') return null
   if (typeof value !== 'string') return value
   switch (field.kind) {
+    case 'number-or-enum':
+      return field.options.includes(value) ? value : readNumber(field, value)
     case 'number':
       return readNumber(field, value)
     case 'list':
