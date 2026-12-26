@@ -8,7 +8,22 @@ const RateLimitBodySchema = z.object({
 
 const FALLBACK_RETRY_AFTER_MS = 1000
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const sleep = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason)
+      return
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal?.reason)
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
 
 const readRetryAfter = async (response: Response) => {
   // Cloned because a 429 given up on is returned with its body unread.
@@ -70,7 +85,7 @@ export const createRateLimiter = ({
 
   const bucketKey = (route: Route) => `${bucketHashes.get(route.key) ?? route.key}:${route.major}`
 
-  const waitForCapacity = async (route: Route) => {
+  const waitForCapacity = async (route: Route, signal?: AbortSignal) => {
     for (;;) {
       const now = Date.now()
       while (recentSendTimes.length > 0 && recentSendTimes[0] <= now - 1000) recentSendTimes.shift()
@@ -81,11 +96,12 @@ export const createRateLimiter = ({
         recentSendTimes.length >= globalLimitPerSecond ? recentSendTimes[0] + 1000 : 0,
       )
       if (waitUntil <= now) {
+        signal?.throwIfAborted()
         recentSendTimes.push(now)
         if (bucket) bucket.remaining -= 1
         return
       }
-      await sleep(waitUntil - now)
+      await sleep(waitUntil - now, signal)
     }
   }
 
@@ -105,8 +121,9 @@ export const createRateLimiter = ({
     route: Route,
     request: () => Promise<Response>,
     retriesLeft: number,
+    signal?: AbortSignal,
   ): Promise<Response> => {
-    await waitForCapacity(route)
+    await waitForCapacity(route, signal)
     const response = await request()
     learnBucket(route, response.headers)
     if (response.status !== 429 || retriesLeft === 0) return response
@@ -116,13 +133,31 @@ export const createRateLimiter = ({
     const resumeAt = Date.now() + retryAfterMs
     if (global) globalResumeAt = Math.max(globalResumeAt, resumeAt)
     else buckets.set(bucketKey(route), { remaining: 0, resetAt: resumeAt })
-    return send(route, request, retriesLeft - 1)
+    return send(route, request, retriesLeft - 1, signal)
   }
 
-  const schedule = (method: string, path: string, request: () => Promise<Response>) => {
+  const schedule = (
+    method: string,
+    path: string,
+    request: () => Promise<Response>,
+    signal?: AbortSignal,
+  ) => {
     const route = routeOf(method, path)
     const previous = routeQueues.get(route.key) ?? Promise.resolve()
-    const result = previous.then(() => send(route, request, maxRetries))
+    const queued = previous.then(() => send(route, request, maxRetries, signal))
+    // Reject as soon as the caller cancels, even while queued behind another
+    // request on the route; `send` still checks the signal before sending,
+    // so a cancelled request is never sent once its turn comes.
+    const result =
+      signal === undefined
+        ? queued
+        : Promise.race([
+            queued,
+            new Promise<never>((_resolve, reject) => {
+              if (signal.aborted) reject(signal.reason)
+              else signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+            }),
+          ])
     // The queue only orders requests; each caller handles its own failure through `result`.
     const settled = result.then(
       () => undefined,

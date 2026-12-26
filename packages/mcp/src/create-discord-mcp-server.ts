@@ -3,6 +3,7 @@ import {
   type DiscordTool,
   MfaRequiredError,
   type ProfileType,
+  withSignal,
 } from '@djsk/discord-mcp-cli-core'
 import {
   acceptedContent,
@@ -150,7 +151,8 @@ export const createDiscordMcpServer = ({
           const describeCall = () =>
             tool.confirmation?.(input) ?? `${tool.title}? ${JSON.stringify(redactInput(input))}`
           // A webhook profile can only reach its own channel, so the allowlist does not apply.
-          if (client.profileType !== 'webhook') await guard.check(client.rest, tool.name, input)
+          if (client.profileType !== 'webhook')
+            await guard.check(withSignal(client.rest, ctx.mcpReq.signal), tool.name, input)
           const needsConfirmation = confirms(tool.accessOf?.(input) ?? tool.access)
           if (confirm.mode === 'flag' && needsConfirmation && confirmed !== true) {
             throw new Error(
@@ -183,10 +185,13 @@ export const createDiscordMcpServer = ({
             }
           }
           // Only a code the person typed verifies MFA; without one, the refusal turns into the question.
-          const rest = client.mfaVerifier(subject).withVerification(async (required) => {
-            if (mfaCode === undefined) throw required
-            return mfaCode
-          })
+          const rest = withSignal(
+            client.mfaVerifier(subject).withVerification(async (required) => {
+              if (mfaCode === undefined) throw required
+              return mfaCode
+            }),
+            ctx.mcpReq.signal,
+          )
           try {
             return { kind: 'done' as const, result: await tool.run(rest, input, client.context) }
           } catch (error) {
