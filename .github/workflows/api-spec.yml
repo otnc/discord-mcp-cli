@@ -1,7 +1,6 @@
 name: Discord API spec
 
-# Fails when Discord's OpenAPI spec adds or removes operations since the pinned
-# commit, so the tools and docs/coverage.md can be updated.
+# Flags added or removed operations and changed requests since the pinned commit.
 on:
   schedule:
     - cron: '23 4 * * 1'
