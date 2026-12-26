@@ -15,7 +15,9 @@ export type CircuitBreakerOptions = {
  * code, such as 50001 for a route the token type may not use, counts like a
  * 403. Those and 429 open it when `invalidRequestLimit` is reached within ten minutes.
  * 429 responses with the `shared` scope do not count, as Discord excludes them.
- * Once open, the circuit stays open for the life of the client.
+ * A circuit opened by the limit closes again once enough of those responses
+ * fall out of the ten-minute window. A rejected token keeps it open for the
+ * life of the client, since it cannot recover without a new token.
  *
  * @example
  * const breaker = createCircuitBreaker()
@@ -26,26 +28,38 @@ export const createCircuitBreaker = ({
   invalidRequestLimit = 1000,
 }: CircuitBreakerOptions = {}) => {
   const invalidRequestTimes: number[] = []
-  let openReason: string | undefined
+  let tokenRejected = false
+  let limitReason: string | undefined
+
+  const prune = (now: number) => {
+    while (invalidRequestTimes[0] <= now - INVALID_REQUEST_WINDOW_MS) invalidRequestTimes.shift()
+    if (invalidRequestTimes.length < invalidRequestLimit) limitReason = undefined
+  }
 
   const record = (status: number, scope: string | null, errorCode?: number) => {
     if (status === 401 && (errorCode === undefined || errorCode === 0)) {
-      openReason = 'Discord rejected the token (401). Check the credentials of this profile.'
+      tokenRejected = true
       return
     }
     if (status !== 401 && status !== 403 && !(status === 429 && scope !== 'shared')) return
 
     const now = Date.now()
     invalidRequestTimes.push(now)
-    while (invalidRequestTimes[0] <= now - INVALID_REQUEST_WINDOW_MS) invalidRequestTimes.shift()
+    prune(now)
     if (invalidRequestTimes.length >= invalidRequestLimit) {
-      openReason = `${invalidRequestTimes.length} requests were rejected with 401, 403 or 429 within ten minutes.`
+      limitReason = `${invalidRequestTimes.length} requests were rejected with 401, 403 or 429 within ten minutes.`
     }
   }
 
   const assertClosed = () => {
-    if (openReason !== undefined) {
-      throw new CircuitOpenError(`Stopped sending requests to Discord: ${openReason}`)
+    if (tokenRejected) {
+      throw new CircuitOpenError(
+        'Stopped sending requests to Discord: Discord rejected the token (401). Check the credentials of this profile.',
+      )
+    }
+    prune(Date.now())
+    if (limitReason !== undefined) {
+      throw new CircuitOpenError(`Stopped sending requests to Discord: ${limitReason}`)
     }
   }
 
