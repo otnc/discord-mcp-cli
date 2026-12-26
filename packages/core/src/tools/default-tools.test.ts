@@ -228,6 +228,67 @@ ${'b'.repeat(10)}`,
     })
   })
 
+  it('starts a forum post whose first message is embeds, components and flags', async () => {
+    const [, , options] = await runTool('discord_create_thread', {
+      channel_id: CHANNEL,
+      name: 'post',
+      embeds: [{ title: 'release' }],
+      components: [
+        { type: 1, components: [{ type: 2, style: 1, label: 'open', custom_id: 'open' }] },
+      ],
+      flags: ['SUPPRESS_NOTIFICATIONS'],
+      allowed_mentions: {},
+    })
+    expect(options).toEqual({
+      body: {
+        name: 'post',
+        message: {
+          embeds: [{ title: 'release' }],
+          allowed_mentions: {},
+          components: [
+            { type: 1, components: [{ type: 2, style: 1, label: 'open', custom_id: 'open' }] },
+          ],
+          flags: 4096,
+        },
+      },
+    })
+  })
+
+  it('uploads files with the first message of a forum post', async () => {
+    const [, , options] = await runTool('discord_create_thread', {
+      channel_id: CHANNEL,
+      name: 'post',
+      files: [{ filename: 'notes.md', text: '# notes' }],
+      applied_tags: [MESSAGE],
+    })
+    const sent = options as { body: unknown; files?: { name: string }[] }
+    expect(sent.body).toEqual({
+      name: 'post',
+      message: { attachments: [{ id: 0, filename: 'notes.md' }] },
+      applied_tags: [MESSAGE],
+    })
+    expect(sent.files).toHaveLength(1)
+    expect(sent.files?.[0]?.name).toBe('notes.md')
+  })
+
+  it('refuses a first message combined with message_id, and flags without one', async () => {
+    await expect(
+      runToolCalls('discord_create_thread', {
+        channel_id: CHANNEL,
+        name: 'a',
+        message_id: MESSAGE,
+        embeds: [{ title: 'x' }],
+      }),
+    ).rejects.toThrow('message_id')
+    await expect(
+      runToolCalls('discord_create_thread', {
+        channel_id: CHANNEL,
+        name: 'a',
+        flags: ['SUPPRESS_EMBEDS'],
+      }),
+    ).rejects.toThrow('first message')
+  })
+
   it('refuses tags for a thread that is not a forum post, before sending it', async () => {
     await expect(
       runToolCalls('discord_create_thread', {

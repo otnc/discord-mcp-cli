@@ -1,6 +1,15 @@
 import { z } from 'zod'
+import { attachmentUploads, messageFiles } from '../../message/message-files'
 import { defineTool } from '../define-tool'
-import { auditLogReason, autoArchiveDuration, BOT_OR_USER, snowflake } from '../fields'
+import {
+  auditLogReason,
+  autoArchiveDuration,
+  BOT_OR_USER,
+  messageContent,
+  snowflake,
+} from '../fields'
+import { messageComponents } from '../message-components'
+import { flagBits, messageFlags, stickerIds } from '../message-options'
 
 const PUBLIC_THREAD = 11
 const PRIVATE_THREAD = 12
@@ -24,7 +33,7 @@ export const channelTools = [
     command: ['thread', 'create'],
     title: 'Create a thread',
     description:
-      'Start a thread: from a message when message_id is given, as a forum or media post when content is given, otherwise as an empty public or private thread in a text channel.',
+      'Start a thread: from a message when message_id is given, as a forum or media post when a first message (content, embeds, files, components or stickers) is given, otherwise as an empty public or private thread in a text channel.',
     profileTypes: BOT_OR_USER,
     access: 'write',
     routes: [
@@ -35,12 +44,16 @@ export const channelTools = [
       channel_id: snowflake('Channel'),
       name: z.string().min(1).max(100),
       message_id: snowflake('Message').optional().describe('Start the thread from this message'),
+      ...messageContent,
       content: z
         .string()
-        .min(1)
         .max(2000)
         .optional()
-        .describe('First message of a forum or media post'),
+        .describe('First message of a forum or media post, up to 2000 characters'),
+      files: messageFiles,
+      components: messageComponents,
+      sticker_ids: stickerIds,
+      flags: messageFlags(['SUPPRESS_EMBEDS', 'SUPPRESS_NOTIFICATIONS', 'IS_COMPONENTS_V2']),
       applied_tags: z
         .array(snowflake('Forum tag'))
         .max(5)
@@ -68,16 +81,38 @@ export const channelTools = [
         name,
         message_id,
         content,
+        embeds,
+        allowed_mentions,
+        files,
+        components,
+        sticker_ids,
+        flags,
         applied_tags,
         invitable,
         private: isPrivate,
         ...settings
       },
     ) => {
-      const isForumPost = content !== undefined && message_id === undefined
+      const hasFirstMessage =
+        (content !== undefined && content.length > 0) ||
+        (embeds !== undefined && embeds.length > 0) ||
+        (files !== undefined && files.length > 0) ||
+        (components !== undefined && components.length > 0) ||
+        (sticker_ids !== undefined && sticker_ids.length > 0)
+      if (!hasFirstMessage && (flags !== undefined || allowed_mentions !== undefined)) {
+        throw new Error(
+          'flags and allowed_mentions need a first message (content, embeds, files, components or sticker_ids): they describe the first message of a forum or media post.',
+        )
+      }
+      if (hasFirstMessage && message_id !== undefined) {
+        throw new Error(
+          'A first message (content, embeds, files, components, sticker_ids) cannot be combined with message_id: a thread started from a message has no first message of its own.',
+        )
+      }
+      const isForumPost = hasFirstMessage && message_id === undefined
       if (applied_tags !== undefined && !isForumPost) {
         throw new Error(
-          'applied_tags needs content and no message_id: only forum and media posts have tags.',
+          'applied_tags needs a first message and no message_id: only forum and media posts have tags.',
         )
       }
       if (invitable !== undefined && !isPrivate) {
@@ -89,12 +124,24 @@ export const channelTools = [
         })
       }
       // Without a message, Discord makes a private thread unless the type says otherwise.
-      const kind =
-        content === undefined
-          ? { type: isPrivate ? PRIVATE_THREAD : PUBLIC_THREAD, invitable }
-          : { message: { content }, applied_tags }
+      const upload = files && attachmentUploads(files)
+      const kind = !hasFirstMessage
+        ? { type: isPrivate ? PRIVATE_THREAD : PUBLIC_THREAD, invitable }
+        : {
+            message: {
+              content,
+              embeds,
+              allowed_mentions,
+              components,
+              sticker_ids,
+              flags: flagBits(flags),
+              attachments: upload?.attachments,
+            },
+            applied_tags,
+          }
       return rest.request('POST', `/channels/${channel_id}/threads`, {
         body: { name, ...settings, ...kind },
+        files: upload?.uploads,
       })
     },
   }),
