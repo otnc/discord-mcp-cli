@@ -57,6 +57,29 @@ describe('createCircuitBreaker', () => {
     expect(() => breaker.assertClosed()).not.toThrow()
   })
 
+  it('closes again once the rejections that opened it leave the window', () => {
+    const breaker = createCircuitBreaker({ invalidRequestLimit: 2 })
+    breaker.record(403, null)
+    vi.advanceTimersByTime(60 * 1000)
+    breaker.record(429, 'user')
+    expect(() => breaker.assertClosed()).toThrow(CircuitOpenError)
+    // Nine minutes after the second rejection the first has left the window,
+    // so only one rejection remains and the circuit closes again.
+    vi.advanceTimersByTime(9 * 60 * 1000)
+    expect(() => breaker.assertClosed()).not.toThrow()
+    // A fresh rejection inside the window opens it again.
+    breaker.record(403, null)
+    expect(() => breaker.assertClosed()).toThrow(CircuitOpenError)
+  })
+
+  it('stays open for a rejected token after the window moves on', () => {
+    const breaker = createCircuitBreaker({ invalidRequestLimit: 2 })
+    breaker.record(403, null)
+    breaker.record(401, null, 0)
+    vi.advanceTimersByTime(11 * 60 * 1000)
+    expect(() => breaker.assertClosed()).toThrow(/401/)
+  })
+
   it('counts a rejection one millisecond inside the window', () => {
     const breaker = createCircuitBreaker({ invalidRequestLimit: 2 })
     breaker.record(403, null)
