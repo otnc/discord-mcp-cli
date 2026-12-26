@@ -62,17 +62,32 @@ export const createRateLimiter = ({
   maxRetries = 3,
   maxRetryAfterMs = 60_000,
 }: RateLimiterOptions = {}) => {
+  // Keyed by route template (major ID masked), so the number of entries is
+  // bounded by the routes themselves, not by the channels seen.
   const bucketHashes = new Map<string, string>()
   const buckets = new Map<string, { remaining: number; resetAt: number }>()
   const routeQueues = new Map<string, Promise<unknown>>()
   const recentSendTimes: number[] = []
   let globalResumeAt = 0
 
-  const bucketKey = (route: Route) => `${bucketHashes.get(route.key) ?? route.key}:${route.major}`
+  const templateOf = (route: Route) =>
+    route.key.replace(/^(\S+ \/(?:channels|guilds|webhooks)\/)[^/]+/, '$1:id')
+
+  const bucketKey = (route: Route) =>
+    `${bucketHashes.get(templateOf(route)) ?? route.key}:${route.major}`
+
+  // A bucket whose window has reset carries no information, so drop it
+  // instead of keeping an entry per channel, guild or webhook forever.
+  const dropResetBuckets = (now: number) => {
+    for (const [key, bucket] of buckets) {
+      if (bucket.resetAt <= now) buckets.delete(key)
+    }
+  }
 
   const waitForCapacity = async (route: Route) => {
     for (;;) {
       const now = Date.now()
+      dropResetBuckets(now)
       while (recentSendTimes.length > 0 && recentSendTimes[0] <= now - 1000) recentSendTimes.shift()
       const bucket = buckets.get(bucketKey(route))
       const waitUntil = Math.max(
@@ -94,7 +109,7 @@ export const createRateLimiter = ({
     const remaining = headers.get('x-ratelimit-remaining')
     const resetAfter = headers.get('x-ratelimit-reset-after')
     if (hash === null || remaining === null || resetAfter === null) return
-    bucketHashes.set(route.key, hash)
+    bucketHashes.set(templateOf(route), hash)
     buckets.set(bucketKey(route), {
       remaining: Number(remaining),
       resetAt: Date.now() + Number(resetAfter) * 1000,
@@ -121,16 +136,20 @@ export const createRateLimiter = ({
 
   const schedule = (method: string, path: string, request: () => Promise<Response>) => {
     const route = routeOf(method, path)
-    const previous = routeQueues.get(route.key) ?? Promise.resolve()
+    // The major parameter is part of the queue identity, so requests that
+    // Discord buckets separately (another channel, or the same webhook or
+    // interaction application with another token) do not wait for each other.
+    const queueKey = `${route.key}:${route.major}`
+    const previous = routeQueues.get(queueKey) ?? Promise.resolve()
     const result = previous.then(() => send(route, request, maxRetries))
     // The queue only orders requests; each caller handles its own failure through `result`.
     const settled = result.then(
       () => undefined,
       () => undefined,
     )
-    routeQueues.set(route.key, settled)
+    routeQueues.set(queueKey, settled)
     void settled.then(() => {
-      if (routeQueues.get(route.key) === settled) routeQueues.delete(route.key)
+      if (routeQueues.get(queueKey) === settled) routeQueues.delete(queueKey)
     })
     return result
   }

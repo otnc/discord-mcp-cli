@@ -84,6 +84,49 @@ describe('createRateLimiter', () => {
     expect(server.sentAt).toEqual([0, 0])
   })
 
+  it('does not hold back another token of the same webhook or interaction', async () => {
+    const limiter = createRateLimiter()
+    const server = createServer(
+      new Response(null, { headers: bucketHeaders('h', 0, 10) }),
+      new Response(null, { headers: bucketHeaders('h', 0, 10) }),
+      new Response(null, { headers: bucketHeaders('i', 0, 10) }),
+    )
+    await limiter.schedule('POST', '/webhooks/5/first-token', server.send)
+    await limiter.schedule('POST', '/webhooks/5/second-token', server.send)
+    await limiter.schedule('POST', '/interactions/5/first-token/callback', server.send)
+    await limiter.schedule('POST', '/interactions/5/second-token/callback', server.send)
+    expect(server.sentAt).toEqual([0, 0, 0, 0])
+
+    const held = limiter.schedule('POST', '/webhooks/5/first-token', server.send)
+    await vi.advanceTimersByTimeAsync(9999)
+    expect(server.sentAt).toHaveLength(4)
+    await vi.advanceTimersByTimeAsync(1)
+    await held
+    expect(server.sentAt).toEqual([0, 0, 0, 0, 10_000])
+  })
+
+  it('forgets a bucket once its window has reset', async () => {
+    const limiter = createRateLimiter()
+    const server = createServer(
+      new Response(null, { headers: bucketHeaders('h', 0, 1) }),
+      new Response(null, { headers: bucketHeaders('h', 0, 10) }),
+    )
+    await limiter.schedule('GET', '/channels/1/messages', server.send)
+    await vi.advanceTimersByTimeAsync(1000)
+    // The exhausted bucket for channel 1 reset, so this sends at once and
+    // learns a fresh exhausted bucket for channel 2.
+    await limiter.schedule('GET', '/channels/2/messages', server.send)
+    await limiter.schedule('GET', '/channels/1/messages', server.send)
+    expect(server.sentAt).toEqual([0, 1000, 1000])
+
+    const held = limiter.schedule('GET', '/channels/2/messages', server.send)
+    await vi.advanceTimersByTimeAsync(9999)
+    expect(server.sentAt).toHaveLength(3)
+    await vi.advanceTimersByTimeAsync(1)
+    await held
+    expect(server.sentAt).toEqual([0, 1000, 1000, 11_000])
+  })
+
   it('retries a 429 after retry_after', async () => {
     const limiter = createRateLimiter()
     const server = createServer(rateLimited(1.5))
