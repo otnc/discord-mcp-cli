@@ -43,7 +43,7 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | [`user-guild-owner`](#user-guild-owner) | 7 |
 | [`applications`](#applications) | 23 |
 | [`monetization`](#monetization) | 5 |
-| [`interaction-responses`](#interaction-responses) | 4 |
+| [`interaction-responses`](#interaction-responses) | 8 |
 | [`social-sdk`](#social-sdk) | 16 |
 | [`oauth2`](#oauth2) | 8 |
 | [`inbox`](#inbox) | 3 |
@@ -498,6 +498,10 @@ Toolsets named `user-*`, and `interactions`, work only with user profiles.
 | `discord_get_interaction_response` | `discord-cli interaction-response get` | bot | read | Get an interaction response |
 | `discord_edit_interaction_response` | `discord-cli interaction-response edit` | bot | write | Edit an interaction response |
 | `discord_delete_interaction_response` | `discord-cli interaction-response delete` | bot | destructive | Delete an interaction response |
+| `discord_send_interaction_followup` | `discord-cli interaction-response send-followup` | bot | write | Send an interaction follow-up |
+| `discord_get_interaction_followup` | `discord-cli interaction-response get-followup` | bot | read | Get an interaction follow-up |
+| `discord_edit_interaction_followup` | `discord-cli interaction-response edit-followup` | bot | write | Edit an interaction follow-up |
+| `discord_delete_interaction_followup` | `discord-cli interaction-response delete-followup` | bot | destructive | Delete an interaction follow-up |
 
 ## social-sdk
 

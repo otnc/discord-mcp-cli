@@ -110,6 +110,7 @@ const ROUTE_VARIANTS: Record<string, Record<string, unknown>[]> = {
   discord_edit_message: [{}, { files: [{ filename: 'x', text: 'x' }] }],
   discord_edit_webhook_message: [{}, { files: [{ filename: 'x', text: 'x' }] }],
   discord_edit_interaction_response: [{}, { files: [{ filename: 'x', text: 'x' }] }],
+  discord_edit_interaction_followup: [{}, { files: [{ filename: 'x', text: 'x' }] }],
   discord_edit_profile: [{ global_name: 'x' }, { bio: 'x' }],
   discord_edit_guild_profile: [{ accent_color: 1 }],
   discord_set_event_interest: [{ interested: true }, { interested: false }],

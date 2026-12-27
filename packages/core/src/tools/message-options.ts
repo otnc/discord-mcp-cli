@@ -1,12 +1,14 @@
 import { z } from 'zod'
 import { snowflake } from './fields'
 
-type MessageFlag = 'SUPPRESS_EMBEDS' | 'SUPPRESS_NOTIFICATIONS' | 'IS_COMPONENTS_V2'
+type MessageFlag = 'SUPPRESS_EMBEDS' | 'EPHEMERAL' | 'SUPPRESS_NOTIFICATIONS' | 'IS_COMPONENTS_V2'
 
 const flagBit = (flag: MessageFlag) => {
   switch (flag) {
     case 'SUPPRESS_EMBEDS':
       return 1 << 2
+    case 'EPHEMERAL':
+      return 1 << 6
     case 'SUPPRESS_NOTIFICATIONS':
       return 1 << 12
     case 'IS_COMPONENTS_V2':
@@ -18,6 +20,8 @@ const flagEffect = (flag: MessageFlag) => {
   switch (flag) {
     case 'SUPPRESS_EMBEDS':
       return 'SUPPRESS_EMBEDS hides link previews'
+    case 'EPHEMERAL':
+      return 'EPHEMERAL shows the message only to the user who sent the interaction'
     case 'SUPPRESS_NOTIFICATIONS':
       return 'SUPPRESS_NOTIFICATIONS sends without a notification'
     case 'IS_COMPONENTS_V2':

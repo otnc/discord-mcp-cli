@@ -353,16 +353,16 @@ The Live column dates the last time a tool sent the route to the live API and Di
 | PATCH | `/webhooks/{webhook_id}` | update_webhook | `discord_edit_webhook` | 2026-12-15 |
 | DELETE | `/webhooks/{webhook_id}` | delete_webhook | `discord_delete_webhook` | 2026-12-04 |
 | GET | `/webhooks/{webhook_id}/{webhook_token}` | get_webhook_by_token | `discord_get_webhook` | 2026-12-15 |
-| POST | `/webhooks/{webhook_id}/{webhook_token}` | execute_webhook | `discord_execute_webhook` | 2026-12-15 |
+| POST | `/webhooks/{webhook_id}/{webhook_token}` | execute_webhook | `discord_execute_webhook`, `discord_send_interaction_followup` | 2026-12-15 |
 | PATCH | `/webhooks/{webhook_id}/{webhook_token}` | update_webhook_by_token | `discord_edit_this_webhook` | 2026-12-15 |
 | DELETE | `/webhooks/{webhook_id}/{webhook_token}` | delete_webhook_by_token | `discord_delete_this_webhook` | 2026-12-15 |
 | POST | `/webhooks/{webhook_id}/{webhook_token}/github` | execute_github_compatible_webhook | `discord_execute_github_webhook` | 2026-12-15 |
 | GET | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | get_original_webhook_message | `discord_get_interaction_response`, `discord_edit_interaction_response` |  |
 | PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | update_original_webhook_message | `discord_edit_interaction_response` |  |
 | DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/@original` | delete_original_webhook_message | `discord_delete_interaction_response` |  |
-| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | get_webhook_message | `discord_get_webhook_message`, `discord_edit_webhook_message` | 2026-12-15 |
-| PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | update_webhook_message | `discord_edit_webhook_message` | 2026-12-15 |
-| DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | delete_webhook_message | `discord_delete_webhook_message` | 2026-12-15 |
+| GET | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | get_webhook_message | `discord_get_webhook_message`, `discord_edit_webhook_message`, `discord_get_interaction_followup`, `discord_edit_interaction_followup` | 2026-12-15 |
+| PATCH | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | update_webhook_message | `discord_edit_webhook_message`, `discord_edit_interaction_followup` | 2026-12-15 |
+| DELETE | `/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}` | delete_webhook_message | `discord_delete_webhook_message`, `discord_delete_interaction_followup` | 2026-12-15 |
 | POST | `/webhooks/{webhook_id}/{webhook_token}/slack` | execute_slack_compatible_webhook | `discord_execute_slack_webhook` | 2026-12-15 |
 
 ## Client API
