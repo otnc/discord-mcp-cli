@@ -123,10 +123,44 @@ describe('limitMentions', () => {
     ['a read', 'GET', '/channels/1/messages'],
     ['a webhook read through a webhook profile', 'GET', ''],
     ['a channel edit', 'PATCH', '/channels/1'],
-    ['a GitHub webhook event', 'POST', '/webhooks/1/token/github'],
   ])('leaves %s as it is', async (_, method, path) => {
     expect(await sentOptions([], method, path, { content: 'x' })).toEqual({
       body: { content: 'x' },
     })
+  })
+
+  it.each([
+    ['a Slack-compatible webhook message, by URL', '/webhooks/1/token/slack'],
+    ['a GitHub webhook event, by URL', '/webhooks/1/token/github'],
+    ['a Slack-compatible webhook message, through a webhook profile', '/slack'],
+    ['a GitHub webhook event, through a webhook profile', '/github'],
+  ])('refuses %s while mention limits are set, without sending it', async (_, path) => {
+    const request = vi.fn(async (..._args: unknown[]) => undefined)
+    const rest = limitMentions({ request } as unknown as RestClient, new Set<MentionType>([]))
+    expect(() => rest.request('POST', path, { body: { text: '<!everyone>' } })).toThrow(
+      /cannot be limited by allowed mentions/,
+    )
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it('refuses a Slack-compatible webhook message when only some types are allowed', async () => {
+    const request = vi.fn(async (..._args: unknown[]) => undefined)
+    const rest = limitMentions(
+      { request } as unknown as RestClient,
+      new Set<MentionType>(['users', 'roles']),
+    )
+    expect(() => rest.request('POST', '/slack', { body: { text: '<!everyone>' } })).toThrow(
+      /cannot be limited by allowed mentions/,
+    )
+    expect(request).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a Slack-compatible webhook message', '/webhooks/1/token/slack'],
+    ['a GitHub webhook event', '/github'],
+  ])('leaves %s as it is when every type is allowed', async (_, path) => {
+    expect(
+      await sentOptions(['users', 'roles', 'everyone'], 'POST', path, { text: '<!everyone>' }),
+    ).toEqual({ body: { text: '<!everyone>' } })
   })
 })

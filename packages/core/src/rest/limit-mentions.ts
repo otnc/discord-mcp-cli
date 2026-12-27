@@ -33,6 +33,15 @@ const MESSAGE_ROUTES = [
 ]
 const THREAD_ROUTE = /^POST \/channels\/\d+\/threads$/
 const INTERACTION_CALLBACK_ROUTE = /^POST \/interactions\/\d+\/[^/]+\/callback$/
+/**
+ * Slack- and GitHub-compatible webhook routes, as sent: webhook profiles send
+ * paths relative to the webhook URL. These payloads have no documented
+ * `allowed_mentions`, so a mention limit cannot be applied to them.
+ */
+const COMPAT_WEBHOOK_ROUTES = [
+  /^POST \/(?:slack|github)$/,
+  /^POST \/webhooks\/\d+\/[^/]+\/(?:slack|github)$/,
+]
 
 /** Undoes the ways a raw request can spell a path that would hide a message route. */
 const messagePath = (path: string) => decodeURIComponent(path.split('?')[0]).replace(/\/+$/, '')
@@ -91,8 +100,10 @@ const limitBody = (route: string, body: unknown, allowed: ReadonlySet<MentionTyp
  * message of a forum post and message responses to interactions. A message
  * without `allowed_mentions` gets one that parses the allowed types; one with
  * it keeps only what the allowed types cover. Replying pings the author of
- * the replied message only when `users` is allowed. Other requests pass as
- * they are.
+ * the replied message only when `users` is allowed. Slack- and
+ * GitHub-compatible webhook messages cannot carry `allowed_mentions`, so
+ * while any mention type is disallowed they are refused instead of being
+ * sent unlimited. Other requests pass as they are.
  *
  * @example
  * const rest = limitMentions(createRestClient(options), new Set(['users']))
@@ -103,6 +114,16 @@ export const limitMentions = (rest: RestClient, allowed: ReadonlySet<MentionType
   request: (method: string, path: string, options?: RequestOptions) => {
     if (options?.body === undefined) return rest.request(method, path, options)
     const route = `${method} ${messagePath(path)}`
+    if (
+      allowed.size < MENTION_TYPES.length &&
+      COMPAT_WEBHOOK_ROUTES.some((pattern) => pattern.test(route))
+    ) {
+      throw new Error(
+        'Slack- and GitHub-compatible webhook messages cannot be limited by allowed mentions, ' +
+          'so they are refused while mention limits are set. ' +
+          'Send the message through a normal webhook or channel route instead.',
+      )
+    }
     return rest.request(method, path, { ...options, body: limitBody(route, options.body, allowed) })
   },
 })
