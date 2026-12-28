@@ -40,6 +40,17 @@ const snowflakeListSchema = z
   .pipe(z.array(z.string().regex(/^\d{17,20}$/, 'Expected a comma-separated list of IDs')))
   .transform((ids) => (ids.length === 0 ? undefined : new Set(ids)))
 
+const profileNamesSchema = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((name) => name.trim())
+      .filter(Boolean),
+  )
+  .transform((names) => (names.length === 0 ? undefined : new Set(names)))
+
 const TOOL_NAMES = new Set([...allTools.map((tool) => tool.name), restTool.name])
 
 const toolNamesSchema = z
@@ -79,6 +90,11 @@ const mentionTypesSchema = z
 export const SettingsSchema = z.object({
   /** Config profile used when a tool call names none. */
   DISCORD_PROFILE: z.string().min(1).optional(),
+  /**
+   * Comma-separated config profiles a tool call may name; unset allows every
+   * profile. With one name, tools take no `profile` argument and always use it.
+   */
+  DISCORD_MCP_ALLOWED_PROFILES: profileNamesSchema,
   /** Comma-separated toolsets to expose, or `all`. */
   DISCORD_TOOLSETS: toolsetsSchema,
   /** Tool names to expose, out of those the other settings select; unset keeps them all. */

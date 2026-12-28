@@ -27,6 +27,12 @@ export const serverArgs = {
   },
   'read-only': { type: 'boolean', description: 'Expose only tools that change nothing' },
   'enable-rest': { type: 'boolean', description: 'Expose discord_rest, which sends any request' },
+  'allowed-profiles': {
+    type: 'string',
+    valueHint: 'names',
+    description:
+      'Comma-separated config profiles a tool call may name; one name removes the profile argument',
+  },
   'allowed-guilds': {
     type: 'string',
     valueHint: 'ids',
@@ -90,6 +96,7 @@ export const serverEnvFromArgs = (args: Partial<ParsedArgs<typeof serverArgs>>) 
     DISCORD_MCP_DISABLED_TOOLS: args['disabled-tools'],
     DISCORD_MCP_READ_ONLY: args['read-only'] ? '1' : undefined,
     DISCORD_MCP_ENABLE_REST: args['enable-rest'] ? '1' : undefined,
+    DISCORD_MCP_ALLOWED_PROFILES: args['allowed-profiles'],
     DISCORD_MCP_ALLOWED_GUILDS: args['allowed-guilds'],
     DISCORD_MCP_ALLOWED_CHANNELS: args['allowed-channels'],
     DISCORD_MCP_FIXED_ARGUMENTS: args['fixed-arguments'],

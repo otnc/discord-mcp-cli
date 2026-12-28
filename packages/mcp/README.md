@@ -87,6 +87,7 @@ Set these in the `env` of the MCP client config.
 | Variable | Effect |
 | --- | --- |
 | `DISCORD_PROFILE` | Profile used when a tool call names none. Without it, `DISCORD_BOT_TOKEN` and then `defaultProfile` in the config are used. |
+| `DISCORD_MCP_ALLOWED_PROFILES` | Comma-separated config profiles a tool call may name. With one name, tools take no `profile` argument and always use it. Unset allows every profile in the config. |
 | `DISCORD_MCP_CLI_CONFIG` | Path of the config file. |
 | `DISCORD_TOOLSETS` | Comma-separated toolsets to expose, or `all`. Defaults to `default`. |
 | `DISCORD_MCP_TOOLS` | Comma-separated tool names. Of the tools the other settings select, only these are exposed. |

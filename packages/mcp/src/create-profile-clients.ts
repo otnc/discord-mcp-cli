@@ -31,6 +31,8 @@ export type ProfileClientsOptions = {
   clientVersion: string
   /** Mention types that messages tools send may ping; undefined leaves them to Discord. */
   allowedMentions: ReadonlySet<MentionType> | undefined
+  /** Config profiles a call may use, the resolved default included; undefined allows every profile. */
+  allowedProfiles?: ReadonlySet<string>
   /** Reports lookups that failed while starting a user profile client. */
   warn: (message: string) => void
   /** What a profile's tools may use besides REST, such as its Gateway store. */
@@ -49,6 +51,7 @@ export const createProfileClients = ({
   acceptUserTokenRisk,
   clientVersion,
   allowedMentions,
+  allowedProfiles,
   warn,
   toolContext,
 }: ProfileClientsOptions) => {
@@ -62,6 +65,11 @@ export const createProfileClients = ({
         throw new Error(describeProfileError(error), { cause: error })
       }
     })()
+    if (allowedProfiles !== undefined && !allowedProfiles.has(name)) {
+      throw new Error(
+        `Profile ${name} is not one this server allows. It allows: ${[...allowedProfiles].join(', ')}. Set DISCORD_PROFILE to one of those, or name one in the call.`,
+      )
+    }
     const { rest, warnings } = await createProfileRestClient(resolveProfile(profile, env), {
       clientVersion,
       allowedMentions,

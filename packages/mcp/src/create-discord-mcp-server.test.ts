@@ -30,6 +30,7 @@ type ConnectOptions = {
     content?: Record<string, string | boolean>
   }
   fixedArguments?: ReadonlyMap<string, Readonly<Record<string, unknown>>>
+  allowedProfiles?: ReadonlySet<string>
 }
 
 const connect = async ({
@@ -41,6 +42,7 @@ const connect = async ({
   confirm = { mode: 'off', writes: false },
   answer,
   fixedArguments,
+  allowedProfiles,
 }: ConnectOptions = {}) => {
   const request = vi.fn(
     async (..._args: unknown[]): Promise<unknown> => ({ id: '1', content: 'hi' }),
@@ -63,6 +65,7 @@ const connect = async ({
     auditReads,
     confirm,
     fixedArguments,
+    allowedProfiles,
   })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
@@ -111,6 +114,32 @@ describe('createDiscordMcpServer', () => {
     expect(JSON.parse(text(result))).toEqual([{ id: '1', content: 'hi' }])
     expect(get).toHaveBeenCalledWith('other-bot')
     expect(request).toHaveBeenCalledWith('POST', `/channels/${CHANNEL}/messages`, expect.anything())
+  })
+
+  it('leaves the profile argument out and always uses the one allowed profile', async () => {
+    const { client, get } = await connect({ allowedProfiles: new Set(['alerts']) })
+    const { tools } = await client.listTools()
+    expect(tools[0].inputSchema.properties).not.toHaveProperty('profile')
+    const result = await client.callTool({
+      name: 'discord_send_message',
+      arguments: { channel_id: CHANNEL, content: 'hi', profile: 'powerful' },
+    })
+    expect(result.isError).toBeFalsy()
+    expect(get).toHaveBeenCalledWith('alerts')
+  })
+
+  it('refuses a profile outside the allowed profiles before resolving it', async () => {
+    const { client, get } = await connect({
+      allowedProfiles: new Set(['alerts', 'bot-main']),
+    })
+    const { tools } = await client.listTools()
+    expect(tools[0].inputSchema.properties).toHaveProperty('profile')
+    const result = await client.callTool({
+      name: 'discord_send_message',
+      arguments: { channel_id: CHANNEL, content: 'hi', profile: 'powerful' },
+    })
+    expect(result.isError).toBe(true)
+    expect(get).not.toHaveBeenCalled()
   })
 
   it('rejects an argument that is not a snowflake before calling Discord', async () => {

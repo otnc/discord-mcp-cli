@@ -86,6 +86,7 @@ export const createServerFactory = ({
     acceptUserTokenRisk,
     clientVersion: packageJson.version,
     allowedMentions: settings.DISCORD_MCP_ALLOWED_MENTIONS ?? config?.allowedMentions,
+    allowedProfiles: settings.DISCORD_MCP_ALLOWED_PROFILES,
     warn,
     toolContext,
   })
@@ -106,6 +107,7 @@ export const createServerFactory = ({
         writes: settings.DISCORD_MCP_CONFIRM_WRITES,
       },
       fixedArguments: fixedArguments.byTool,
+      allowedProfiles: settings.DISCORD_MCP_ALLOWED_PROFILES,
       subject,
     })
 }

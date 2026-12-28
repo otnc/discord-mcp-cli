@@ -66,6 +66,11 @@ export type DiscordMcpServerOptions = {
    * They are left out of the tool schema and replace what the caller sends.
    */
   fixedArguments?: ReadonlyMap<string, Readonly<Record<string, unknown>>>
+  /**
+   * Config profiles a tool call may name. With one name, tools take no
+   * `profile` argument and always use it; unset allows every profile.
+   */
+  allowedProfiles?: ReadonlySet<string>
   /** Who the calls come from, such as the signed-in user of an HTTP request; added to audit entries. */
   subject?: string
 }
@@ -88,6 +93,7 @@ export const createDiscordMcpServer = ({
   auditReads = false,
   confirm,
   fixedArguments = new Map(),
+  allowedProfiles,
   subject,
 }: DiscordMcpServerOptions) => {
   const confirms = (access: DiscordTool['access']) =>
@@ -95,6 +101,23 @@ export const createDiscordMcpServer = ({
   const server = new McpServer({ name: 'discord-mcp', version })
   for (const tool of tools) {
     const fixed = fixedArguments.get(tool.name) ?? {}
+    const onlyProfile = allowedProfiles?.size === 1 ? [...allowedProfiles][0] : undefined
+    const profileArgument =
+      onlyProfile !== undefined
+        ? {}
+        : {
+            profile:
+              allowedProfiles === undefined
+                ? z
+                    .string()
+                    .min(1)
+                    .optional()
+                    .describe('Config profile to use for this call (default: the server profile)')
+                : z
+                    .enum([...allowedProfiles] as [string, ...string[]])
+                    .optional()
+                    .describe('Config profile to use for this call (default: the server profile)'),
+          }
     const confirmArgument: { confirm?: z.ZodOptional<z.ZodBoolean> } =
       confirm.mode === 'flag' && confirms(tool.access)
         ? {
@@ -115,11 +138,7 @@ export const createDiscordMcpServer = ({
           ...Object.fromEntries(
             Object.entries(tool.input).filter(([name]) => !Object.hasOwn(fixed, name)),
           ),
-          profile: z
-            .string()
-            .min(1)
-            .optional()
-            .describe('Config profile to use for this call (default: the server profile)'),
+          ...profileArgument,
           ...confirmArgument,
         }),
         annotations: {
@@ -128,9 +147,25 @@ export const createDiscordMcpServer = ({
           openWorldHint: true,
         },
       },
-      async ({ profile, confirm: confirmed, ...sent }, ctx) => {
+      async (args, ctx) => {
+        const {
+          profile,
+          confirm: confirmed,
+          ...sent
+        } = args as typeof args & {
+          profile?: string
+        }
         const input = { ...sent, ...fixed }
-        const client = await clients.get(profile)
+        if (
+          profile !== undefined &&
+          allowedProfiles !== undefined &&
+          !allowedProfiles.has(profile)
+        ) {
+          throw new Error(
+            `Profile ${profile} is not one this server allows. It allows: ${[...allowedProfiles].join(', ')}.`,
+          )
+        }
+        const client = await clients.get(onlyProfile ?? profile)
         if (!tool.profileTypes.includes(client.profileType)) {
           throw new Error(
             `${tool.name} does not work with the ${client.profileType} profile ${client.name}. It needs a ${tool.profileTypes.join(' or ')} profile.`,

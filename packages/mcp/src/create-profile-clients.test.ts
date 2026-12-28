@@ -29,6 +29,20 @@ describe('createProfileClients', () => {
     ).rejects.toThrow(/DISCORD_MCP_ACCEPT_USER_TOKEN_RISK=1 in the server environment.$/)
   })
 
+  it('refuses a resolved default profile outside the allowed profiles', async () => {
+    const config = parseConfig(
+      '{ "defaultProfile": "powerful", "profiles": { "powerful": { "type": "bot", "token": { "env": "T" } }, "alerts": { "type": "bot", "token": { "env": "T" } } } }',
+    )
+    const clients = createProfileClients({
+      ...options,
+      config,
+      env: { T: 'x' },
+      allowedProfiles: new Set(['alerts']),
+    })
+    await expect(clients.get()).rejects.toThrow(/Profile powerful is not one this server allows/)
+    await expect(clients.get('alerts')).resolves.toMatchObject({ name: 'alerts' })
+  })
+
   it('keeps other selection errors as they are', async () => {
     await expect(createProfileClients(options).get('missing')).rejects.toThrow(
       'Profile missing is not in the config',

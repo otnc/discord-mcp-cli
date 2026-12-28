@@ -68,6 +68,14 @@ describe('SettingsSchema', () => {
     expect(settings.DISCORD_MCP_ALLOWED_CHANNELS).toBeUndefined()
   })
 
+  it('reads the allowed profiles as a set of names, and an empty value as no list', () => {
+    const settings = SettingsSchema.parse({
+      DISCORD_MCP_ALLOWED_PROFILES: ' alerts , bot-main',
+    })
+    expect(settings.DISCORD_MCP_ALLOWED_PROFILES).toEqual(new Set(['alerts', 'bot-main']))
+    expect(SettingsSchema.parse({}).DISCORD_MCP_ALLOWED_PROFILES).toBeUndefined()
+  })
+
   it('reads the tool lists as sets of names, and an empty value as no list', () => {
     const settings = SettingsSchema.parse({
       DISCORD_MCP_TOOLS: ' discord_send_message , discord_rest',
